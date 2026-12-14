@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Golf stats">
-<meta name="app-version" content="2026-12-14.9">
+<meta name="app-version" content="2026-12-14.10">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -73,7 +73,10 @@ h2{font-size:30px}
 .empty .btn{margin:4px}
 .key{display:flex;gap:16px;font-size:14px;color:var(--mute);margin:14px 0 4px;flex-wrap:wrap}
 .key i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
-form.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+fieldset.grid{border:0;margin:0;padding:0;min-width:0}
+fieldset:disabled input,fieldset:disabled select{border-color:transparent;background:var(--turf);color:var(--ink);opacity:1;-webkit-text-fill-color:var(--ink)}
+fieldset:disabled input::placeholder{color:transparent;-webkit-text-fill-color:transparent}
+form.grid,fieldset.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
 label{display:block;font-size:14px;color:var(--mute);font-weight:500}
 input,select,textarea{display:block;width:100%;margin-top:4px;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;text-align:start}
@@ -279,9 +282,9 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 </section>
 
 <section id="player" class="pad">
-<h2>Player</h2>
-<p class="sub" style="margin-bottom:16px">Saves as you type</p>
-<form class="grid" id="pForm" autocomplete="on">
+<div class="row"><div><h2>Player</h2><p class="sub" id="pLockNote">Locked. Tap Edit to change your details.</p></div>
+<button type="button" class="btn ghost" id="pEdit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>Edit</button></div>
+<form id="pForm" autocomplete="on"><fieldset class="grid" id="pFs" disabled>
 <label>Full name<input id="p_name" name="name" autocomplete="name"></label>
 <label>Handicap index<input id="p_hcp" name="hcp" inputmode="decimal" placeholder="e.g. 14.2 or +1.3"></label>
 <label>Handicap ID<input id="p_hcpId" name="hcpId" placeholder="e.g. CDH or GHIN number" inputmode="numeric"></label>
@@ -291,6 +294,8 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 <label>Email<input id="p_email" name="email" type="email" autocomplete="email"></label>
 <label>Ball<input id="p_ball" name="ball" placeholder="e.g. Pro V1, No. 3"></label>
 <label>Glove size<input id="p_glove" name="glove" placeholder="e.g. Men's ML"></label>
+</fieldset>
+<div class="vbar" id="pBar" hidden><button type="button" class="btn" id="pSave">Save</button><button type="button" class="btn ghost" id="pCancel">Cancel</button></div>
 </form>
 <p class="saved" id="pSaved"></p>
 </section>
@@ -560,12 +565,17 @@ $('cvY').oninput=()=>{const y=parseFloat($('cvY').value);$('cvM').value=isNaN(y)
 
 /* ---------- player ---------- */
 const PF=['name','hcp','hcpId','hand','dob','phone','email','ball','glove'];
-function fillProfile(){PF.forEach(k=>{const el=$('p_'+k);if(el!==document.activeElement)el.value=S.profile[k]??''})}
-let pT=null;
-$('pForm').addEventListener('input',e=>{
-  const k=e.target.name;if(!k)return;S.profile={...S.profile,[k]:e.target.value.trim()};renderHeader();
-  $('pSaved').textContent='Saving…';clearTimeout(pT);pT=setTimeout(()=>{put('profile',S.profile);$('pSaved').textContent='Saved'},500);
-});
+/* player details are locked until Edit; changes save only on Save */
+let pEditing=false,pDirty=false;
+function fillProfile(){if(pEditing){if(!pDirty&&Object.values(S.profile).some(Boolean))setPEdit(false);return}PF.forEach(k=>{$('p_'+k).value=S.profile[k]??''})}
+$('pForm').addEventListener('input',()=>{pDirty=true});
+function setPEdit(on){pEditing=on;pDirty=false;$('pFs').disabled=!on;$('pBar').hidden=!on;$('pEdit').hidden=on;
+  $('pLockNote').textContent=on?'Editing. Tap Save to keep your changes.':'Locked. Tap Edit to change your details.';
+  if(!on)fillProfile()}
+$('pEdit').onclick=()=>{setPEdit(true);$('pSaved').textContent='';$('p_name').focus()};
+$('pCancel').onclick=()=>{setPEdit(false);$('pSaved').textContent=''};
+$('pSave').onclick=()=>{const n={...S.profile};PF.forEach(k=>{n[k]=String($('p_'+k).value||'').trim()});
+  S.profile=n;put('profile',S.profile);renderHeader();setPEdit(false);$('pSaved').textContent='Saved'};
 $('pForm').onsubmit=e=>e.preventDefault();
 
 /* ---------- memberships ---------- */
@@ -1054,6 +1064,7 @@ function route(){const h=location.hash.slice(1);const v=PLAYER_PARTS.includes(h)
 addEventListener('hashchange',route);
 function renderAll(){renderHeader();renderChart();fillProfile();renderMems();renderRounds();renderEvents();renderPractice()}
 route();renderAll();
+if(!Object.values(S.profile).some(Boolean))setPEdit(true);
 
 /* ---------- share as PDF ---------- */
 let dl=null;
