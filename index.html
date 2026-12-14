@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Golf stats">
+<meta name="app-version" content="2026-12-14.1">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -290,6 +291,7 @@ dialog .bar div{display:flex;gap:8px}
 </dialog>
 <datalist id="memTypes"><option>Full 7-day</option><option>5-day</option><option>Weekday</option><option>Junior</option><option>Intermediate</option><option>Senior</option><option>Country</option><option>Flexi</option><option>Social</option></datalist>
 
+<button class="toast" id="upd" hidden style="border:0;font:inherit;cursor:pointer;padding:12px 16px">A new version is ready. Tap to update.</button>
 <div class="toast" id="toast" hidden role="status"><span id="tMsg"></span><button id="tUndo">Undo</button></div>
 
 <script>
@@ -694,6 +696,17 @@ if(STANDALONE){
   document.querySelectorAll('.share').forEach(b=>b.hidden=false);
   navigator.storage?.persist?.().catch(()=>{});
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  /* a home screen app never reloads by itself: when it comes back to the front, look for a newer version */
+  const myV=document.querySelector('meta[name=app-version]')?.content;let lastCheck=0;
+  const checkUpdate=async()=>{
+    if(Date.now()-lastCheck<60000||!navigator.onLine)return;lastCheck=Date.now();
+    try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();
+      const v=(t.match(/name="app-version" content="([^"]+)"/)||[])[1];
+      if(v&&myV&&v!==myV){$('upd').hidden=false}}catch(e){}
+  };
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+  setTimeout(checkUpdate,3000);
+  $('upd').onclick=()=>location.reload();
 }
 if(!STANDALONE)(async()=>{
   window.claude?.use?.('downloads').then(d=>{dl=d;if(d)document.querySelectorAll('.share').forEach(b=>b.hidden=false)}).catch(()=>{});
