@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Golf stats">
-<meta name="app-version" content="2026-12-14.2">
+<meta name="app-version" content="2026-12-14.3">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -106,6 +106,10 @@ textarea{min-height:96px;resize:vertical;font-size:16px;line-height:1.4}
 .ev .wh{color:var(--mute);font-size:14px}
 .ev .wh em{font-style:normal;color:var(--flag);font-weight:600}
 .ev .nt{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ev li.mh{font:700 22px/1.1 "Barlow Condensed",sans-serif;padding:14px 0 4px;border-bottom:2px solid var(--green);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ev li.mh:first-child{padding-top:0}
+.ev li.mh span{font:500 14px Inter,sans-serif;color:var(--mute)}
+.ev.past li.mh{border-color:var(--line)}
 .ev.past button{background:none;border:1px solid var(--line)}
 .ev.past .dt{background:var(--mute)}
 details.pastw{margin-top:20px}
@@ -555,13 +559,18 @@ function evItem(e,now){
   return `<li><button data-id="${esc(e.id)}"><span class="dt"><b>${d.getDate()}</b><small>${esc(d.toLocaleDateString('en-GB',{month:'short'}))}${d.getFullYear()!==now.getFullYear()?' '+d.getFullYear():''}</small></span>
   <span class="ds">${esc(e.desc)}</span><span class="wh">${esc(d.toLocaleDateString('en-GB',{weekday:'long'}))}${e.course?' · '+esc(e.course):''}${when?' · '+when:''}</span>${e.note?`<span class="nt">${esc(e.note)}</span>`:''}</button></li>`;
 }
+function grouped(list,now){
+  const g=[];list.forEach(e=>{const d=evDate(e.date),k=d.getFullYear()*12+d.getMonth();
+    if(!g.length||g[g.length-1].k!==k)g.push({k,d,items:[]});g[g.length-1].items.push(e)});
+  return g.map(x=>`<li class="mh">${esc(x.d.toLocaleDateString('en-GB',{month:'long',year:'numeric'}))}<span>${x.items.length} event${x.items.length>1?'s':''}</span></li>`+x.items.map(e=>evItem(e,now)).join('')).join('');
+}
 function renderEvents(){
   const now=new Date();now.setHours(0,0,0,0);
   const all=Object.values(S.events).sort((a,b)=>String(a.date).localeCompare(b.date));
   const up=all.filter(e=>evDate(e.date)>=now),past=all.filter(e=>evDate(e.date)<now).reverse();
-  $('evList').innerHTML=up.length?up.map(e=>evItem(e,now)).join(''):'<li class="empty"><p>No upcoming events. Add a tournament, training camp or anything else worth planning for.</p></li>';
+  $('evList').innerHTML=up.length?grouped(up,now):'<li class="empty"><p>No upcoming events. Add a tournament, training camp or anything else worth planning for.</p></li>';
   $('pastW').hidden=!past.length;$('pastS').textContent=`Past events (${past.length})`;
-  $('evPast').innerHTML=past.map(e=>evItem(e,now)).join('');
+  $('evPast').innerHTML=grouped(past,now);
   document.querySelectorAll('#evList button[data-id],#evPast button[data-id]').forEach(b=>b.onclick=()=>openEv(b.dataset.id));
 }
 let eEditing=null;
