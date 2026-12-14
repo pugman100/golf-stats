@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Golf stats">
-<meta name="app-version" content="2026-12-14.8">
+<meta name="app-version" content="2026-12-14.9">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -447,7 +447,12 @@ const uid6=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 let S={profile:{},settings:{units:'yd'},clubs:{},mems:{},rounds:{},events:{},practice:{}};
 try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j)S=Object.assign(S,j)}catch(e){}
 S.rounds=S.rounds||{};S.events=S.events||{};S.practice=S.practice||{};
-const keepLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const STANDALONE=!window.claude&&!/claude/i.test(location.hostname);
+/* every save goes to localStorage and, on the app's own site, to a second copy in IndexedDB */
+let mirT=null;
+const keepLocal=()=>{const t=Date.now();try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem(LS+'.t',String(t))}catch(e){}
+  if(STANDALONE){clearTimeout(mirT);mirT=setTimeout(()=>mirror(t),300)}};
+function mirror(t){idbOpen().then(d=>{const x=d.transaction('state','readwrite');x.objectStore('state').put({id:'S',saved:t,data:JSON.parse(JSON.stringify(S))})}).catch(()=>{})}
 
 /* ---------- storage: account (db) when available, this device otherwise ---------- */
 let col=null,dbRef=null;
@@ -771,9 +776,10 @@ function datePicker(id,y0,y1,optional,label){
 const VCLUBS=[['driver','Driver'],['mid','Mid-iron'],['wedge','Wedge'],['putter','Putter']];
 const VKEEP=6,PLAY='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#fff"/></svg>';
 let vdb=null,vids=[],vidsLoaded=false;const vurls={};
-function idbOpen(){return new Promise((res,rej)=>{let r;try{r=indexedDB.open('golfstats-videos',1)}catch(e){rej(e);return}
-  r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('v'))d.createObjectStore('v',{keyPath:'id'})};
-  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+let idbP=null;
+function idbOpen(){return idbP||(idbP=new Promise((res,rej)=>{let r;try{r=indexedDB.open('golfstats-videos',2)}catch(e){rej(e);return}
+  r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('v'))d.createObjectStore('v',{keyPath:'id'});if(!d.objectStoreNames.contains('state'))d.createObjectStore('state',{keyPath:'id'})};
+  r.onsuccess=()=>res(r.result);r.onerror=()=>{idbP=null;rej(r.error)}}))}
 const vAll=()=>new Promise((res,rej)=>{const q=vdb.transaction('v').objectStore('v').getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
 const vWrite=(fn)=>new Promise((res,rej)=>{const t=vdb.transaction('v','readwrite');fn(t.objectStore('v'));t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('abort'))});
 const vPut=v=>vWrite(st=>st.put(v)),vDelete=id=>vWrite(st=>st.delete(id));
@@ -1137,11 +1143,16 @@ $('shareRounds').onclick=()=>{
 };
 
 /* ---------- connect to account storage ---------- */
-const STANDALONE=!window.claude&&!/claude/i.test(location.hostname);
 let synced=false;
 const noAccount=()=>{if(STANDALONE||synced)return;$('warn').hidden=false;$('sync').textContent='Not saved to an account: kept on this device only while the browser allows it'};
 const wT=STANDALONE?null:setTimeout(noAccount,8000);
 if(STANDALONE){
+  /* if the IndexedDB copy is newer than localStorage (or localStorage was lost), use it */
+  idbOpen().then(d=>new Promise(res=>{const q=d.transaction('state').objectStore('state').get('S');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})).then(r=>{
+    let lt=0;try{lt=+localStorage.getItem(LS+'.t')||0}catch(e){}
+    if(r&&r.data&&r.saved>lt+1000){S=Object.assign({profile:{},settings:{units:'yd'},clubs:{},mems:{},rounds:{},events:{},practice:{}},r.data);keepLocal();renderAll()}
+    else if(!r)keepLocal();
+  }).catch(()=>{});
   $('sync').textContent='Saved on this phone. Back up from the Player tab.';
   $('bk').hidden=false;
   document.querySelectorAll('.share').forEach(b=>b.hidden=false);
