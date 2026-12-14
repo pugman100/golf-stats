@@ -1,4 +1,4 @@
-# Golf stats
+# Golf Stats
 
 A web app for iPhone to keep golf stats: player details, a PEI practice test, a club distance (wedge) chart with a metres/yards converter, a round log with summary stats, a schedule of upcoming events, swing videos with history, and club memberships.
 

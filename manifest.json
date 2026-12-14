@@ -1,6 +1,6 @@
 {
-  "name": "Golf stats",
-  "short_name": "Golf stats",
+  "name": "Golf Stats",
+  "short_name": "Golf Stats",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

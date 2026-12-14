@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f4d32">
-<title>Golf stats</title>
+<title>Golf Stats</title>
 <meta name="claude:search" content="A phone-first golf app with three tabs: a club distance chart (yardage or wedge chart) showing carry and total for every club in the bag with gaps between clubs, a metres-to-yards converter, a round log with date, course, 9 or 18 holes, course rating, score, score to par, greens in regulation, eagles, birdies, pars, bogeys and double bogeys or worse plus a summary of rounds played, average to par and best round, a player profile with handicap index, and golf club membership cards with member numbers. Deep fairway green with a red flag accent, bottom tab bar like an iPhone app. A practice tab runs a step-by-step PEI test: five shots set a target carry, then ten shots try to land on it, scored as average and median percent from the target with a shot map. A swing tab keeps portrait videos of driver, mid-iron, wedge and putter swings with a history of earlier versions to compare side by side. A schedule tab lists upcoming tournaments and training camps with date, course and notes. Both the distance chart and round log can be shared as a PDF. Also known as a yardage book, gapping chart or golf bag card.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<meta name="apple-mobile-web-app-title" content="Golf stats">
-<meta name="app-version" content="2026-12-14.11">
+<meta name="apple-mobile-web-app-title" content="Golf Stats">
+<meta name="app-version" content="2026-12-14.12">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -255,7 +255,7 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 <path d="M197 28 L236 40 L197 52 Z" fill="#e63b2e"/>
 <circle cx="120" cy="96" r="5" fill="#fff"/>
 </svg>
-<p class="who" id="hWho">Golf stats</p>
+<p class="who" id="hWho">Golf Stats</p>
 <h1 id="hName">Your golf</h1>
 <div class="hcp"><div>Handicap index<b id="hHcp">–</b><small id="hHand"></small></div><div id="hClubBox">Home club<b id="hClub">–</b></div></div>
 </header>
@@ -811,13 +811,13 @@ const ymd=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+pad2(d.getMonth()
 async function openVids(){
   if(vidsLoaded)return;vidsLoaded=true;renderVids();
   try{vdb=await idbOpen();vids=await vAll()}
-  catch(e){vdb=null;$('swNote').hidden=false;$('swNote').textContent='Videos cannot be saved in this view. Open Golf stats from its own website to keep swing videos.'}
+  catch(e){vdb=null;$('swNote').hidden=false;$('swNote').textContent='Videos cannot be saved in this view. Open Golf Stats from its own website to keep swing videos.'}
   renderVids();
 }
 function renderVids(){
   $('swGrid').innerHTML=VCLUBS.map(([k,n])=>{const l=vList(k),c=l[0];
     return `<button class="swc" data-c="${k}"><h3>${n}</h3><div class="vb">${c?`<video src="${vUrl(c)}#t=0.1" muted playsinline preload="metadata"></video><span class="pl">${PLAY}</span>`:'<span class="add"><b>+</b>Add video</span>'}</div><p>${c?`<b>${esc(vFmt(c.date))}</b>${l.length>1?` · ${l.length-1} earlier`:''}`:'No video yet'}</p></button>`}).join('');
-  $('swGrid').querySelectorAll('.swc').forEach(b=>b.onclick=()=>{if(!vdb){toast('Open Golf stats from its own website to keep videos');return}openClubV(b.dataset.c)});
+  $('swGrid').querySelectorAll('.swc').forEach(b=>b.onclick=()=>{if(!vdb){toast('Open Golf Stats from its own website to keep videos');return}openClubV(b.dataset.c)});
 }
 /* creation time from the video's own header (mvhd box, seconds since 1904, UTC) */
 async function videoDate(f){
@@ -1066,7 +1066,7 @@ $('peiStart').onclick=()=>openPz(null);
 function renderHeader(){
   const p=S.profile,home=mems().find(m=>m.home);
   $('hName').textContent=p.name||'Your golf';
-  $('hWho').textContent='Golf stats';$('hHand').textContent=p.hand||'';
+  $('hWho').textContent='Golf Stats';$('hHand').textContent=p.hand||'';
   $('hHcp').textContent=p.hcp||'–';
   $('hClub').textContent=home?home.club:'–';$('hClubBox').hidden=!home;
 }
@@ -1129,7 +1129,7 @@ $('bkLoad').onchange=async e=>{
       Object.values(S.clubs).forEach(putClub);Object.values(S.mems).forEach(putMem);Object.values(S.rounds).forEach(putRound);Object.values(S.events).forEach(putEv);Object.values(S.practice).forEach(putP)}
       renderAll()};
     write(N);toast('Backup restored',()=>write(old));
-  }catch(err){toast('That file is not a Golf stats backup')}
+  }catch(err){toast('That file is not a Golf Stats backup')}
 };
 function needPdf(){if(!window.jspdf){toast('PDF tools still loading, try again in a moment');return null}return new window.jspdf.jsPDF({unit:'mm',format:'a4'})}
 $('shareDist').onclick=()=>{
