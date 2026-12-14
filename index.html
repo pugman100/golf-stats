@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Golf stats">
-<meta name="app-version" content="2026-12-14.1">
+<meta name="app-version" content="2026-12-14.2">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -124,6 +124,8 @@ dialog .bar div{display:flex;gap:8px}
 .toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;z-index:20;font-size:15px;max-width:calc(100% - 32px)}
 .toast[hidden]{display:none}
 .toast button{background:none;border:0;color:var(--bar2);font-weight:700;min-height:40px;padding:0 10px}
+.dp{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1fr);gap:8px;margin-top:4px;max-width:420px}
+.dp select{margin-top:0;padding:10px 8px}
 .conv[hidden]{display:none}
 .conv{margin-top:28px;background:var(--turf);border-radius:16px;padding:18px}
 .conv h3{margin:0 0 10px;font-size:17px}
@@ -284,7 +286,8 @@ dialog .bar div{display:flex;gap:8px}
 <h2 id="mTitle">Membership</h2>
 <div class="one"><label>Golf club<input id="m_club" required placeholder="e.g. Royal Oak Golf Club"></label></div>
 <div class="two"><label>Member number (optional)<input id="m_no"></label><label>Membership type<input id="m_type" list="memTypes" placeholder="e.g. Full 7-day"></label></div>
-<div class="two"><label>Member since<input id="m_since" inputmode="numeric" placeholder="e.g. 2019"></label><label>Renews<input id="m_renew" type="date"></label></div>
+<div class="two"><label>Member since<input id="m_since" inputmode="numeric" placeholder="e.g. 2019"></label></div>
+<div class="one"><label>Renews<input id="m_renew" type="date"></label></div>
 <div class="one"><label style="color:var(--ink)"><input type="checkbox" id="m_home">This is my home club</label></div>
 <div class="bar"><button type="button" class="btn danger" id="mDel">Delete</button><div><button type="button" class="btn ghost" id="mCancel">Cancel</button><button class="btn" id="mSave">Save</button></div></div>
 </form>
@@ -579,6 +582,41 @@ $('evForm').onsubmit=ev=>{
 $('eDel').onclick=()=>{const e=S.events[eEditing];delete S.events[eEditing];put('e_'+e.id,null);$('evDlg').close();renderEvents();
   toast(`${e.desc} deleted`,()=>{S.events[e.id]=e;putEv(e);renderEvents()})};
 $('addEv').onclick=()=>openEv(null);
+
+/* ---------- date pickers: day, month and year as three wheels ---------- */
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function datePicker(id,y0,y1,optional,label){
+  const el=$(id);el.type='hidden';el.removeAttribute('required');
+  const w=document.createElement('div');w.className='dp';
+  const mk=n=>{const x=document.createElement('select');x.setAttribute('aria-label',label+' '+n);w.appendChild(x);return x};
+  const sd=mk('day'),sm=mk('month'),sy=mk('year');el.after(w);
+  let val='';
+  const blank=optional?'<option value="">–</option>':'';
+  const days=()=>{const y=+sy.value||2000,m=+sm.value||1;return new Date(y,m,0).getDate()};
+  const fill=(v)=>{
+    const[y,m,d]=v?v.split('-').map(Number):[NaN,NaN,NaN];
+    let a=y0,b=y1;if(y&&y<a)a=y;if(y&&y>b)b=y;
+    const ys=[];for(let i=b;i>=a;i--)ys.push(i);
+    sy.innerHTML=blank+ys.map(i=>`<option>${i}</option>`).join('');
+    sm.innerHTML=blank+MON.map((n,i)=>`<option value="${i+1}">${n}</option>`).join('');
+    sy.value=y?String(y):'';sm.value=m?String(m):'';
+    fillDays(d);
+  };
+  const fillDays=d=>{const n=days(),cur=d??+sd.value;
+    sd.innerHTML=blank+Array.from({length:n},(_,i)=>`<option>${i+1}</option>`).join('');
+    sd.value=cur?String(Math.min(cur,n)):''};
+  const read=()=>{
+    if(!sd.value||!sm.value||!sy.value){val='';return}
+    val=`${sy.value}-${pad2(sm.value)}-${pad2(sd.value)}`};
+  Object.defineProperty(el,'value',{configurable:true,get:()=>val,set:v=>{val=/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:'';fill(val)}});
+  [sd,sm,sy].forEach(x=>x.addEventListener('change',()=>{if(x!==sd)fillDays();read();el.dispatchEvent(new Event('input',{bubbles:true}))}));
+  fill('');
+}
+{const Y=new Date().getFullYear();
+ datePicker('r_date',Y-15,Y+1,false,'Round date');
+ datePicker('e_date',Y-2,Y+6,false,'Event date');
+ datePicker('p_dob',1920,Y,true,'Date of birth');
+ datePicker('m_renew',Y-3,Y+10,true,'Renewal date');}
 
 /* ---------- header, toast, routing ---------- */
 function renderHeader(){
