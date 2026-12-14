@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Golf Stats">
-<meta name="app-version" content="2026-12-14.12">
+<meta name="app-version" content="2026-12-14.13">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -328,7 +328,9 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 <div class="conv" id="bk" hidden style="margin-top:0">
 <h3>Back up your data</h3>
 <p class="sub" style="margin:0 0 12px">Your data is saved on this phone. Make a backup file now and then (save it to Files or email it to yourself), and restore it on a new phone.</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bkSave">Back up data</button><label class="btn ghost" style="display:inline-flex;align-items:center;color:var(--ink);cursor:pointer">Restore from backup<input type="file" id="bkLoad" accept=".json,application/json" style="display:none"></label></div>
+<label style="color:var(--ink);margin:0 0 12px"><input type="checkbox" id="bkVid" checked>Include swing videos <span id="bkVidInfo" style="color:var(--mute)"></span></label>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bkSave">Back up</button><label class="btn ghost" style="display:inline-flex;align-items:center;color:var(--ink);cursor:pointer">Restore from backup<input type="file" id="bkLoad" accept=".json,.zip,application/json,application/zip" style="display:none"></label></div>
+<p class="sub" id="bkMsg" style="margin:10px 0 0"></p>
 </div>
 </section>
 
@@ -808,8 +810,10 @@ const vList=c=>vids.filter(v=>v.club===c).sort((a,b)=>b.added-a.added);
 const vUrl=v=>vurls[v.id]||(vurls[v.id]=URL.createObjectURL(v.blob));
 const vFmt=ms=>new Date(ms).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 const ymd=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())};
-async function openVids(){
-  if(vidsLoaded)return;vidsLoaded=true;renderVids();
+let vidsP=null;
+function openVids(){return vidsP||(vidsP=loadVids())}
+async function loadVids(){
+  vidsLoaded=true;renderVids();
   try{vdb=await idbOpen();vids=await vAll()}
   catch(e){vdb=null;$('swNote').hidden=false;$('swNote').textContent='Videos cannot be saved in this view. Open Golf Stats from its own website to keep swing videos.'}
   renderVids();
@@ -875,7 +879,7 @@ $('vFile').onchange=async e=>{
   const date=(await videoDate(f))||f.lastModified||Date.now();
   const rec={id:uid6(),club:vc,date,added:Date.now(),blob:f,type:f.type,name:f.name};
   try{await vPut(rec)}catch(err){toast(err?.name==='QuotaExceededError'?'Not enough space on this phone for that video':'Could not save the video');return}
-  vids.push(rec);
+  vids.push(rec);bkInfo();
   const extra=vList(vc).slice(VKEEP);
   for(const x of extra){try{await vDelete(x.id)}catch(err){}vids=vids.filter(v=>v.id!==x.id);if(vurls[x.id]){URL.revokeObjectURL(vurls[x.id]);delete vurls[x.id]}}
   vsel=rec.id;renderV();renderVids();
@@ -1079,7 +1083,7 @@ function route(){const h=location.hash.slice(1);const v=PLAYER_PARTS.includes(h)
   VIEWS.forEach(n=>{$(n).classList.toggle('on',n===v);n===v?$('n_'+n).setAttribute('aria-current','page'):$('n_'+n).removeAttribute('aria-current')});
   PLAYER_PARTS.forEach(n=>$(n).classList.toggle('on',v==='player'));
   if(PLAYER_PARTS.includes(h))$(h).scrollIntoView();
-  if(v==='swing')openVids()}
+  if(v==='swing')openVids();if(v==='player')bkInfo()}
 addEventListener('hashchange',route);
 function renderAll(){renderHeader();renderChart();fillProfile();renderMems();renderRounds();renderEvents();renderPractice()}
 route();renderAll();
@@ -1113,23 +1117,72 @@ async function savePdf(doc,name,btn){
   catch(e){if(e?.code==='host_unavailable')toast('Open this page in Safari to share the PDF');else if(e?.code!=='declined')toast('Could not share the PDF here')}
   finally{btn.disabled=false}
 }
+/* backups: data only as .json, or data plus swing videos as a .zip (videos stored uncompressed) */
+let zipP=null;
+const loadZip=()=>window.JSZip?Promise.resolve(window.JSZip):(zipP||(zipP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';sc.onload=()=>res(window.JSZip);sc.onerror=()=>{zipP=null;rej(new Error('zip'))};document.head.appendChild(sc)})));
+const mb=n=>n>=1e9?(n/1e9).toFixed(1)+' GB':Math.max(1,Math.round(n/1e6))+' MB';
+const blobBuf=b=>b.arrayBuffer?b.arrayBuffer():new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsArrayBuffer(b)});
+const vidExt=v=>(/\.(\w{2,4})$/.exec(v.name||'')||[])[1]||(/mp4/.test(v.type||'')?'mp4':'mov');
+async function bkInfo(){if(!STANDALONE)return;try{await openVids()}catch(e){}
+  const n=vids.length,sz=vids.reduce((a,v)=>a+(v.blob?.size||0),0);
+  $('bkVidInfo').textContent=n?`(${n} video${n>1?'s':''}, ${mb(sz)})`:'(no videos yet)';$('bkVid').disabled=!n}
 $('bkSave').onclick=async()=>{
-  const blob=new Blob([JSON.stringify({app:'golf-stats',v:1,saved:new Date().toISOString(),data:S},null,1)],{type:'application/json'});
-  try{await shareFile(blob,`golf-stats-backup-${today()}.json`,'application/json')}catch(e){if(e?.code!=='declined')toast('Could not make the backup here')}
+  const json=JSON.stringify({app:'golf-stats',v:1,saved:new Date().toISOString(),data:S},null,1);
+  const withV=$('bkVid').checked&&!$('bkVid').disabled&&vids.length;
+  $('bkSave').disabled=true;
+  try{
+    if(!withV){await shareFile(new Blob([json],{type:'application/json'}),`golf-stats-backup-${today()}.json`,'application/json');return}
+    $('bkMsg').textContent='Packing videos…';
+    const Z=await loadZip(),z=new Z();
+    const meta=[];
+    for(const [i,v] of vids.entries()){const file=`videos/${v.club}-${ymd(v.date)}-${v.id}.${vidExt(v)}`;
+      $('bkMsg').textContent=`Reading video ${i+1} of ${vids.length}…`;
+      z.file(file,await blobBuf(v.blob),{binary:true});meta.push({id:v.id,club:v.club,date:v.date,added:v.added,type:v.type,name:v.name,file})}
+    z.file('golf-stats-data.json',json);z.file('golf-stats-videos.json',JSON.stringify(meta,null,1));
+    const blob=await z.generateAsync({type:'blob',compression:'STORE'},m=>{$('bkMsg').textContent=`Packing videos… ${Math.round(m.percent)}%`});
+    $('bkMsg').textContent=`Backup ready: ${mb(blob.size)}. Save it to Files or send it to yourself.`;
+    await shareFile(blob,`golf-stats-backup-${today()}.zip`,'application/zip');
+  }catch(e){if(e?.code!=='declined'){$('bkMsg').textContent='';toast(e?.message==='zip'?'Could not load the backup tool. Check your internet connection.':'Could not make the backup here')}}
+  finally{$('bkSave').disabled=false}
 };
+function restoreData(d){
+  const old=S,N={profile:{},settings:{units:'yd'},clubs:{},mems:{},rounds:{},events:{},practice:{},...d};
+  const write=T=>{S=T;keepLocal();if(dbRef){put('profile',S.profile);put('settings',S.settings);
+    Object.values(old.clubs).forEach(c=>S.clubs[c.id]||put('c_'+c.id,null));Object.values(old.mems).forEach(m=>S.mems[m.id]||put('m_'+m.id,null));
+    Object.values(old.rounds).forEach(r=>S.rounds[r.id]||put('r_'+r.id,null));Object.values(old.events).forEach(v=>S.events[v.id]||put('e_'+v.id,null));Object.values(old.practice||{}).forEach(v=>S.practice[v.id]||put('p_'+v.id,null));
+    Object.values(S.clubs).forEach(putClub);Object.values(S.mems).forEach(putMem);Object.values(S.rounds).forEach(putRound);Object.values(S.events).forEach(putEv);Object.values(S.practice).forEach(putP)}
+    renderAll()};
+  write(N);return()=>write(old);
+}
 $('bkLoad').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
+  const isZip=/\.zip$/i.test(f.name)||/zip/.test(f.type);
   try{
-    const j=JSON.parse(await f.text());const d=j?.data;
-    if(j?.app!=='golf-stats'||!d||typeof d!=='object')throw 0;
-    const old=S,N={profile:{},settings:{units:'yd'},clubs:{},mems:{},rounds:{},events:{},practice:{},...d};
-    const write=T=>{S=T;keepLocal();if(dbRef){put('profile',S.profile);put('settings',S.settings);
-      Object.values(old.clubs).forEach(c=>S.clubs[c.id]||put('c_'+c.id,null));Object.values(old.mems).forEach(m=>S.mems[m.id]||put('m_'+m.id,null));
-      Object.values(old.rounds).forEach(r=>S.rounds[r.id]||put('r_'+r.id,null));Object.values(old.events).forEach(v=>S.events[v.id]||put('e_'+v.id,null));Object.values(old.practice||{}).forEach(v=>S.practice[v.id]||put('p_'+v.id,null));
-      Object.values(S.clubs).forEach(putClub);Object.values(S.mems).forEach(putMem);Object.values(S.rounds).forEach(putRound);Object.values(S.events).forEach(putEv);Object.values(S.practice).forEach(putP)}
-      renderAll()};
-    write(N);toast('Backup restored',()=>write(old));
-  }catch(err){toast('That file is not a Golf Stats backup')}
+    if(!isZip){const j=JSON.parse(await f.text());const d=j?.data;
+      if(j?.app!=='golf-stats'||!d||typeof d!=='object')throw 0;
+      toast('Backup restored',restoreData(d));return}
+    $('bkMsg').textContent='Opening backup…';
+    const Z=await loadZip(),z=await Z.loadAsync(f);
+    const j=JSON.parse(await z.file('golf-stats-data.json').async('string'));
+    if(j?.app!=='golf-stats'||!j.data)throw 0;
+    restoreData(j.data);
+    const metaF=z.file('golf-stats-videos.json');let added=0;
+    if(metaF&&STANDALONE){
+      await openVids();if(!vdb)throw new Error('novid');
+      const meta=JSON.parse(await metaF.async('string'));
+      for(const [i,m] of meta.entries()){
+        if(vids.find(v=>v.id===m.id))continue;
+        const zf=z.file(m.file);if(!zf)continue;
+        $('bkMsg').textContent=`Restoring videos… ${i+1} of ${meta.length}`;
+        const blob=new Blob([await zf.async('arraybuffer')],{type:m.type||'video/quicktime'});
+        const rec={id:m.id,club:m.club,date:m.date,added:m.added,type:m.type,name:m.name,blob};
+        await vPut(rec);vids.push(rec);added++;
+      }
+      for(const [k] of VCLUBS){for(const x of vList(k).slice(VKEEP)){try{await vDelete(x.id)}catch(err){}vids=vids.filter(v=>v.id!==x.id)}}
+      renderVids();
+    }
+    $('bkMsg').textContent=`Backup restored${added?`, with ${added} video${added>1?'s':''}`:''}.`;bkInfo();
+  }catch(err){$('bkMsg').textContent='';toast(err?.message==='zip'?'Could not load the backup tool. Check your internet connection.':err?.name==='QuotaExceededError'?'Not enough space on this phone for the videos':'That file is not a Golf Stats backup')}
 };
 function needPdf(){if(!window.jspdf){toast('PDF tools still loading, try again in a moment');return null}return new window.jspdf.jsPDF({unit:'mm',format:'a4'})}
 $('shareDist').onclick=()=>{
