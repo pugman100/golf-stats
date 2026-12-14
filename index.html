@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Golf Stats">
-<meta name="app-version" content="2026-12-14.14">
+<meta name="app-version" content="2026-12-14.15">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1136,7 +1136,8 @@ function ntgStats(t){
   const grp=ix=>{const r=ix.map(i=>rows[i]).filter(Boolean);return r.length?{n:r.length,pei:avg(r.map(x=>x.p)),dist:avg(r.map(x=>x.r)),dir:avg(r.map(x=>x.sd)),avgD:avg(r.map(x=>x.d))}:{n:0}};
   return{rows,tot:grp([...Array(NTG_N).keys()]),w:grp(NTG_W),f:grp(NTG_F)};
 }
-const ntDist=r=>r==null||isNaN(r)?'–':(r*100).toFixed(1)+'%';
+const ntOff=r=>(Math.abs(r-1)*100).toFixed(1)+'%';
+const ntDist=r=>r==null||isNaN(r)?'–':Math.abs(r-1)<0.0005?'spot on':`${ntOff(r)} ${r<1?'short':'long'}`;
 const ntDir=v=>v==null||isNaN(v)?'–':Math.abs(v)<0.05?'0 m':`${num1(Math.abs(v))} m ${v<0?'left':'right'}`;
 const ntShort=r=>r==null?'':Math.abs(r-1)<0.0005?'on average spot on':r<1?'short on average':'long on average';
 const ntgs=()=>Object.values(S.practice).filter(t=>t.test==='ntg');
@@ -1160,9 +1161,9 @@ function ntGrpTable(t,st){
   const row=(lab,sub,g)=>`<tr><td>${lab}<small>${sub}</small></td><td><b>${pctf(g.pei)}</b></td><td>${ntDist(g.dist)}</td><td>${ntDir(g.dir)}</td></tr>`;
   return `<table class="grp"><thead><tr><th></th><th>PEI</th><th>Distance</th><th>Direction</th></tr></thead><tbody>
   ${row('Total',`${st.tot.n} shots`,st.tot)}${row('Wedge',ntRange(t,NTG_W),st.w)}${row('Full',ntRange(t,NTG_F),st.f)}</tbody></table>
-  <p class="sub" style="margin:-8px 0 14px">Distance is carry as a % of the target, so under 100% is short. Direction is the average off line.</p>`;
+  <p class="sub" style="margin:-8px 0 14px">Distance is how far short or long you were on average, as a % of the target. Direction is the average off line.</p>`;
 }
-function ntTiles(st){const v=st.tot.dir;return `<div class="res n3"><div class="y">PEI total<b>${pctf(st.tot.pei)}</b></div><div>Distance<b>${ntDist(st.tot.dist)}</b><small>${ntShort(st.tot.dist)}</small></div><div>Direction<b>${v==null?'–':num1(Math.abs(v))+' m'}</b><small>${v==null?'':Math.abs(v)<0.05?'on line on average':(v<0?'left':'right')+' on average'}</small></div></div>`}
+function ntTiles(st){const v=st.tot.dir;return `<div class="res n3"><div class="y">PEI total<b>${pctf(st.tot.pei)}</b></div><div>Distance<b>${st.tot.dist==null?'–':ntOff(st.tot.dist)}</b><small>${ntShort(st.tot.dist)}</small></div><div>Direction<b>${v==null?'–':num1(Math.abs(v))+' m'}</b><small>${v==null?'':Math.abs(v)<0.05?'on line on average':(v<0?'left':'right')+' on average'}</small></div></div>`}
 function renderNtg(){
   const dr=ntgs().filter(t=>t.status!=='done').sort((a,b)=>b.ts-a.ts);
   $('ntResume').innerHTML=dr.map(t=>`<button class="btn" data-id="${esc(t.id)}">Continue: ${esc(ntSet(t).name)}, ${fmtDate(t.date)}, shot ${Math.max(1,ntNext(t)+1)}</button>`).join('');
@@ -1268,7 +1269,7 @@ function ntPdf(t,btn){
   doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(`${ntSetLabel(t).replace('–','-')}  ·  ${fmtDate(t.date)}`,14,y);y+=6;
   doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor('#55665d');
   doc.text([t.place,t.wind&&'Wind '+t.wind,`${ntShotsDone(t)} of ${NTG_N} shots`,'lower PEI is better'].filter(Boolean).join('  ·  '),14,y);y+=7;
-  const tiles=[['PEI total',pctf(st.tot.pei)],['Distance (carry / target)',ntDist(st.tot.dist)],['Direction',ntDir(st.tot.dir)]];
+  const tiles=[['PEI total',pctf(st.tot.pei)],['Distance',ntDist(st.tot.dist)],['Direction',ntDir(st.tot.dir)]];
   const cw=(W-28-8)/3;
   tiles.forEach((tl,i)=>{const x=14+i*(cw+4);doc.setFillColor(i===0?'#ffc000':'#e8f2eb');doc.roundedRect(x,y,cw,22,2,2,'F');
     doc.setTextColor(i===0?'#1a1400':'#0d1f17');doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(tl[0],x+3,y+6);
@@ -1296,7 +1297,7 @@ function ntPdf(t,btn){
     body:ntSet(t).t.map((b,i)=>{const x=t.shots[i],r=st.rows[i];return x?[String(i+1),`${b} m`,x.club||'',`${num1(x.c)} m`,side(x),`${num1(r.d)} m`,pctf(r.p)]:[String(i+1),`${b} m`,'','','','','']}),
     styles:{font:'helvetica',fontSize:8,cellPadding:1.4},headStyles:{fillColor:PG},alternateRowStyles:{fillColor:'#eef6f0'}});
   doc.setFontSize(8);doc.setTextColor('#55665d');
-  doc.text('Distance = carry as a % of the target (under 100% is short). Direction = average off line, + right, - left.',14,Math.max(doc.lastAutoTable.finalY,y+size+8)+6);
+  doc.text('Distance = average short or long, as a % of the target. Direction = average off line.',14,Math.max(doc.lastAutoTable.finalY,y+size+8)+6);
   savePdf(doc,`NTG ${ntSet(t).name} ${t.date}`,btn);
 }
 
