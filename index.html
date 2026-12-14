@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f4d32">
 <title>Golf stats</title>
-<meta name="claude:search" content="A phone-first golf app with three tabs: a club distance chart (yardage or wedge chart) showing carry and total for every club in the bag with gaps between clubs, a metres-to-yards converter, a round log with date, course, 9 or 18 holes, course rating, score, score to par, greens in regulation, eagles, birdies, pars, bogeys and double bogeys or worse plus a summary of rounds played, average to par and best round, a player profile with handicap index, and golf club membership cards with member numbers. Deep fairway green with a red flag accent, bottom tab bar like an iPhone app. A swing tab keeps portrait videos of driver, mid-iron, wedge and putter swings with a history of earlier versions to compare side by side. A schedule tab lists upcoming tournaments and training camps with date, course and notes. Both the distance chart and round log can be shared as a PDF. Also known as a yardage book, gapping chart or golf bag card.">
+<meta name="claude:search" content="A phone-first golf app with three tabs: a club distance chart (yardage or wedge chart) showing carry and total for every club in the bag with gaps between clubs, a metres-to-yards converter, a round log with date, course, 9 or 18 holes, course rating, score, score to par, greens in regulation, eagles, birdies, pars, bogeys and double bogeys or worse plus a summary of rounds played, average to par and best round, a player profile with handicap index, and golf club membership cards with member numbers. Deep fairway green with a red flag accent, bottom tab bar like an iPhone app. A practice tab runs a step-by-step PEI test: five shots set a target carry, then ten shots try to land on it, scored as median and average percent from the target with a shot map. A swing tab keeps portrait videos of driver, mid-iron, wedge and putter swings with a history of earlier versions to compare side by side. A schedule tab lists upcoming tournaments and training camps with date, course and notes. Both the distance chart and round log can be shared as a PDF. Also known as a yardage book, gapping chart or golf bag card.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Golf stats">
-<meta name="app-version" content="2026-12-14.4">
+<meta name="app-version" content="2026-12-14.5">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -159,6 +159,47 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 .chips button b{display:block;font-size:15px}
 .chips button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
 .chips button.cmp{outline:2px dashed var(--flag);outline-offset:-2px}
+.test{background:var(--turf);border-radius:16px;padding:18px;margin-bottom:22px}
+.test h3{margin:0 0 6px;font:700 26px/1.1 "Barlow Condensed",sans-serif}
+.test p{margin:0 0 14px;color:var(--mute);font-size:15px;max-width:60ch}
+.test .btn+.btn,.test #peiResume .btn{margin-right:8px;margin-bottom:8px}
+.pz{max-width:640px;margin:0 auto}
+.pz .step{font-size:14px;color:var(--mute);font-weight:600;margin:0}
+.pz .big{font:700 clamp(30px,8vw,40px)/1.05 "Barlow Condensed",sans-serif;margin:2px 0 12px}
+.pz .big span{color:var(--mute);font-size:.55em;font-weight:600}
+.pz .dots{display:flex;gap:6px;margin:6px 0 16px;flex-wrap:wrap}
+.pz .dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.pz .dots i.d{background:var(--bar)}
+.pz .dots i.c{background:var(--flag)}
+.shotin input{font:700 34px/1 "Barlow Condensed",sans-serif;min-height:64px;text-align:center}
+.seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.seg3 button{border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:46px;font-weight:600}
+.seg3 button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.fb{background:var(--green);color:#fff;border-radius:14px;padding:12px 16px;margin:12px 0;font-size:15px}
+.fb b{font:700 24px/1 "Barlow Condensed",sans-serif}
+.shots{list-style:none;margin:16px 0 0;padding:0}
+.shots li{border-bottom:1px solid var(--line)}
+.shots button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;width:100%;padding:9px 0;align-items:center}
+.shots button:focus-visible{outline:3px solid var(--flag)}
+.shots .n{font:700 18px "Barlow Condensed",sans-serif;color:var(--mute)}
+.shots .p{font:700 20px "Barlow Condensed",sans-serif}
+.shots small{color:var(--mute);font-size:13px}
+.shots li.ed{background:var(--turf)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px;margin:8px 0 16px}
+.res div{background:var(--turf);border-radius:14px;padding:12px 14px;font-size:14px}
+.res div.y{background:#ffc000;color:#1a1400}
+.res b{display:block;font:700 38px/1 "Barlow Condensed",sans-serif;margin-top:4px}
+.map{width:100%;max-width:380px;display:block;margin:0 auto}
+.ph{list-style:none;margin:0;padding:0}
+.ph li{border-bottom:1px solid var(--line)}
+.ph button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;padding:12px 0;align-items:center}
+.ph button:focus-visible{outline:3px solid var(--flag)}
+.ph .co{font-weight:600}
+.ph .co small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.ph .pv{font:700 26px/1 "Barlow Condensed",sans-serif;text-align:right}
+.ph .pv small{display:block;font:500 12px Inter,sans-serif;color:var(--mute)}
+.ph .tr{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);position:relative;overflow:hidden}
+.ph .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:3px}
 .conv[hidden]{display:none}
 .conv{margin-top:28px;background:var(--turf);border-radius:16px;padding:18px}
 .conv h3{margin:0 0 10px;font-size:17px}
@@ -208,18 +249,15 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 
 <div class="banner pad" id="warn" role="alert" hidden>You are not signed in to Claude here, so your entries may be lost when you close the app. Sign in to Claude in this window to keep them.</div>
 <main>
-<section id="distances" class="pad">
-<div class="row">
-<div><h2>Distance chart</h2><p class="sub" id="dSub">Tap a club to edit its distances</p></div>
-<div class="seg" role="group" aria-label="Units"><button id="uYd" aria-pressed="true">yd</button><button id="uM" aria-pressed="false">m</button></div>
-</div>
-<div id="chartWrap"></div>
-<div class="row" style="margin-top:16px"><button class="btn" id="addClub">Add club</button><button class="btn ghost share" id="shareDist" hidden>Share as PDF</button></div>
-<div class="conv">
-<h3>Metres and yards converter</h3>
-<div class="cv"><label>Metres<input id="cvM" inputmode="decimal" placeholder="e.g. 150"></label><span aria-hidden="true">=</span><label>Yards<input id="cvY" inputmode="decimal" placeholder="e.g. 164"></label></div>
-<p class="sub" id="cvNear"></p>
-</div>
+<section id="practice" class="pad">
+<div class="row"><div><h2>Practice</h2><p class="sub">Tests and exercises. Enter each shot as you hit it.</p></div></div>
+<article class="test">
+<h3>PEI test</h3>
+<p>Hit 5 shots to set your carry with one club, then try to land 10 more shots on that same spot. Each shot's PEI is how far it lands from that spot, as a % of the distance. Lower is better.</p>
+<div id="peiResume"></div>
+<button class="btn" id="peiStart">Start a PEI test</button>
+</article>
+<div id="peiHist"></div>
 </section>
 
 <section id="schedule" class="pad">
@@ -249,10 +287,19 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 <label>Glove size<input id="p_glove" name="glove" placeholder="e.g. Men's ML"></label>
 </form>
 <p class="saved" id="pSaved"></p>
-<div class="conv" id="bk" hidden>
-<h3>Back up your data</h3>
-<p class="sub" style="margin:0 0 12px">Your data is saved on this phone. Make a backup file now and then (save it to Files or email it to yourself), and restore it on a new phone.</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bkSave">Back up data</button><label class="btn ghost" style="display:inline-flex;align-items:center;color:var(--ink);cursor:pointer">Restore from backup<input type="file" id="bkLoad" accept=".json,application/json" style="display:none"></label></div>
+</section>
+
+<section id="distances" class="pad">
+<div class="row">
+<div><h2>Distance chart</h2><p class="sub" id="dSub">Tap a club to edit its distances</p></div>
+<div class="seg" role="group" aria-label="Units"><button id="uYd" aria-pressed="true">yd</button><button id="uM" aria-pressed="false">m</button></div>
+</div>
+<div id="chartWrap"></div>
+<div class="row" style="margin-top:16px"><button class="btn" id="addClub">Add club</button><button class="btn ghost share" id="shareDist" hidden>Share as PDF</button></div>
+<div class="conv">
+<h3>Metres and yards converter</h3>
+<div class="cv"><label>Metres<input id="cvM" inputmode="decimal" placeholder="e.g. 150"></label><span aria-hidden="true">=</span><label>Yards<input id="cvY" inputmode="decimal" placeholder="e.g. 164"></label></div>
+<p class="sub" id="cvNear"></p>
 </div>
 </section>
 
@@ -261,6 +308,15 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 <div class="cards" id="memList"></div>
 <div class="row" style="margin-top:16px"><button class="btn" id="addMem">Add membership</button></div>
 </section>
+
+<section id="backup" class="pad">
+<div class="conv" id="bk" hidden style="margin-top:0">
+<h3>Back up your data</h3>
+<p class="sub" style="margin:0 0 12px">Your data is saved on this phone. Make a backup file now and then (save it to Files or email it to yourself), and restore it on a new phone.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bkSave">Back up data</button><label class="btn ghost" style="display:inline-flex;align-items:center;color:var(--ink);cursor:pointer">Restore from backup<input type="file" id="bkLoad" accept=".json,application/json" style="display:none"></label></div>
+</div>
+</section>
+
 
 <section id="rounds" class="pad">
 <div class="row"><div><h2>Rounds</h2><p class="sub">Tap a round to edit it</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost share" id="shareRounds" hidden>Share as PDF</button><button class="btn" id="addRound">Log a round</button></div></div>
@@ -272,11 +328,11 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 </main>
 
 <nav aria-label="Sections">
-<a href="#distances" id="n_distances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 21V3l11 4-11 4"/><path d="M3 21h14"/></svg>Distances</a>
+<a href="#player" id="n_player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Player</a>
+<a href="#practice" id="n_practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Practice</a>
+<a href="#swing" id="n_swing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10.5 9v6l4.5-3z" fill="currentColor"/></svg>Swing</a>
 <a href="#rounds" id="n_rounds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Rounds</a>
 <a href="#schedule" id="n_schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Schedule</a>
-<a href="#swing" id="n_swing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10.5 9v6l4.5-3z" fill="currentColor"/></svg>Swing</a>
-<a href="#player" id="n_player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Player</a>
 </nav>
 
 <dialog id="clubDlg">
@@ -332,6 +388,33 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 <div id="vDateBox" hidden><label>Video date<input id="v_date" type="date"></label><div class="vbar"><button type="button" class="btn" id="vDateSave">Save date</button></div></div>
 </dialog>
 
+<dialog id="peiDlg" class="vd">
+<div class="vh"><h2 id="pzT">PEI test</h2><button type="button" class="btn ghost" id="pzClose">Close</button></div>
+<div class="pz">
+<div id="pzSetup">
+<p class="sub" style="margin:0 0 14px">Choose the club you will test. Your answers are saved after every shot, so you can close this and carry on later.</p>
+<div class="one"><label>Club<input id="pz_club" class="big" list="pzClubs" placeholder="e.g. 7 iron"></label></div>
+<div class="one"><label>Date<input id="pz_date" type="date"></label></div>
+<div class="one"><label>Distances in<select id="pz_unit"><option value="m">metres</option><option value="yd">yards</option></select></label></div>
+<div class="vbar"><button type="button" class="btn" id="pzGo">Start part A</button></div>
+<p class="sub" id="pzChartTip" hidden></p>
+</div>
+<div id="pzShot" hidden>
+<p class="step" id="pzStep"></p>
+<div class="big" id="pzHead"></div>
+<div class="dots" id="pzDots"></div>
+<div class="two shotin"><label>Carry (<span class="pzu"></span>)<input id="pz_c" inputmode="decimal" autocomplete="off"></label><label>Off line (<span class="pzu"></span>)<input id="pz_s" inputmode="decimal" autocomplete="off"></label></div>
+<div class="seg3" role="group" aria-label="Direction"><button type="button" data-d="L">Left</button><button type="button" data-d="0">Straight</button><button type="button" data-d="R">Right</button></div>
+<p class="sub" id="pzHint" style="margin:8px 0 0"></p>
+<div class="vbar"><button type="button" class="btn" id="pzSave">Save shot</button><button type="button" class="btn ghost" id="pzCancelEd" hidden>Cancel edit</button><button type="button" class="btn ghost" id="pzEarly" hidden>Finish now</button></div>
+<div id="pzFb"></div>
+<ul class="shots" id="pzShots"></ul>
+</div>
+<div id="pzRes" hidden></div>
+</div>
+</dialog>
+<datalist id="pzClubs"></datalist>
+
 <dialog id="memDlg">
 <form method="dialog" id="memForm">
 <h2 id="mTitle">Membership</h2>
@@ -354,9 +437,9 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const LS='golfstats.v1';
 const uid6=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-let S={profile:{},settings:{units:'yd'},clubs:{},mems:{},rounds:{},events:{}};
+let S={profile:{},settings:{units:'yd'},clubs:{},mems:{},rounds:{},events:{},practice:{}};
 try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j)S=Object.assign(S,j)}catch(e){}
-S.rounds=S.rounds||{};S.events=S.events||{};
+S.rounds=S.rounds||{};S.events=S.events||{};S.practice=S.practice||{};
 const keepLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 
 /* ---------- storage: account (db) when available, this device otherwise ---------- */
@@ -373,7 +456,7 @@ function put(id,obj){
     if(id in queued){const q=queued[id];delete queued[id];put(id,q)}
   });
 }
-const putClub=c=>put('c_'+c.id,c), putMem=m=>put('m_'+m.id,m), putRound=r=>put('r_'+r.id,r), putEv=e=>put('e_'+e.id,e);
+const putClub=c=>put('c_'+c.id,c), putMem=m=>put('m_'+m.id,m), putRound=r=>put('r_'+r.id,r), putEv=e=>put('e_'+e.id,e), putP=x=>put('p_'+x.id,x);
 
 /* ---------- units ---------- */
 const U=()=>S.settings.units||'yd';
@@ -673,7 +756,8 @@ function datePicker(id,y0,y1,optional,label){
  datePicker('e_date',Y-2,Y+6,false,'Event date');
  datePicker('p_dob',1920,Y,true,'Date of birth');
  datePicker('m_renew',Y-3,Y+10,true,'Renewal date');
- datePicker('v_date',Y-20,Y,false,'Video date');}
+ datePicker('v_date',Y-20,Y,false,'Video date');
+ datePicker('pz_date',Y-5,Y+1,false,'Test date');}
 
 /* ---------- swing videos: kept in IndexedDB on this phone, latest 6 per club ---------- */
 const VCLUBS=[['driver','Driver'],['mid','Mid-iron'],['wedge','Wedge'],['putter','Putter']];
@@ -771,6 +855,123 @@ $('vDel').onclick=async()=>{const v=vids.find(x=>x.id===vsel);if(!v)return;
   vids=vids.filter(x=>x.id!==v.id);vsel=null;renderV();renderVids();
   toast('Video deleted',async()=>{try{await vPut(v);vids.push(v);vsel=v.id;renderV();renderVids()}catch(e){}})};
 
+/* ---------- practice: PEI test ----------
+   Part A: 5 shots set the baseline carry (average). Part B: 10 shots aimed at that carry.
+   Distance to target = sqrt((baseline - carry)^2 + offline^2); PEI = distance to target / baseline.
+   Result = median and average over part B, as in the team's spreadsheet. */
+const PEI_A=5,PEI_B=10;
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const median=a=>{const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+const pctf=x=>x==null||isNaN(x)?'–':(x*100).toFixed(1)+'%';
+const num1=x=>x==null||isNaN(x)?'–':String(Math.round(x*10)/10);
+const peiBase=t=>t.a.length?avg(t.a.map(x=>x.c)):null;
+const sideSigned=x=>x.d==='L'?-x.s:x.s;
+const toTarget=(x,base)=>Math.sqrt((base-x.c)**2+x.s**2);
+function peiStats(t){const base=peiBase(t);if(!base||!t.b.length)return{base};
+  const d=t.b.map(x=>toTarget(x,base)),p=d.map(v=>v/base);
+  return{base,medD:median(d),avgD:avg(d),medP:median(p),avgP:avg(p),d,p}}
+const peis=()=>Object.values(S.practice).filter(t=>t.test==='pei');
+let pz=null,pzEd=null,pzDir=null;
+function renderPractice(){
+  const dr=peis().filter(t=>t.status!=='done').sort((a,b)=>b.ts-a.ts);
+  $('peiResume').innerHTML=dr.map(t=>`<button class="btn" data-id="${esc(t.id)}">Continue: ${esc(t.club)}, ${t.a.length<PEI_A?`part A shot ${t.a.length+1}`:`part B shot ${Math.min(t.b.length+1,PEI_B)}`}</button>`).join('');
+  $('peiResume').querySelectorAll('button').forEach(b=>b.onclick=()=>openPz(b.dataset.id));
+  $('peiStart').className=dr.length?'btn ghost':'btn';
+  const done=peis().filter(t=>t.status==='done').sort((a,b)=>String(b.date).localeCompare(a.date)||b.ts-a.ts);
+  if(!done.length){$('peiHist').innerHTML='';return}
+  const mx=Math.max(...done.map(t=>peiStats(t).medP||0),0.05);
+  const byClub={};done.forEach(t=>(byClub[t.club.toLowerCase()]=byClub[t.club.toLowerCase()]||[]).push(peiStats(t).medP));
+  $('peiHist').innerHTML=`<h3 style="margin:0 0 4px">PEI history</h3><p class="sub" style="margin:0 0 6px">Median PEI per test. Shorter bar is better.</p><ul class="ph">${done.map(t=>{const st=peiStats(t);
+    return `<li><button data-id="${esc(t.id)}"><span class="co">${esc(t.club)}<small>${esc(fmtDate(t.date))} · target ${esc(num1(st.base))} ${esc(t.unit)} · ${t.b.length} shots</small></span><span class="pv">${pctf(st.medP)}<small>median</small></span><span class="tr"><i style="width:${Math.min(100,(st.medP||0)/mx*100)}%"></i></span></button></li>`}).join('')}</ul>`;
+  $('peiHist').querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>openPz(b.dataset.id));
+}
+function openPz(id){
+  pzEd=null;pzDir=null;
+  if(id){pz=JSON.parse(JSON.stringify(S.practice[id]))}
+  else{pz=null;$('pz_club').value='';$('pz_date').value=today();$('pz_unit').value=U()==='yd'?'yd':'m';
+    const names=ordered().map(c=>c.name);$('pzClubs').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');$('pzChartTip').hidden=true}
+  renderPz();$('peiDlg').showModal();
+}
+const savePz=()=>{pz.ts=Date.now();S.practice[pz.id]=JSON.parse(JSON.stringify(pz));putP(S.practice[pz.id]);renderPractice()};
+$('pzGo').onclick=()=>{
+  const club=$('pz_club').value.trim();if(!club){toast('Choose a club first');$('pz_club').focus();return}
+  pz={id:uid6(),test:'pei',club,date:$('pz_date').value||today(),unit:$('pz_unit').value,a:[],b:[],status:'a',ts:Date.now()};
+  savePz();renderPz();
+};
+function renderPz(){
+  const setup=!pz,done=pz?.status==='done';
+  $('pzSetup').hidden=!setup;$('pzShot').hidden=setup||done;$('pzRes').hidden=!done;
+  $('pzT').textContent=pz?`PEI test · ${pz.club}`:'New PEI test';
+  if(setup||done){if(done)renderPzRes();return}
+  document.querySelectorAll('.pzu').forEach(e=>e.textContent=pz.unit);
+  const inA=pz.a.length<PEI_A&&!(pzEd&&pzEd.part==='b')||(pzEd&&pzEd.part==='a');
+  const part=inA?'a':'b',list=pz[part],n=pzEd?pzEd.i+1:list.length+1,tot=inA?PEI_A:PEI_B,base=peiBase(pz);
+  $('pzStep').textContent=inA?'Part A · set your carry':'Part B · land it on the same spot';
+  $('pzHead').innerHTML=inA?`Shot ${n} <span>of ${tot}</span>`:`Shot ${n} <span>of ${tot} · target ${esc(num1(base))} ${esc(pz.unit)}</span>`;
+  $('pzDots').innerHTML=Array.from({length:tot},(_,i)=>`<i class="${i<list.length?'d':''}${pzEd&&pzEd.i===i?' c':(!pzEd&&i===list.length?' c':'')}"></i>`).join('');
+  $('pzHint').textContent=inA?'Hit normal full shots with this club. Off line is optional here.':'Enter where the ball landed: carry, and how far left or right of the line.';
+  $('pzEarly').hidden=inA||pz.b.length<3||!!pzEd;
+  $('pzCancelEd').hidden=!pzEd;
+  $('pzSave').textContent=pzEd?'Save change':(!inA&&n===PEI_B)||(inA&&n===PEI_A)?(inA?'Save and start part B':'Save and see result'):'Save shot';
+  const cur=pzEd?pz[pzEd.part][pzEd.i]:null;
+  $('pz_c').value=cur?cur.c:'';$('pz_s').value=cur&&cur.s?cur.s:'';pzDir=cur?(cur.s?cur.d:'0'):null;dirBtns();
+  const row=(x,i,pt)=>{const t=pt==='b'&&base?toTarget(x,base):null;
+    return `<li${pzEd&&pzEd.part===pt&&pzEd.i===i?' class="ed"':''}><button data-p="${pt}" data-i="${i}"><span class="n">${pt.toUpperCase()}${i+1}</span><span>${esc(num1(x.c))} ${esc(pz.unit)} <small>${x.s?esc(num1(x.s))+' '+(x.d==='L'?'left':'right'):'straight'}${t!=null?' · '+num1(t)+' '+esc(pz.unit)+' from target':''}</small></span><span class="p">${t!=null?pctf(t/base):''}</span></button></li>`};
+  $('pzShots').innerHTML=[...pz.b.map((x,i)=>row(x,i,'b')).reverse(),...pz.a.map((x,i)=>row(x,i,'a')).reverse()].join('');
+  $('pzShots').querySelectorAll('button').forEach(b=>b.onclick=()=>{pzEd={part:b.dataset.p,i:+b.dataset.i};$('pzFb').innerHTML='';renderPz();$('pz_c').focus()});
+}
+function dirBtns(){document.querySelectorAll('.seg3 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===pzDir))}
+document.querySelectorAll('.seg3 button').forEach(b=>b.onclick=()=>{pzDir=b.dataset.d;if(pzDir==='0')$('pz_s').value='';dirBtns()});
+$('pz_s').oninput=()=>{const v=parseFloat($('pz_s').value.replace(',','.'));if(v>0&&pzDir==='0'){pzDir=null;dirBtns()}};
+$('pzCancelEd').onclick=()=>{pzEd=null;renderPz()};
+$('pzSave').onclick=()=>{
+  const c=parseFloat($('pz_c').value.replace(',','.'));let sv=parseFloat($('pz_s').value.replace(',','.'));
+  const inA=pzEd?pzEd.part==='a':pz.a.length<PEI_A;
+  if(!(c>0)){toast('Enter the carry distance');$('pz_c').focus();return}
+  if(isNaN(sv)||sv===0){sv=0;if(!inA&&pzDir!=='0'){toast('Enter how far off line, or tap Straight');$('pz_s').focus();return}}
+  else if(sv<0){sv=-sv;pzDir='L'}
+  if(sv>0&&pzDir!=='L'&&pzDir!=='R'){toast('Tap Left or Right for the off-line distance');return}
+  const shot={c,s:sv,d:sv?pzDir:'0'};
+  let fb='';
+  if(pzEd){pz[pzEd.part][pzEd.i]=shot;pzEd=null;if(pz.a.length>=PEI_A&&(pz.b.length>=PEI_B||pz.fin))pz.status='done'}
+  else if(inA){pz.a.push(shot);if(pz.a.length===PEI_A){pz.status='b';fb=`<div class="fb">Your target carry is <b>${esc(num1(peiBase(pz)))} ${esc(pz.unit)}</b>, the average of part A. Now try to land 10 shots right there.</div>`}}
+  else{pz.b.push(shot);const base=peiBase(pz),t=toTarget(shot,base);
+    fb=`<div class="fb">Shot ${pz.b.length}: <b>${esc(num1(t))} ${esc(pz.unit)}</b> from the target · PEI <b>${pctf(t/base)}</b></div>`;
+    if(pz.b.length>=PEI_B)pz.status='done'}
+  savePz();$('pzFb').innerHTML=fb;renderPz();if(pz.status!=='done')$('pz_c').focus();
+};
+$('pzEarly').onclick=()=>{pz.status='done';pz.fin=true;savePz();renderPz()};
+$('pzClose').onclick=()=>$('peiDlg').close();
+function renderPzRes(){
+  const st=peiStats(pz),u=esc(pz.unit),base=st.base;
+  const pts=pz.b.map((x,i)=>({x:sideSigned(x),y:x.c-base,i}));
+  const R0=Math.max(base*0.1,...pts.map(p=>Math.max(Math.abs(p.x),Math.abs(p.y))))*1.15,sc=v=>v/R0*130;
+  const ring=f=>`<circle cx="150" cy="150" r="${sc(base*f)}" fill="none" stroke="var(--line)" stroke-dasharray="4 4"/><text x="${150+sc(base*f)*0.71+3}" y="${150-sc(base*f)*0.71-3}" font-size="11" fill="var(--mute)">${f*100}%</text>`;
+  const svg=`<svg class="map" viewBox="0 0 300 300" role="img" aria-label="Where part B shots landed around the target">
+    <rect x="0" y="0" width="300" height="300" rx="14" fill="var(--turf)"/>
+    <line x1="150" y1="14" x2="150" y2="286" stroke="var(--line)"/><line x1="14" y1="150" x2="286" y2="150" stroke="var(--line)"/>
+    ${ring(0.05)}${ring(0.1)}
+    <text x="150" y="12" text-anchor="middle" font-size="11" fill="var(--mute)" dy="10">Long</text><text x="150" y="294" text-anchor="middle" font-size="11" fill="var(--mute)">Short</text>
+    <text x="8" y="146" font-size="11" fill="var(--mute)">Left</text><text x="292" y="146" text-anchor="end" font-size="11" fill="var(--mute)">Right</text>
+    <circle cx="150" cy="150" r="5" fill="var(--flag)"/>
+    ${pts.map(p=>`<circle cx="${150+sc(p.x)}" cy="${150-sc(p.y)}" r="9" fill="var(--green)" stroke="#fff" stroke-width="1.5"/><text x="${150+sc(p.x)}" y="${150-sc(p.y)+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${p.i+1}</text>`).join('')}
+  </svg>`;
+  $('pzRes').innerHTML=`<p class="step">${esc(fmtDate(pz.date))} · target carry ${esc(num1(base))} ${u} from part A</p>
+  <div class="res"><div class="y">Median PEI<b>${pctf(st.medP)}</b></div><div>Average PEI<b>${pctf(st.avgP)}</b></div><div>Median to target<b>${esc(num1(st.medD))} <small style="font-size:16px">${u}</small></b></div><div>Average to target<b>${esc(num1(st.avgD))} <small style="font-size:16px">${u}</small></b></div></div>
+  ${pz.b.length?svg:''}
+  <ul class="shots">${pz.b.map((x,i)=>`<li><button data-p="b" data-i="${i}"><span class="n">B${i+1}</span><span>${esc(num1(x.c))} ${u} <small>${x.s?esc(num1(x.s))+' '+(x.d==='L'?'left':'right'):'straight'} · ${esc(num1(st.d[i]))} ${u} from target</small></span><span class="p">${pctf(st.p[i])}</span></button></li>`).join('')}
+  ${pz.a.map((x,i)=>`<li><button data-p="a" data-i="${i}"><span class="n">A${i+1}</span><span>${esc(num1(x.c))} ${u} <small>part A</small></span><span class="p"></span></button></li>`).join('')}</ul>
+  <div class="vbar"><button type="button" class="btn" id="pzDone">Done</button><button type="button" class="btn danger" id="pzDel">Delete test</button></div>
+  <p class="sub">Tap a shot to correct it.</p>`;
+  $('pzRes').querySelectorAll('.shots button').forEach(b=>b.onclick=()=>{pz.status=pz.a.length<PEI_A?'a':'b';pzEd={part:b.dataset.p,i:+b.dataset.i};renderPz()});
+  $('pzDone').onclick=()=>$('peiDlg').close();
+  $('pzDel').onclick=()=>{const t=S.practice[pz.id];delete S.practice[pz.id];put('p_'+t.id,null);$('peiDlg').close();renderPractice();
+    toast(`PEI test for ${t.club} deleted`,()=>{S.practice[t.id]=t;putP(t);renderPractice()})};
+}
+/* finishing an edit of a completed test puts it back to done */
+$('peiDlg').addEventListener('close',()=>{if(pz&&pz.status!=='done'&&pz.a.length>=PEI_A&&(pz.b.length>=PEI_B||pz.fin)){pz.status='done';savePz()}});
+$('peiStart').onclick=()=>openPz(null);
+
 /* ---------- header, toast, routing ---------- */
 function renderHeader(){
   const p=S.profile,home=mems().find(m=>m.home);
@@ -782,14 +983,15 @@ function renderHeader(){
 let tT=null,undoFn=null;
 function toast(msg,undo){$('tMsg').textContent=msg;undoFn=undo||null;$('tUndo').hidden=!undo;$('toast').hidden=false;clearTimeout(tT);tT=setTimeout(()=>$('toast').hidden=true,5000)}
 $('tUndo').onclick=()=>{undoFn&&undoFn();undoFn=null;$('toast').hidden=true};
-const VIEWS=['distances','rounds','schedule','swing','player'];
-function route(){const h=location.hash.slice(1);const v=h==='club'?'player':VIEWS.includes(h)?h:'distances';
+const VIEWS=['player','practice','swing','rounds','schedule'];
+const PLAYER_PARTS=['distances','club','backup'];
+function route(){const h=location.hash.slice(1);const v=PLAYER_PARTS.includes(h)?'player':VIEWS.includes(h)?h:'player';
   VIEWS.forEach(n=>{$(n).classList.toggle('on',n===v);n===v?$('n_'+n).setAttribute('aria-current','page'):$('n_'+n).removeAttribute('aria-current')});
-  $('club').classList.toggle('on',v==='player');
-  if(h==='club')$('club').scrollIntoView();
+  PLAYER_PARTS.forEach(n=>$(n).classList.toggle('on',v==='player'));
+  if(PLAYER_PARTS.includes(h))$(h).scrollIntoView();
   if(v==='swing')openVids()}
 addEventListener('hashchange',route);
-function renderAll(){renderHeader();renderChart();fillProfile();renderMems();renderRounds();renderEvents()}
+function renderAll(){renderHeader();renderChart();fillProfile();renderMems();renderRounds();renderEvents();renderPractice()}
 route();renderAll();
 
 /* ---------- share as PDF ---------- */
@@ -829,11 +1031,11 @@ $('bkLoad').onchange=async e=>{
   try{
     const j=JSON.parse(await f.text());const d=j?.data;
     if(j?.app!=='golf-stats'||!d||typeof d!=='object')throw 0;
-    const old=S,N={profile:{},settings:{units:'yd'},clubs:{},mems:{},rounds:{},events:{},...d};
+    const old=S,N={profile:{},settings:{units:'yd'},clubs:{},mems:{},rounds:{},events:{},practice:{},...d};
     const write=T=>{S=T;keepLocal();if(dbRef){put('profile',S.profile);put('settings',S.settings);
       Object.values(old.clubs).forEach(c=>S.clubs[c.id]||put('c_'+c.id,null));Object.values(old.mems).forEach(m=>S.mems[m.id]||put('m_'+m.id,null));
-      Object.values(old.rounds).forEach(r=>S.rounds[r.id]||put('r_'+r.id,null));Object.values(old.events).forEach(v=>S.events[v.id]||put('e_'+v.id,null));
-      Object.values(S.clubs).forEach(putClub);Object.values(S.mems).forEach(putMem);Object.values(S.rounds).forEach(putRound);Object.values(S.events).forEach(putEv)}
+      Object.values(old.rounds).forEach(r=>S.rounds[r.id]||put('r_'+r.id,null));Object.values(old.events).forEach(v=>S.events[v.id]||put('e_'+v.id,null));Object.values(old.practice||{}).forEach(v=>S.practice[v.id]||put('p_'+v.id,null));
+      Object.values(S.clubs).forEach(putClub);Object.values(S.mems).forEach(putMem);Object.values(S.rounds).forEach(putRound);Object.values(S.events).forEach(putEv);Object.values(S.practice).forEach(putP)}
       renderAll()};
     write(N);toast('Backup restored',()=>write(old));
   }catch(err){toast('That file is not a Golf stats backup')}
@@ -920,15 +1122,15 @@ if(!STANDALONE)(async()=>{
           /* account empty: upload what this device already has */
           if(Object.keys(S.profile).length)put('profile',S.profile);
           put('settings',S.settings);
-          Object.values(S.clubs).forEach(putClub);Object.values(S.mems).forEach(putMem);Object.values(S.rounds).forEach(putRound);Object.values(S.events).forEach(putEv);
+          Object.values(S.clubs).forEach(putClub);Object.values(S.mems).forEach(putMem);Object.values(S.rounds).forEach(putRound);Object.values(S.events).forEach(putEv);Object.values(S.practice).forEach(putP);
           synced=true;clearTimeout(wT);$('warn').hidden=true;$('sync').textContent='Saved to your Claude account, so it is on all your devices';return;
         }
       }
       if(snap.metadata?.fromCache)return;
-      const N={profile:{},settings:{units:'yd'},clubs:{},mems:{},rounds:{},events:{}};
+      const N={profile:{},settings:{units:'yd'},clubs:{},mems:{},rounds:{},events:{},practice:{}};
       snap.docs.forEach(d=>{const k=d.id,v=d.data();
         if(k==='profile')N.profile={...v};else if(k==='settings')N.settings={...v};
-        else if(k.startsWith('c_'))N.clubs[v.id]={...v};else if(k.startsWith('m_'))N.mems[v.id]={...v};else if(k.startsWith('r_'))N.rounds[v.id]={...v};else if(k.startsWith('e_'))N.events[v.id]={...v}});
+        else if(k.startsWith('c_'))N.clubs[v.id]={...v};else if(k.startsWith('m_'))N.mems[v.id]={...v};else if(k.startsWith('r_'))N.rounds[v.id]={...v};else if(k.startsWith('e_'))N.events[v.id]={...v};else if(k.startsWith('p_'))N.practice[v.id]={...v}});
       if(document.activeElement?.closest?.('#pForm'))N.profile=S.profile;
       S=N;keepLocal();renderAll();
       synced=true;clearTimeout(wT);$('warn').hidden=true;$('sync').textContent='Saved to your Claude account, so it is on all your devices';
