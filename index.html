@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Golf stats">
-<meta name="app-version" content="2026-12-14.6">
+<meta name="app-version" content="2026-12-14.7">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -172,7 +172,8 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 .pz .dots i.d{background:var(--bar)}
 .pz .dots i.c{background:var(--flag)}
 .shotin input{font:700 34px/1 "Barlow Condensed",sans-serif;min-height:64px;text-align:center}
-.seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.btn.wide{display:block;width:100%;min-height:62px;font-size:20px;border-radius:14px;margin-top:14px}
+.seg3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
 .seg3 button{border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:46px;font-weight:600}
 .seg3 button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
 .fb{background:var(--green);color:#fff;border-radius:14px;padding:12px 16px;margin:12px 0;font-size:15px}
@@ -343,7 +344,7 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 <dialog id="clubDlg">
 <form method="dialog" id="clubForm">
 <h2 id="cTitle">Edit club</h2>
-<div class="two"><label>Club<input id="c_name" required placeholder="e.g. 7 iron" list="clubNames"></label><label>Loft (°)<input id="c_loft" inputmode="decimal"></label></div>
+<div class="two"><label>Club<input id="c_name" required placeholder="For example 7 iron" list="clubNames"></label><label>Loft (°)<input id="c_loft" inputmode="decimal"></label></div>
 <div class="two"><label>Carry (<span class="u">yd</span>)<input id="c_carry" inputmode="numeric"></label><label>Total (<span class="u">yd</span>)<input id="c_total" inputmode="numeric"></label></div>
 <div class="one"><label style="color:var(--ink)"><input type="checkbox" id="c_wedge">Wedge: add part-swing distances</label></div>
 <div class="two wp" id="wp"><label>Half swing (<span class="u">yd</span>)<input id="c_half" inputmode="numeric"></label><label>¾ swing (<span class="u">yd</span>)<input id="c_tq" inputmode="numeric"></label></div>
@@ -398,7 +399,7 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 <div class="pz">
 <div id="pzSetup">
 <p class="sub" style="margin:0 0 14px">Choose the club you will test. Your answers are saved after every shot, so you can close this and carry on later.</p>
-<div class="one"><label>Club<input id="pz_club" class="big" list="pzClubs" placeholder="e.g. 7 iron"></label></div>
+<div class="one"><label>Club<input id="pz_club" class="big" list="pzClubs" placeholder="For example 7 iron"></label></div>
 <div class="one"><label>Date<input id="pz_date" type="date"></label></div>
 <div class="one"><label>Distances in<select id="pz_unit"><option value="m">metres</option><option value="yd">yards</option></select></label></div>
 <div class="vbar"><button type="button" class="btn" id="pzGo">Start part A</button></div>
@@ -409,9 +410,10 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 <div class="big" id="pzHead"></div>
 <div class="dots" id="pzDots"></div>
 <div class="two shotin"><label>Carry (<span class="pzu"></span>)<input id="pz_c" inputmode="decimal" autocomplete="off"></label><label>Off line (<span class="pzu"></span>)<input id="pz_s" inputmode="decimal" autocomplete="off"></label></div>
-<div class="seg3" role="group" aria-label="Direction"><button type="button" data-d="L">Left</button><button type="button" data-d="0">Straight</button><button type="button" data-d="R">Right</button></div>
+<div class="seg3" role="group" aria-label="Direction"><button type="button" data-d="L">Left</button><button type="button" data-d="R">Right</button></div>
 <p class="sub" id="pzHint" style="margin:8px 0 0"></p>
-<div class="vbar"><button type="button" class="btn" id="pzSave">Save shot</button><button type="button" class="btn ghost" id="pzCancelEd" hidden>Cancel edit</button><button type="button" class="btn ghost" id="pzEarly" hidden>Finish now</button></div>
+<button type="button" class="btn wide" id="pzSave">Save shot</button>
+<div class="vbar"><button type="button" class="btn ghost" id="pzCancelEd" hidden>Cancel edit</button><button type="button" class="btn ghost" id="pzEarly" hidden>Finish now</button></div>
 <div id="pzFb"></div>
 <ul class="shots" id="pzShots"></ul>
 </div>
@@ -926,26 +928,25 @@ function renderPz(){
   $('pzStep').textContent=inA?'Part A · set your carry':'Part B · land it on the same spot';
   $('pzHead').innerHTML=inA?`Shot ${n} <span>of ${tot}</span>`:`Shot ${n} <span>of ${tot} · target ${esc(num1(base))} ${esc(pz.unit)}</span>`;
   $('pzDots').innerHTML=Array.from({length:tot},(_,i)=>`<i class="${i<list.length?'d':''}${pzEd&&pzEd.i===i?' c':(!pzEd&&i===list.length?' c':'')}"></i>`).join('');
-  $('pzHint').textContent=inA?'Hit normal full shots with this club. Off line is optional here.':'Enter where the ball landed: carry, and how far left or right of the line.';
+  $('pzHint').textContent=inA?'Hit normal full shots with this club. Off line is optional here.':'Enter the carry and how far off line, then tap Left or Right. Enter 0 if it was right on the line.';
   $('pzEarly').hidden=inA||pz.b.length<3||!!pzEd;
   $('pzCancelEd').hidden=!pzEd;
   $('pzSave').textContent=pzEd?'Save change':(!inA&&n===PEI_B)||(inA&&n===PEI_A)?(inA?'Save and start part B':'Save and see result'):'Save shot';
   const cur=pzEd?pz[pzEd.part][pzEd.i]:null;
-  $('pz_c').value=cur?cur.c:'';$('pz_s').value=cur&&cur.s?cur.s:'';pzDir=cur?(cur.s?cur.d:'0'):null;dirBtns();
+  $('pz_c').value=cur?cur.c:'';$('pz_s').value=cur?String(cur.s):'';pzDir=cur&&cur.s?cur.d:null;dirBtns();
   const row=(x,i,pt)=>{const t=pt==='b'&&base?toTarget(x,base):null;
-    return `<li${pzEd&&pzEd.part===pt&&pzEd.i===i?' class="ed"':''}><button data-p="${pt}" data-i="${i}"><span class="n">${pt.toUpperCase()}${i+1}</span><span>${esc(num1(x.c))} ${esc(pz.unit)} <small>${x.s?esc(num1(x.s))+' '+(x.d==='L'?'left':'right'):'straight'}${t!=null?' · '+num1(t)+' '+esc(pz.unit)+' from target':''}</small></span><span class="p">${t!=null?pctf(t/base):''}</span></button></li>`};
+    return `<li${pzEd&&pzEd.part===pt&&pzEd.i===i?' class="ed"':''}><button data-p="${pt}" data-i="${i}"><span class="n">${pt.toUpperCase()}${i+1}</span><span>${esc(num1(x.c))} ${esc(pz.unit)} <small>${x.s?esc(num1(x.s))+' '+(x.d==='L'?'left':'right'):'on line'}${t!=null?' · '+num1(t)+' '+esc(pz.unit)+' from target':''}</small></span><span class="p">${t!=null?pctf(t/base):''}</span></button></li>`};
   $('pzShots').innerHTML=[...pz.b.map((x,i)=>row(x,i,'b')).reverse(),...pz.a.map((x,i)=>row(x,i,'a')).reverse()].join('');
   $('pzShots').querySelectorAll('button').forEach(b=>b.onclick=()=>{pzEd={part:b.dataset.p,i:+b.dataset.i};$('pzFb').innerHTML='';renderPz();$('pz_c').focus()});
 }
 function dirBtns(){document.querySelectorAll('.seg3 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===pzDir))}
-document.querySelectorAll('.seg3 button').forEach(b=>b.onclick=()=>{pzDir=b.dataset.d;if(pzDir==='0')$('pz_s').value='';dirBtns()});
-$('pz_s').oninput=()=>{const v=parseFloat($('pz_s').value.replace(',','.'));if(v>0&&pzDir==='0'){pzDir=null;dirBtns()}};
+document.querySelectorAll('.seg3 button').forEach(b=>b.onclick=()=>{pzDir=b.dataset.d;dirBtns()});
 $('pzCancelEd').onclick=()=>{pzEd=null;renderPz()};
 $('pzSave').onclick=()=>{
   const c=parseFloat($('pz_c').value.replace(',','.'));let sv=parseFloat($('pz_s').value.replace(',','.'));
   const inA=pzEd?pzEd.part==='a':pz.a.length<PEI_A;
   if(!(c>0)){toast('Enter the carry distance');$('pz_c').focus();return}
-  if(isNaN(sv)||sv===0){sv=0;if(!inA&&pzDir!=='0'){toast('Enter how far off line, or tap Straight');$('pz_s').focus();return}}
+  if(isNaN(sv)){if(!inA){toast('Enter how far off line (0 if it was on the line)');$('pz_s').focus();return}sv=0}
   else if(sv<0){sv=-sv;pzDir='L'}
   if(sv>0&&pzDir!=='L'&&pzDir!=='R'){toast('Tap Left or Right for the off-line distance');return}
   const shot={c,s:sv,d:sv?pzDir:'0'};
@@ -997,7 +998,7 @@ function peiPdf(t,btn){
   doc.setFillColor(PR);doc.circle(cx,cy,1.4,'F');
   pts.forEach(p=>{doc.setFillColor(PG);doc.setDrawColor('#ffffff');doc.setLineWidth(0.4);doc.circle(cx+sc(p.x),cy-sc(p.y),2.6,'FD');
     doc.setTextColor('#ffffff');doc.setFont('helvetica','bold');doc.setFontSize(6.5);doc.text(String(p.i+1),cx+sc(p.x),cy-sc(p.y)+0.9,{align:'center'})});
-  const side=x=>x.s?`${num1(x.s)} ${x.d==='L'?'left':'right'}`:'straight';
+  const side=x=>x.s?`${num1(x.s)} ${x.d==='L'?'left':'right'}`:'on line';
   doc.autoTable({startY:y,margin:{left:14+size+8,right:14},head:[['Shot','Carry','Off line','To target','PEI']],
     body:[...t.b.map((x,i)=>[`B${i+1}`,`${num1(x.c)} ${u}`,side(x),`${num1(st.d[i])} ${u}`,pctf(st.p[i])]),...t.a.map((x,i)=>[`A${i+1}`,`${num1(x.c)} ${u}`,x.s?side(x):'','',''])],
     styles:{font:'helvetica',fontSize:8.5,cellPadding:1.6},headStyles:{fillColor:PG},alternateRowStyles:{fillColor:'#eef6f0'}});
@@ -1009,7 +1010,7 @@ function renderPzRes(){
   $('pzRes').innerHTML=`<p class="step">${esc(fmtDate(pz.date))} · target carry ${esc(num1(base))} ${u} from part A</p>
   <div class="res"><div class="y">Median PEI<b>${pctf(st.medP)}</b></div><div>Average PEI<b>${pctf(st.avgP)}</b></div><div>Median to target<b>${esc(num1(st.medD))} <small style="font-size:16px">${u}</small></b></div><div>Average to target<b>${esc(num1(st.avgD))} <small style="font-size:16px">${u}</small></b></div></div>
   ${pz.b.length?svg:''}
-  <ul class="shots">${pz.b.map((x,i)=>`<li><button data-p="b" data-i="${i}"><span class="n">B${i+1}</span><span>${esc(num1(x.c))} ${u} <small>${x.s?esc(num1(x.s))+' '+(x.d==='L'?'left':'right'):'straight'} · ${esc(num1(st.d[i]))} ${u} from target</small></span><span class="p">${pctf(st.p[i])}</span></button></li>`).join('')}
+  <ul class="shots">${pz.b.map((x,i)=>`<li><button data-p="b" data-i="${i}"><span class="n">B${i+1}</span><span>${esc(num1(x.c))} ${u} <small>${x.s?esc(num1(x.s))+' '+(x.d==='L'?'left':'right'):'on line'} · ${esc(num1(st.d[i]))} ${u} from target</small></span><span class="p">${pctf(st.p[i])}</span></button></li>`).join('')}
   ${pz.a.map((x,i)=>`<li><button data-p="a" data-i="${i}"><span class="n">A${i+1}</span><span>${esc(num1(x.c))} ${u} <small>part A</small></span><span class="p"></span></button></li>`).join('')}</ul>
   <div class="vbar"><button type="button" class="btn" id="pzDone">Done</button>${canShare()?'<button type="button" class="btn ghost" id="pzPdf">Share as PDF</button>':''}<button type="button" class="btn danger" id="pzDel">Delete test</button></div>
   <p class="sub">Tap a shot to correct it.</p>`;
