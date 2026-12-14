@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f4d32">
 <title>Golf stats</title>
-<meta name="claude:search" content="A phone-first golf app with three tabs: a club distance chart (yardage or wedge chart) showing carry and total for every club in the bag with gaps between clubs, a metres-to-yards converter, a round log with date, course, 9 or 18 holes, course rating, score, score to par, greens in regulation, eagles, birdies, pars, bogeys and double bogeys or worse plus a summary of rounds played, average to par and best round, a player profile with handicap index, and golf club membership cards with member numbers. Deep fairway green with a red flag accent, bottom tab bar like an iPhone app. A practice tab runs a step-by-step PEI test: five shots set a target carry, then ten shots try to land on it, scored as median and average percent from the target with a shot map. A swing tab keeps portrait videos of driver, mid-iron, wedge and putter swings with a history of earlier versions to compare side by side. A schedule tab lists upcoming tournaments and training camps with date, course and notes. Both the distance chart and round log can be shared as a PDF. Also known as a yardage book, gapping chart or golf bag card.">
+<meta name="claude:search" content="A phone-first golf app with three tabs: a club distance chart (yardage or wedge chart) showing carry and total for every club in the bag with gaps between clubs, a metres-to-yards converter, a round log with date, course, 9 or 18 holes, course rating, score, score to par, greens in regulation, eagles, birdies, pars, bogeys and double bogeys or worse plus a summary of rounds played, average to par and best round, a player profile with handicap index, and golf club membership cards with member numbers. Deep fairway green with a red flag accent, bottom tab bar like an iPhone app. A practice tab runs a step-by-step PEI test: five shots set a target carry, then ten shots try to land on it, scored as average and median percent from the target with a shot map. A swing tab keeps portrait videos of driver, mid-iron, wedge and putter swings with a history of earlier versions to compare side by side. A schedule tab lists upcoming tournaments and training camps with date, course and notes. Both the distance chart and round log can be shared as a PDF. Also known as a yardage book, gapping chart or golf bag card.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Golf stats">
-<meta name="app-version" content="2026-12-14.7">
+<meta name="app-version" content="2026-12-14.8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -413,7 +413,7 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 <div class="seg3" role="group" aria-label="Direction"><button type="button" data-d="L">Left</button><button type="button" data-d="R">Right</button></div>
 <p class="sub" id="pzHint" style="margin:8px 0 0"></p>
 <button type="button" class="btn wide" id="pzSave">Save shot</button>
-<div class="vbar"><button type="button" class="btn ghost" id="pzCancelEd" hidden>Cancel edit</button><button type="button" class="btn ghost" id="pzEarly" hidden>Finish now</button></div>
+<div class="vbar"><button type="button" class="btn ghost" id="pzCancelEd" hidden>Cancel edit</button><button type="button" class="btn ghost" id="pzEarly" hidden>Finish now</button><button type="button" class="btn danger" id="pzDelD">Delete test</button></div>
 <div id="pzFb"></div>
 <ul class="shots" id="pzShots"></ul>
 </div>
@@ -452,9 +452,10 @@ const keepLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 /* ---------- storage: account (db) when available, this device otherwise ---------- */
 let col=null,dbRef=null;
 const inflight={},queued={};
+const pend=new Set();
 function put(id,obj){
   keepLocal();
-  if(!dbRef)return;
+  if(!dbRef){pend.add(id);return}
   if(inflight[id]){queued[id]=obj;return}
   inflight[id]=true;
   const p=obj===null?dbRef.doc(col+'/'+id).delete():dbRef.doc(col+'/'+id).set(obj);
@@ -890,15 +891,15 @@ function renderPractice(){
   const clubs=[...new Set(done.map(t=>t.club))];
   if(peiFilter&&!clubs.includes(peiFilter))peiFilter='';
   const arch=done.filter(t=>!peiFilter||t.club===peiFilter);
-  const mx=Math.max(...arch.map(t=>peiStats(t).medP||0),0.05);
+  const mx=Math.max(...arch.map(t=>peiStats(t).avgP||0),0.05);
   $('peiHist').innerHTML=`<article class="latest"><p class="step">Latest result · ${esc(fmtDate(L.date))}</p><h3>${esc(L.club)} <span>target ${esc(num1(ls.base))} ${u}</span></h3>
-    <div class="lg"><div class="res"><div class="y">Median PEI<b>${pctf(ls.medP)}</b></div><div>Average PEI<b>${pctf(ls.avgP)}</b></div><div>Median to target<b>${esc(num1(ls.medD))} <small style="font-size:16px">${u}</small></b></div></div>${L.b.length?peiSvg(L,ls):''}</div>
+    <div class="lg"><div class="res"><div class="y">Average PEI<b>${pctf(ls.avgP)}</b></div><div>Median PEI<b>${pctf(ls.medP)}</b></div><div>Average to target<b>${esc(num1(ls.avgD))} <small style="font-size:16px">${u}</small></b></div></div>${L.b.length?peiSvg(L,ls):''}</div>
     <div class="vbar"><button class="btn ghost" id="peiOpenL">Open</button>${canShare()?'<button class="btn ghost" id="peiPdfL">Share as PDF</button>':''}</div></article>
   <h3 style="margin:22px 0 4px">Archive <span style="color:var(--mute);font-weight:400">· ${done.length} test${done.length>1?'s':''}, newest first</span></h3>
   ${clubs.length>1?`<div class="scroll chips" id="peiF" style="margin:6px 0 4px"><button data-c="" aria-pressed="${!peiFilter}">All clubs</button>${clubs.map(c=>`<button data-c="${esc(c)}" aria-pressed="${peiFilter===c}">${esc(c)}</button>`).join('')}</div>`:''}
-  <p class="sub" style="margin:0 0 6px">Median PEI per test. Shorter bar is better. Tap a test to see it or share it.</p>
+  <p class="sub" style="margin:0 0 6px">Average PEI per test. Shorter bar is better. Tap a test to see it or share it.</p>
   <ul class="ph">${arch.map(t=>{const st=peiStats(t);
-    return `<li><button data-id="${esc(t.id)}"><span class="co">${esc(t.club)}<small>${esc(fmtDate(t.date))} · target ${esc(num1(st.base))} ${esc(t.unit)} · ${t.b.length} shots</small></span><span class="pv">${pctf(st.medP)}<small>median</small></span><span class="tr"><i style="width:${Math.min(100,(st.medP||0)/mx*100)}%"></i></span></button></li>`}).join('')}</ul>`;
+    return `<li><button data-id="${esc(t.id)}"><span class="co">${esc(t.club)}<small>${esc(fmtDate(t.date))} · target ${esc(num1(st.base))} ${esc(t.unit)} · ${t.b.length} shots</small></span><span class="pv">${pctf(st.avgP)}<small>average</small></span><span class="tr"><i style="width:${Math.min(100,(st.avgP||0)/mx*100)}%"></i></span></button></li>`}).join('')}</ul>`;
   $('peiHist').querySelectorAll('.ph button[data-id]').forEach(b=>b.onclick=()=>openPz(b.dataset.id));
   $('peiHist').querySelectorAll('#peiF button').forEach(b=>b.onclick=()=>{peiFilter=b.dataset.c;renderPractice()});
   $('peiOpenL').onclick=()=>openPz(L.id);
@@ -958,6 +959,9 @@ $('pzSave').onclick=()=>{
     if(pz.b.length>=PEI_B)pz.status='done'}
   savePz();$('pzFb').innerHTML=fb;renderPz();if(pz.status!=='done')$('pz_c').focus();
 };
+const delPei=id=>{const t=S.practice[id];if(!t)return;delete S.practice[id];put('p_'+id,null);pz=null;$('peiDlg').close();renderPractice();
+  toast(`PEI test for ${t.club} deleted`,()=>{S.practice[t.id]=t;putP(t);renderPractice()})};
+$('pzDelD').onclick=()=>{if(pz)delPei(pz.id)};
 $('pzEarly').onclick=()=>{pz.status='done';pz.fin=true;savePz();renderPz()};
 $('pzClose').onclick=()=>$('peiDlg').close();
 function peiSvg(t,st){
@@ -981,7 +985,7 @@ function peiPdf(t,btn){
   doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(`${t.club}  ·  ${fmtDate(t.date)}`,14,y);y+=6;
   doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor('#55665d');
   doc.text(`Target carry ${num1(base)} ${u} (average of ${t.a.length} part A shots)  ·  ${t.b.length} part B shots  ·  lower PEI is better`,14,y);y+=7;
-  const tiles=[['Median PEI',pctf(st.medP)],['Average PEI',pctf(st.avgP)],['Median to target',`${num1(st.medD)} ${u}`],['Average to target',`${num1(st.avgD)} ${u}`]];
+  const tiles=[['Average PEI',pctf(st.avgP)],['Median PEI',pctf(st.medP)],['Average to target',`${num1(st.avgD)} ${u}`],['Median to target',`${num1(st.medD)} ${u}`]];
   const cw=(W-28-12)/4;
   tiles.forEach((tl,i)=>{const x=14+i*(cw+4);doc.setFillColor(i===0?'#ffc000':'#e8f2eb');doc.roundedRect(x,y,cw,22,2,2,'F');
     doc.setTextColor(i===0?'#1a1400':'#0d1f17');doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(tl[0],x+3,y+6);
@@ -1008,7 +1012,7 @@ function renderPzRes(){
   const st=peiStats(pz),u=esc(pz.unit),base=st.base;
   const svg=peiSvg(pz,st);
   $('pzRes').innerHTML=`<p class="step">${esc(fmtDate(pz.date))} · target carry ${esc(num1(base))} ${u} from part A</p>
-  <div class="res"><div class="y">Median PEI<b>${pctf(st.medP)}</b></div><div>Average PEI<b>${pctf(st.avgP)}</b></div><div>Median to target<b>${esc(num1(st.medD))} <small style="font-size:16px">${u}</small></b></div><div>Average to target<b>${esc(num1(st.avgD))} <small style="font-size:16px">${u}</small></b></div></div>
+  <div class="res"><div class="y">Average PEI<b>${pctf(st.avgP)}</b></div><div>Median PEI<b>${pctf(st.medP)}</b></div><div>Average to target<b>${esc(num1(st.avgD))} <small style="font-size:16px">${u}</small></b></div><div>Median to target<b>${esc(num1(st.medD))} <small style="font-size:16px">${u}</small></b></div></div>
   ${pz.b.length?svg:''}
   <ul class="shots">${pz.b.map((x,i)=>`<li><button data-p="b" data-i="${i}"><span class="n">B${i+1}</span><span>${esc(num1(x.c))} ${u} <small>${x.s?esc(num1(x.s))+' '+(x.d==='L'?'left':'right'):'on line'} · ${esc(num1(st.d[i]))} ${u} from target</small></span><span class="p">${pctf(st.p[i])}</span></button></li>`).join('')}
   ${pz.a.map((x,i)=>`<li><button data-p="a" data-i="${i}"><span class="n">A${i+1}</span><span>${esc(num1(x.c))} ${u} <small>part A</small></span><span class="p"></span></button></li>`).join('')}</ul>
@@ -1017,11 +1021,10 @@ function renderPzRes(){
   $('pzRes').querySelectorAll('.shots button').forEach(b=>b.onclick=()=>{pz.status=pz.a.length<PEI_A?'a':'b';pzEd={part:b.dataset.p,i:+b.dataset.i};renderPz()});
   $('pzDone').onclick=()=>$('peiDlg').close();
   if($('pzPdf'))$('pzPdf').onclick=()=>peiPdf(pz,$('pzPdf'));
-  $('pzDel').onclick=()=>{const t=S.practice[pz.id];delete S.practice[pz.id];put('p_'+t.id,null);$('peiDlg').close();renderPractice();
-    toast(`PEI test for ${t.club} deleted`,()=>{S.practice[t.id]=t;putP(t);renderPractice()})};
+  $('pzDel').onclick=()=>delPei(pz.id);
 }
 /* finishing an edit of a completed test puts it back to done */
-$('peiDlg').addEventListener('close',()=>{if(pz&&pz.status!=='done'&&pz.a.length>=PEI_A&&(pz.b.length>=PEI_B||pz.fin)){pz.status='done';savePz()}});
+$('peiDlg').addEventListener('close',()=>{if(pz&&S.practice[pz.id]&&pz.status!=='done'&&pz.a.length>=PEI_A&&(pz.b.length>=PEI_B||pz.fin)){pz.status='done';savePz()}});
 $('peiStart').onclick=()=>openPz(null);
 
 /* ---------- header, toast, routing ---------- */
@@ -1184,7 +1187,13 @@ if(!STANDALONE)(async()=>{
         if(k==='profile')N.profile={...v};else if(k==='settings')N.settings={...v};
         else if(k.startsWith('c_'))N.clubs[v.id]={...v};else if(k.startsWith('m_'))N.mems[v.id]={...v};else if(k.startsWith('r_'))N.rounds[v.id]={...v};else if(k.startsWith('e_'))N.events[v.id]={...v};else if(k.startsWith('p_'))N.practice[v.id]={...v}});
       if(document.activeElement?.closest?.('#pForm'))N.profile=S.profile;
+      /* changes made before the account answered are kept, not overwritten */
+      const BOX={c_:'clubs',m_:'mems',r_:'rounds',e_:'events',p_:'practice'};
+      const local=id=>id==='profile'?S.profile:id==='settings'?S.settings:(S[BOX[id.slice(0,2)]]||{})[id.slice(2)]||null;
+      const flush=[...pend].map(id=>[id,local(id)]);pend.clear();
+      flush.forEach(([id,v])=>{if(id==='profile'||id==='settings'){N[id]=v;return}const b=N[BOX[id.slice(0,2)]];if(!b)return;if(v)b[id.slice(2)]=v;else delete b[id.slice(2)]});
       S=N;keepLocal();renderAll();
+      flush.forEach(([id,v])=>put(id,v));
       synced=true;clearTimeout(wT);$('warn').hidden=true;$('sync').textContent='Saved to your Claude account, so it is on all your devices';
     },()=>{clearTimeout(timer);noAccount()});
   }catch(e){noAccount()}
