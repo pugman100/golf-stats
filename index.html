@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f4d32">
 <title>Golf stats</title>
-<meta name="claude:search" content="A phone-first golf app with three tabs: a club distance chart (yardage or wedge chart) showing carry and total for every club in the bag with gaps between clubs, a metres-to-yards converter, a round log with date, course, 9 or 18 holes, course rating, score, score to par, greens in regulation, eagles, birdies, pars, bogeys and double bogeys or worse plus a summary of rounds played, average to par and best round, a player profile with handicap index, and golf club membership cards with member numbers. Deep fairway green with a red flag accent, bottom tab bar like an iPhone app. A schedule tab lists upcoming tournaments and training camps with date, course and notes. Both the distance chart and round log can be shared as a PDF. Also known as a yardage book, gapping chart or golf bag card.">
+<meta name="claude:search" content="A phone-first golf app with three tabs: a club distance chart (yardage or wedge chart) showing carry and total for every club in the bag with gaps between clubs, a metres-to-yards converter, a round log with date, course, 9 or 18 holes, course rating, score, score to par, greens in regulation, eagles, birdies, pars, bogeys and double bogeys or worse plus a summary of rounds played, average to par and best round, a player profile with handicap index, and golf club membership cards with member numbers. Deep fairway green with a red flag accent, bottom tab bar like an iPhone app. A swing tab keeps portrait videos of driver, mid-iron, wedge and putter swings with a history of earlier versions to compare side by side. A schedule tab lists upcoming tournaments and training camps with date, course and notes. Both the distance chart and round log can be shared as a PDF. Also known as a yardage book, gapping chart or golf bag card.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Golf stats">
-<meta name="app-version" content="2026-12-14.3">
+<meta name="app-version" content="2026-12-14.4">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -130,6 +130,35 @@ dialog .bar div{display:flex;gap:8px}
 .toast button{background:none;border:0;color:var(--bar2);font-weight:700;min-height:40px;padding:0 10px}
 .dp{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1fr);gap:8px;margin-top:4px;max-width:420px}
 .dp select{margin-top:0;padding:10px 8px}
+.swg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:14px}
+.swc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.swc:focus-visible{outline:3px solid var(--flag);outline-offset:3px;border-radius:14px}
+.swc h3{margin:0;font:700 22px/1.1 "Barlow Condensed",sans-serif}
+.vb{aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:var(--green);position:relative;display:grid;place-items:center;color:#fff}
+.vb video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.vb .pl{position:absolute;inset:auto 8px 8px auto;background:#0009;border-radius:999px;width:36px;height:36px;display:grid;place-items:center}
+.vb .add{text-align:center;padding:12px;font-weight:600}
+.vb .add b{display:block;font-size:34px;line-height:1}
+.swc p{margin:0;font-size:14px;color:var(--mute)}
+.swc p b{color:var(--ink);font-weight:600}
+dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 auto;padding-top:max(16px,env(safe-area-inset-top))}
+.vh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.vh h2{margin:0}
+.vstage{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;justify-items:center}
+.vstage.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.vstage figure{margin:0;width:100%;max-width:340px}
+.vstage video{width:100%;aspect-ratio:9/16;max-height:58vh;background:#000;border-radius:12px;display:block;object-fit:contain}
+.vstage figcaption{font-size:13px;color:var(--mute);text-align:center;margin-top:4px}
+.vstage.two figcaption b{color:var(--ink)}
+.vbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.vbar .btn[aria-pressed=true]{background:var(--green);color:#fff}
+.vlab{margin:18px 0 6px;font-size:16px}
+.vlab span{color:var(--mute);font-weight:400}
+.chips{display:flex;gap:8px;padding-bottom:4px}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:52px;padding:6px 12px;text-align:left;font-size:14px;line-height:1.2}
+.chips button b{display:block;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.chips button.cmp{outline:2px dashed var(--flag);outline-offset:-2px}
 .conv[hidden]{display:none}
 .conv{margin-top:28px;background:var(--turf);border-radius:16px;padding:18px}
 .conv h3{margin:0 0 10px;font-size:17px}
@@ -199,6 +228,12 @@ dialog .bar div{display:flex;gap:8px}
 <details class="pastw" id="pastW" hidden><summary id="pastS">Past events</summary><ul class="ev past" id="evPast"></ul></details>
 </section>
 
+<section id="swing" class="pad">
+<div class="row"><div><h2>Swing videos</h2><p class="sub">Tap a club to watch, compare with earlier swings or add a new video</p></div></div>
+<p class="sub" id="swNote" hidden></p>
+<div class="swg" id="swGrid"></div>
+</section>
+
 <section id="player" class="pad">
 <h2>Player</h2>
 <p class="sub" style="margin-bottom:16px">Saves as you type</p>
@@ -221,17 +256,18 @@ dialog .bar div{display:flex;gap:8px}
 </div>
 </section>
 
+<section id="club" class="pad">
+<div class="row"><div><h2>Club membership</h2><p class="sub">Optional. Add a club if you are a member, to keep your number to hand</p></div></div>
+<div class="cards" id="memList"></div>
+<div class="row" style="margin-top:16px"><button class="btn" id="addMem">Add membership</button></div>
+</section>
+
 <section id="rounds" class="pad">
 <div class="row"><div><h2>Rounds</h2><p class="sub">Tap a round to edit it</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost share" id="shareRounds" hidden>Share as PDF</button><button class="btn" id="addRound">Log a round</button></div></div>
 <div class="stats"><div>Rounds played<b id="sN">0</b><small id="sN2">&nbsp;</small></div><div>Average to par<b id="sAvg">–</b><small id="sAvg2">&nbsp;</small></div><div class="best">Best round<b id="sBest">–</b><small id="sBest2">&nbsp;</small></div><div>Greens in regulation<b id="sGir">–</b><small id="sGir2">&nbsp;</small></div><div>Eagles<b id="sEag">–</b><small id="sEag2">&nbsp;</small></div><div>Birdies<b id="sBird">–</b><small id="sBird2">&nbsp;</small></div><div>Pars<b id="sPars">–</b><small id="sPars2">&nbsp;</small></div><div>Bogeys<b id="sBog">–</b><small id="sBog2">&nbsp;</small></div><div>Double bogey or worse<b id="sDbl">–</b><small id="sDbl2">&nbsp;</small></div></div>
 <ul class="log" id="roundList"></ul>
 </section>
 
-<section id="club" class="pad">
-<div class="row"><div><h2>Club membership</h2><p class="sub">Optional. Add a club if you are a member, to keep your number to hand</p></div></div>
-<div class="cards" id="memList"></div>
-<div class="row" style="margin-top:16px"><button class="btn" id="addMem">Add membership</button></div>
-</section>
 <p class="sync pad" id="sync">Connecting…</p>
 </main>
 
@@ -239,8 +275,8 @@ dialog .bar div{display:flex;gap:8px}
 <a href="#distances" id="n_distances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 21V3l11 4-11 4"/><path d="M3 21h14"/></svg>Distances</a>
 <a href="#rounds" id="n_rounds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Rounds</a>
 <a href="#schedule" id="n_schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Schedule</a>
+<a href="#swing" id="n_swing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10.5 9v6l4.5-3z" fill="currentColor"/></svg>Swing</a>
 <a href="#player" id="n_player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Player</a>
-<a href="#club" id="n_club"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h5"/></svg>Membership</a>
 </nav>
 
 <dialog id="clubDlg">
@@ -283,6 +319,17 @@ dialog .bar div{display:flex;gap:8px}
 <div class="one"><label>Note (optional)<textarea id="e_note" placeholder="e.g. Tee time 8:40, entry fee paid"></textarea></label></div>
 <div class="bar"><button type="button" class="btn danger" id="eDel">Delete</button><div><button type="button" class="btn ghost" id="eCancel">Cancel</button><button class="btn" id="eSave">Save</button></div></div>
 </form>
+</dialog>
+
+<dialog id="vidDlg" class="vd">
+<div class="vh"><h2 id="vTitle">Driver</h2><button type="button" class="btn ghost" id="vClose">Done</button></div>
+<div class="vstage" id="vStage"></div>
+<div class="vbar"><button type="button" class="btn ghost" id="vPlay">Play</button><button type="button" class="btn ghost" id="vSlow">Speed 1×</button><button type="button" class="btn ghost" id="vCmp" aria-pressed="false">Compare</button></div>
+<h3 class="vlab">History <span id="vCount"></span></h3>
+<div class="scroll chips" id="vChips"></div>
+<p class="sub" id="vSel"></p>
+<div class="vbar"><label class="btn" style="display:inline-flex;align-items:center;cursor:pointer;color:#fff">Add new video<input type="file" id="vFile" accept="video/*" style="display:none"></label><button type="button" class="btn ghost" id="vDate">Change date</button><button type="button" class="btn danger" id="vDel">Delete this video</button></div>
+<div id="vDateBox" hidden><label>Video date<input id="v_date" type="date"></label><div class="vbar"><button type="button" class="btn" id="vDateSave">Save date</button></div></div>
 </dialog>
 
 <dialog id="memDlg">
@@ -625,7 +672,104 @@ function datePicker(id,y0,y1,optional,label){
  datePicker('r_date',Y-15,Y+1,false,'Round date');
  datePicker('e_date',Y-2,Y+6,false,'Event date');
  datePicker('p_dob',1920,Y,true,'Date of birth');
- datePicker('m_renew',Y-3,Y+10,true,'Renewal date');}
+ datePicker('m_renew',Y-3,Y+10,true,'Renewal date');
+ datePicker('v_date',Y-20,Y,false,'Video date');}
+
+/* ---------- swing videos: kept in IndexedDB on this phone, latest 6 per club ---------- */
+const VCLUBS=[['driver','Driver'],['mid','Mid-iron'],['wedge','Wedge'],['putter','Putter']];
+const VKEEP=6,PLAY='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#fff"/></svg>';
+let vdb=null,vids=[],vidsLoaded=false;const vurls={};
+function idbOpen(){return new Promise((res,rej)=>{let r;try{r=indexedDB.open('golfstats-videos',1)}catch(e){rej(e);return}
+  r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('v'))d.createObjectStore('v',{keyPath:'id'})};
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+const vAll=()=>new Promise((res,rej)=>{const q=vdb.transaction('v').objectStore('v').getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+const vWrite=(fn)=>new Promise((res,rej)=>{const t=vdb.transaction('v','readwrite');fn(t.objectStore('v'));t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('abort'))});
+const vPut=v=>vWrite(st=>st.put(v)),vDelete=id=>vWrite(st=>st.delete(id));
+const vList=c=>vids.filter(v=>v.club===c).sort((a,b)=>b.added-a.added);
+const vUrl=v=>vurls[v.id]||(vurls[v.id]=URL.createObjectURL(v.blob));
+const vFmt=ms=>new Date(ms).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const ymd=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())};
+async function openVids(){
+  if(vidsLoaded)return;vidsLoaded=true;renderVids();
+  try{vdb=await idbOpen();vids=await vAll()}
+  catch(e){vdb=null;$('swNote').hidden=false;$('swNote').textContent='Videos cannot be saved in this view. Open Golf stats from its own website to keep swing videos.'}
+  renderVids();
+}
+function renderVids(){
+  $('swGrid').innerHTML=VCLUBS.map(([k,n])=>{const l=vList(k),c=l[0];
+    return `<button class="swc" data-c="${k}"><h3>${n}</h3><div class="vb">${c?`<video src="${vUrl(c)}#t=0.1" muted playsinline preload="metadata"></video><span class="pl">${PLAY}</span>`:'<span class="add"><b>+</b>Add video</span>'}</div><p>${c?`<b>${esc(vFmt(c.date))}</b>${l.length>1?` · ${l.length-1} earlier`:''}`:'No video yet'}</p></button>`}).join('');
+  $('swGrid').querySelectorAll('.swc').forEach(b=>b.onclick=()=>{if(!vdb){toast('Open Golf stats from its own website to keep videos');return}openClubV(b.dataset.c)});
+}
+/* creation time from the video's own header (mvhd box, seconds since 1904, UTC) */
+async function videoDate(f){
+  try{let off=0;const n=f.size;
+    for(let i=0;i<64&&off+8<=n;i++){
+      const h=new DataView(await f.slice(off,off+16).arrayBuffer());
+      let size=h.getUint32(0),hl=8;const type=String.fromCharCode(h.getUint8(4),h.getUint8(5),h.getUint8(6),h.getUint8(7));
+      if(size===1){size=Number(h.getBigUint64(8));hl=16}else if(size===0)size=n-off;
+      if(type==='moov'){
+        const m=new DataView(await f.slice(off+hl,off+Math.min(size,8<<20)).arrayBuffer());
+        for(let j=0;j+16<=m.byteLength;){const s2=m.getUint32(j),t2=String.fromCharCode(m.getUint8(j+4),m.getUint8(j+5),m.getUint8(j+6),m.getUint8(j+7));
+          if(t2==='mvhd'){const ver=m.getUint8(j+8),secs=ver===1?Number(m.getBigUint64(j+12)):m.getUint32(j+12);
+            const ms=(secs-2082844800)*1000;return ms>946684800000&&ms<Date.now()+864e5?ms:null}
+          if(s2<8)break;j+=s2}
+        return null}
+      if(size<8)break;off+=size}
+  }catch(e){}
+  return null;
+}
+let vc=null,vsel=null,vcmp=false,vrate=1;
+const stageVids=()=>[...$('vStage').querySelectorAll('video')];
+function openClubV(k){vc=k;vsel=null;vcmp=false;$('vDateBox').hidden=true;renderV();$('vidDlg').showModal()}
+function renderV(){
+  const l=vList(vc),name=VCLUBS.find(x=>x[0]===vc)[1];
+  $('vTitle').textContent=name;
+  if(!l.find(v=>v.id===vsel))vsel=l[0]?.id||null;
+  const cur=l.find(v=>v.id===vsel);
+  if(l.length<2)vcmp=false;
+  $('vCmp').disabled=l.length<2;$('vCmp').setAttribute('aria-pressed',vcmp);
+  $('vPlay').disabled=$('vSlow').disabled=!cur;$('vDate').hidden=$('vDel').hidden=!cur;
+  $('vSlow').textContent=`Speed ${vrate===1?'1':vrate===0.5?'½':'¼'}×`;
+  const fig=(v,cap)=>`<figure><video src="${vUrl(v)}#t=0.1" playsinline controls preload="metadata"${vcmp?' muted':''}></video><figcaption>${cap}</figcaption></figure>`;
+  let other=null;if(vcmp&&cur)other=cur.id===l[0].id?l[1]:l[0];
+  $('vStage').className='vstage'+(other?' two':'');
+  $('vStage').innerHTML=!cur?`<div class="empty" style="width:100%"><p>No ${esc(name.toLowerCase())} video yet. Film your swing in portrait, then add it here.</p></div>`
+    :other?[cur,other].sort((a,b)=>a.added-b.added).map(v=>fig(v,`<b>${esc(vFmt(v.date))}</b>${v.id===l[0].id?' · latest':''}`)).join('')
+    :fig(cur,esc(vFmt(cur.date)));
+  stageVids().forEach(v=>v.playbackRate=vrate);
+  const chron=[...l].reverse();
+  $('vCount').textContent=l.length?`· ${l.length} of ${VKEEP} kept, oldest on the left`:'';
+  $('vChips').innerHTML=chron.map(v=>{const i=l.indexOf(v);return `<button data-id="${esc(v.id)}" aria-pressed="${v.id===vsel}"${other&&v.id===other.id?' class="cmp"':''}>${i===0?'Latest':i===1?'1 back':i+' back'}<b>${esc(vFmt(v.date))}</b></button>`}).join('');
+  $('vChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{vsel=b.dataset.id;$('vDateBox').hidden=true;renderV()});
+  $('vChips').scrollLeft=$('vChips').scrollWidth;
+  $('vSel').textContent=cur?`Showing the video from ${vFmt(cur.date)}, added ${vFmt(cur.added)}.${vcmp&&other?' Compare plays it beside '+(other.id===l[0].id?'the latest':'the one before')+'.':''}`:'';
+}
+$('vClose').onclick=()=>{stageVids().forEach(v=>v.pause());$('vidDlg').close();renderVids()};
+$('vidDlg').addEventListener('close',()=>{stageVids().forEach(v=>v.pause());renderVids()});
+$('vCmp').onclick=()=>{vcmp=!vcmp;renderV()};
+$('vPlay').onclick=()=>{stageVids().forEach(v=>{v.currentTime=0;v.playbackRate=vrate;v.play().catch(()=>{})})};
+$('vSlow').onclick=()=>{vrate=vrate===1?0.5:vrate===0.5?0.25:1;$('vSlow').textContent=`Speed ${vrate===1?'1':vrate===0.5?'½':'¼'}×`;stageVids().forEach(v=>v.playbackRate=vrate)};
+$('vFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!/^video\//.test(f.type)&&!/\.(mov|mp4|m4v|webm)$/i.test(f.name)){toast('That file is not a video');return}
+  toast('Saving video…');
+  const date=(await videoDate(f))||f.lastModified||Date.now();
+  const rec={id:uid6(),club:vc,date,added:Date.now(),blob:f,type:f.type,name:f.name};
+  try{await vPut(rec)}catch(err){toast(err?.name==='QuotaExceededError'?'Not enough space on this phone for that video':'Could not save the video');return}
+  vids.push(rec);
+  const extra=vList(vc).slice(VKEEP);
+  for(const x of extra){try{await vDelete(x.id)}catch(err){}vids=vids.filter(v=>v.id!==x.id);if(vurls[x.id]){URL.revokeObjectURL(vurls[x.id]);delete vurls[x.id]}}
+  vsel=rec.id;renderV();renderVids();
+  toast(extra.length?`Video saved. The oldest one (${vFmt(extra[0].date)}) was removed`:'Video saved');
+};
+$('vDate').onclick=()=>{const v=vids.find(x=>x.id===vsel);if(!v)return;$('v_date').value=ymd(v.date);$('vDateBox').hidden=false};
+$('vDateSave').onclick=async()=>{const v=vids.find(x=>x.id===vsel);const d=$('v_date').value;if(!v||!d)return;
+  const[y,m,dd]=d.split('-').map(Number);const n={...v,date:new Date(y,m-1,dd,12).getTime()};
+  try{await vPut(n);vids=vids.map(x=>x.id===n.id?n:x);$('vDateBox').hidden=true;renderV();renderVids()}catch(e){toast('Could not save the date')}};
+$('vDel').onclick=async()=>{const v=vids.find(x=>x.id===vsel);if(!v)return;
+  try{await vDelete(v.id)}catch(e){toast('Could not delete the video');return}
+  vids=vids.filter(x=>x.id!==v.id);vsel=null;renderV();renderVids();
+  toast('Video deleted',async()=>{try{await vPut(v);vids.push(v);vsel=v.id;renderV();renderVids()}catch(e){}})};
 
 /* ---------- header, toast, routing ---------- */
 function renderHeader(){
@@ -638,9 +782,12 @@ function renderHeader(){
 let tT=null,undoFn=null;
 function toast(msg,undo){$('tMsg').textContent=msg;undoFn=undo||null;$('tUndo').hidden=!undo;$('toast').hidden=false;clearTimeout(tT);tT=setTimeout(()=>$('toast').hidden=true,5000)}
 $('tUndo').onclick=()=>{undoFn&&undoFn();undoFn=null;$('toast').hidden=true};
-const VIEWS=['distances','rounds','schedule','player','club'];
-function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'distances';
-  VIEWS.forEach(n=>{$(n).classList.toggle('on',n===v);n===v?$('n_'+n).setAttribute('aria-current','page'):$('n_'+n).removeAttribute('aria-current')})}
+const VIEWS=['distances','rounds','schedule','swing','player'];
+function route(){const h=location.hash.slice(1);const v=h==='club'?'player':VIEWS.includes(h)?h:'distances';
+  VIEWS.forEach(n=>{$(n).classList.toggle('on',n===v);n===v?$('n_'+n).setAttribute('aria-current','page'):$('n_'+n).removeAttribute('aria-current')});
+  $('club').classList.toggle('on',v==='player');
+  if(h==='club')$('club').scrollIntoView();
+  if(v==='swing')openVids()}
 addEventListener('hashchange',route);
 function renderAll(){renderHeader();renderChart();fillProfile();renderMems();renderRounds();renderEvents()}
 route();renderAll();
