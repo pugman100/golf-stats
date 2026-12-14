@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f4d32">
+<title>Golf stats</title>
+<meta name="claude:search" content="A phone-first golf app with three tabs: a club distance chart (yardage or wedge chart) showing carry and total for every club in the bag with gaps between clubs, a metres-to-yards converter, a round log with date, course, 9 or 18 holes, score, score to par, greens in regulation, eagles, birdies, pars, bogeys and double bogeys or worse plus a summary of rounds played, average to par and best round, a player profile with handicap index, and golf club membership cards with member numbers. Deep fairway green with a red flag accent, bottom tab bar like an iPhone app. A schedule tab lists upcoming tournaments and training camps with date, course and notes. Both the distance chart and round log can be shared as a PDF. Also known as a yardage book, gapping chart or golf bag card.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Golf stats">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a1712);--ink:light-dark(#0d1f17,#eef5f0);--mute:light-dark(#55665d,#9db3a6);
+--green:#0f4d32;--turf:light-dark(#e8f2eb,#13281f);--line:light-dark(#d6e4da,#1f3a2d);
+--bar:light-dark(#1d7a4e,#3fbf7f);--bar2:light-dark(#a9d6bb,#1f5a3c);--flag:#e63b2e;--card:light-dark(#ffffff,#10221a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.num{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
+.pad{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+header{background:var(--green);color:#fff;padding-top:max(18px,env(safe-area-inset-top));padding-bottom:22px;position:relative;overflow:hidden}
+header svg.hill{position:absolute;right:-20px;bottom:-2px;width:260px;height:110px;opacity:.95;pointer-events:none}
+header .who{font-size:15px;opacity:.85;margin:0 0 4px}
+header h1{font-size:clamp(34px,9vw,48px);position:relative;max-width:70%}
+header .hcp{display:flex;gap:18px;margin-top:12px;position:relative;flex-wrap:wrap}
+header .hcp div{font-size:14px;opacity:.9}
+header .hcp small{display:block;font-size:13px;opacity:.75;margin-top:4px}
+header .hcp b{display:block;font:700 30px/1 "Barlow Condensed",sans-serif}
+main{max-width:720px;margin:0 auto;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+section{display:none;padding-top:20px}
+section.on{display:block}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+h2{font-size:30px}
+.sub{color:var(--mute);font-size:15px;margin:4px 0 0}
+.sub b{color:var(--flag);font-weight:600}
+.seg{display:inline-flex;background:var(--turf);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;min-height:38px;min-width:48px;border-radius:9px;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px #0003}
+.btn{border:0;border-radius:12px;min-height:44px;padding:0 18px;font-weight:600;background:var(--green);color:#fff}
+.btn.ghost{background:var(--turf);color:var(--ink)}
+.btn.danger{background:none;color:var(--flag);padding:0 8px}
+.chart{list-style:none;margin:0;padding:0}
+.chart li{border-bottom:1px solid var(--line)}
+.chart button.c{all:unset;box-sizing:border-box;display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:4px 12px;width:100%;padding:12px 0;cursor:pointer}
+.chart button.c:focus-visible{outline:3px solid var(--flag)}
+.cn{font-weight:600;line-height:1.2}
+.cn small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.track{position:relative;height:30px;align-self:center}
+.tot,.car{position:absolute;left:0;top:0;bottom:0;border-radius:0 6px 6px 0}
+.tot{background:var(--bar2)}
+.car{background:var(--bar)}
+.val{position:absolute;top:50%;transform:translateY(-50%);padding-left:8px;white-space:nowrap;font:700 22px/1 "Barlow Condensed",sans-serif}
+.val span{font:500 14px Inter,sans-serif;color:var(--mute);margin-left:4px}
+.val.in{color:#fff;padding:0 8px 0 0;transform:translate(-100%,-50%)}
+.val.in span{color:#fffc}
+.parts{grid-column:2;display:flex;gap:6px;flex-wrap:wrap}
+.parts span{background:var(--turf);border-radius:8px;padding:2px 8px;font-size:14px}
+.parts b{font-family:"Barlow Condensed",sans-serif;font-size:17px}
+.gap{grid-column:2;font-size:13px;color:var(--flag);font-weight:600}
+.empty{background:var(--turf);border-radius:16px;padding:24px;text-align:center}
+.empty p{margin:0 0 16px;color:var(--mute)}
+.empty .btn{margin:4px}
+.key{display:flex;gap:16px;font-size:14px;color:var(--mute);margin:14px 0 4px;flex-wrap:wrap}
+.key i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+form.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+label{display:block;font-size:14px;color:var(--mute);font-weight:500}
+input,select,textarea{display:block;width:100%;margin-top:4px;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;text-align:start}
+input::-webkit-date-and-time-value{text-align:start}
+input.big{font-size:20px;font-weight:600;min-height:52px}
+input.narrow{width:min(100%,220px)}
+input[type=checkbox]{display:inline;width:22px;min-height:22px;height:22px;margin:0 8px 0 0;vertical-align:middle;accent-color:var(--green)}
+.saved{font-size:14px;color:var(--mute);min-height:20px;margin-top:10px}
+.cards{display:grid;gap:16px}
+.mem{border-radius:20px;padding:20px;color:#fff;background:linear-gradient(135deg,#0f4d32,#17694a);position:relative;overflow:hidden;box-shadow:0 8px 24px #0f4d3240}
+.mem:nth-child(3n+2){background:linear-gradient(135deg,#1c2c26,#30463c)}
+.mem:nth-child(3n+3){background:linear-gradient(135deg,#7a1f18,#a8362b)}
+.mem svg{position:absolute;right:16px;top:16px;width:44px;height:44px;opacity:.9}
+.mem h3{margin:0 60px 2px 0;font-size:20px;line-height:1.2}
+.mem .t{opacity:.85;font-size:15px}
+.mem .no{font:700 clamp(34px,10vw,46px)/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;margin:22px 0 6px;overflow-wrap:anywhere}
+.mem .meta{display:flex;gap:18px;font-size:14px;opacity:.9;flex-wrap:wrap}
+.mem .acts{display:flex;gap:8px;margin-top:16px}
+.mem .acts button{border:0;border-radius:10px;min-height:44px;padding:0 14px;background:#ffffff26;color:#fff;font-weight:600}
+.warn{color:#ffd7d2;font-weight:600}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+textarea{min-height:96px;resize:vertical;font-size:16px;line-height:1.4}
+.ev{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ev button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:4px 14px;width:100%;padding:12px;border-radius:14px;background:var(--turf)}
+.ev button:focus-visible{outline:3px solid var(--flag)}
+.ev .dt{grid-row:span 3;background:var(--green);color:#fff;border-radius:10px;text-align:center;padding:6px 0;align-self:start}
+.ev .dt b{display:block;font:700 28px/1 "Barlow Condensed",sans-serif}
+.ev .dt small{font-size:13px;font-weight:600}
+.ev .ds{font-weight:600;font-size:17px;line-height:1.25}
+.ev .wh{color:var(--mute);font-size:14px}
+.ev .wh em{font-style:normal;color:var(--flag);font-weight:600}
+.ev .nt{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ev.past button{background:none;border:1px solid var(--line)}
+.ev.past .dt{background:var(--mute)}
+details.pastw{margin-top:20px}
+details.pastw summary{cursor:pointer;font-weight:600;min-height:44px;line-height:44px}
+nav a{flex:1;max-width:200px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;color:var(--mute);text-decoration:none;font-size:12.5px;font-weight:600;min-height:56px}
+nav a svg{width:26px;height:26px}
+nav a[aria-current=page]{color:var(--bar)}
+dialog{border:0;border-radius:20px 20px 0 0;padding:20px max(16px,env(safe-area-inset-left)) calc(20px + env(safe-area-inset-bottom));width:100%;max-width:560px;margin:auto auto 0;background:var(--bg);color:var(--ink);max-height:92%;overflow:auto}
+dialog::backdrop{background:#0009}
+dialog h2{margin-bottom:14px}
+dialog .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+dialog .one{margin-bottom:12px}
+dialog .bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:18px}
+dialog .bar div{display:flex;gap:8px}
+.wp[hidden]{display:none}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;z-index:20;font-size:15px;max-width:calc(100% - 32px)}
+.toast[hidden]{display:none}
+.toast button{background:none;border:0;color:var(--bar2);font-weight:700;min-height:40px;padding:0 10px}
+.conv[hidden]{display:none}
+.conv{margin-top:28px;background:var(--turf);border-radius:16px;padding:18px}
+.conv h3{margin:0 0 10px;font-size:17px}
+.cv{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end}
+.cv span{font:700 26px/46px "Barlow Condensed",sans-serif;color:var(--mute)}
+.cv input{font:700 24px "Barlow Condensed",sans-serif}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-bottom:18px}
+.stats div{background:var(--green);color:#fff;border-radius:16px;padding:14px 16px;font-size:14px}
+.stats div+div{background:var(--turf);color:var(--ink)}
+.stats div.best{background:var(--flag);color:#fff}
+.stats b{display:block;font:700 44px/1 "Barlow Condensed",sans-serif;margin-top:4px}
+.stats small{display:block;font-size:13px;opacity:.8;margin-top:4px}
+.log{list-style:none;margin:0;padding:0}
+.log li{border-bottom:1px solid var(--line)}
+.log button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;width:100%;padding:12px 0;min-height:56px}
+.log button:focus-visible{outline:3px solid var(--flag)}
+.log .co{font-weight:600;line-height:1.25}
+.log .co small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.log .sc{font:700 26px/1 "Barlow Condensed",sans-serif;text-align:right}
+.log .tp{font:700 20px/1 "Barlow Condensed",sans-serif;min-width:3.2em;text-align:center;border-radius:8px;padding:6px 6px;background:var(--turf)}
+.hl{position:relative;display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.hl input{position:absolute;opacity:0;width:1px;height:1px}
+.hl label{flex:1;min-width:90px;text-align:center;border-radius:12px;background:var(--turf);color:var(--ink);font-weight:600;min-height:44px;line-height:44px;cursor:pointer}
+.hl input:checked+label{background:var(--green);color:#fff}
+.hl input:focus-visible+label{outline:3px solid var(--flag)}
+.log .tp.u{background:var(--flag);color:#fff}
+.banner{background:var(--flag);color:#fff;padding-top:12px;padding-bottom:12px;font-size:15px;font-weight:500}
+.banner[hidden]{display:none}
+.sync{font-size:13px;color:var(--mute);text-align:center;margin-top:28px}
+@media(prefers-reduced-motion:no-preference){.car,.tot{transition:width .3s}}
+</style>
+</head>
+<body>
+<header class="pad">
+<svg class="hill" viewBox="0 0 260 110" aria-hidden="true">
+<ellipse cx="170" cy="118" rx="160" ry="40" fill="#1d7a4e"/>
+<ellipse cx="190" cy="112" rx="90" ry="22" fill="#2f9a63"/>
+<ellipse cx="196" cy="100" rx="9" ry="3" fill="#0a2e1e"/>
+<line x1="196" y1="100" x2="196" y2="28" stroke="#f4f4f0" stroke-width="3"/>
+<path d="M197 28 L236 40 L197 52 Z" fill="#e63b2e"/>
+<circle cx="120" cy="96" r="5" fill="#fff"/>
+</svg>
+<p class="who" id="hWho">Golf stats</p>
+<h1 id="hName">Your golf</h1>
+<div class="hcp"><div>Handicap index<b id="hHcp">–</b><small id="hHand"></small></div><div id="hClubBox">Home club<b id="hClub">–</b></div></div>
+</header>
+
+<div class="banner pad" id="warn" role="alert" hidden>You are not signed in to Claude here, so your entries may be lost when you close the app. Sign in to Claude in this window to keep them.</div>
+<main>
+<section id="distances" class="pad">
+<div class="row">
+<div><h2>Distance chart</h2><p class="sub" id="dSub">Tap a club to edit its distances</p></div>
+<div class="seg" role="group" aria-label="Units"><button id="uYd" aria-pressed="true">yd</button><button id="uM" aria-pressed="false">m</button></div>
+</div>
+<div id="chartWrap"></div>
+<div class="row" style="margin-top:16px"><button class="btn" id="addClub">Add club</button><button class="btn ghost share" id="shareDist" hidden>Share as PDF</button></div>
+<div class="conv">
+<h3>Metres and yards converter</h3>
+<div class="cv"><label>Metres<input id="cvM" inputmode="decimal" placeholder="e.g. 150"></label><span aria-hidden="true">=</span><label>Yards<input id="cvY" inputmode="decimal" placeholder="e.g. 164"></label></div>
+<p class="sub" id="cvNear"></p>
+</div>
+</section>
+
+<section id="schedule" class="pad">
+<div class="row"><div><h2>Schedule</h2><p class="sub">Tournaments, training camps and other events</p></div><button class="btn" id="addEv">Add event</button></div>
+<ul class="ev" id="evList"></ul>
+<details class="pastw" id="pastW" hidden><summary id="pastS">Past events</summary><ul class="ev past" id="evPast"></ul></details>
+</section>
+
+<section id="player" class="pad">
+<h2>Player</h2>
+<p class="sub" style="margin-bottom:16px">Saves as you type</p>
+<form class="grid" id="pForm" autocomplete="on">
+<label>Full name<input id="p_name" name="name" autocomplete="name"></label>
+<label>Handicap index<input id="p_hcp" name="hcp" inputmode="decimal" placeholder="e.g. 14.2 or +1.3"></label>
+<label>Handicap ID<input id="p_hcpId" name="hcpId" placeholder="e.g. CDH or GHIN number" inputmode="numeric"></label>
+<label>Plays<select id="p_hand" name="hand"><option value="">–</option><option>Right-handed</option><option>Left-handed</option></select></label>
+<label>Date of birth<input id="p_dob" name="dob" type="date"></label>
+<label>Mobile<input id="p_phone" name="phone" type="tel" autocomplete="tel"></label>
+<label>Email<input id="p_email" name="email" type="email" autocomplete="email"></label>
+<label>Ball<input id="p_ball" name="ball" placeholder="e.g. Pro V1, No. 3"></label>
+<label>Glove size<input id="p_glove" name="glove" placeholder="e.g. Men's ML"></label>
+</form>
+<p class="saved" id="pSaved"></p>
+<div class="conv" id="bk" hidden>
+<h3>Back up your data</h3>
+<p class="sub" style="margin:0 0 12px">Your data is saved on this phone. Make a backup file now and then (save it to Files or email it to yourself), and restore it on a new phone.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bkSave">Back up data</button><label class="btn ghost" style="display:inline-flex;align-items:center;color:var(--ink);cursor:pointer">Restore from backup<input type="file" id="bkLoad" accept=".json,application/json" style="display:none"></label></div>
+</div>
+</section>
+
+<section id="rounds" class="pad">
+<div class="row"><div><h2>Rounds</h2><p class="sub">Tap a round to edit it</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost share" id="shareRounds" hidden>Share as PDF</button><button class="btn" id="addRound">Log a round</button></div></div>
+<div class="stats"><div>Rounds played<b id="sN">0</b><small id="sN2">&nbsp;</small></div><div>Average to par<b id="sAvg">–</b><small id="sAvg2">&nbsp;</small></div><div class="best">Best round<b id="sBest">–</b><small id="sBest2">&nbsp;</small></div><div>Greens in regulation<b id="sGir">–</b><small id="sGir2">&nbsp;</small></div><div>Eagles<b id="sEag">–</b><small id="sEag2">&nbsp;</small></div><div>Birdies<b id="sBird">–</b><small id="sBird2">&nbsp;</small></div><div>Pars<b id="sPars">–</b><small id="sPars2">&nbsp;</small></div><div>Bogeys<b id="sBog">–</b><small id="sBog2">&nbsp;</small></div><div>Double bogey or worse<b id="sDbl">–</b><small id="sDbl2">&nbsp;</small></div></div>
+<ul class="log" id="roundList"></ul>
+</section>
+
+<section id="club" class="pad">
+<div class="row"><div><h2>Club membership</h2><p class="sub">Optional. Add a club if you are a member, to keep your number to hand</p></div></div>
+<div class="cards" id="memList"></div>
+<div class="row" style="margin-top:16px"><button class="btn" id="addMem">Add membership</button></div>
+</section>
+<p class="sync pad" id="sync">Connecting…</p>
+</main>
+
+<nav aria-label="Sections">
+<a href="#distances" id="n_distances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 21V3l11 4-11 4"/><path d="M3 21h14"/></svg>Distances</a>
+<a href="#rounds" id="n_rounds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Rounds</a>
+<a href="#schedule" id="n_schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Schedule</a>
+<a href="#player" id="n_player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Player</a>
+<a href="#club" id="n_club"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h5"/></svg>Membership</a>
+</nav>
+
+<dialog id="clubDlg">
+<form method="dialog" id="clubForm">
+<h2 id="cTitle">Edit club</h2>
+<div class="two"><label>Club<input id="c_name" required placeholder="e.g. 7 iron" list="clubNames"></label><label>Loft (°)<input id="c_loft" inputmode="decimal"></label></div>
+<div class="two"><label>Carry (<span class="u">yd</span>)<input id="c_carry" inputmode="numeric"></label><label>Total (<span class="u">yd</span>)<input id="c_total" inputmode="numeric"></label></div>
+<div class="one"><label style="color:var(--ink)"><input type="checkbox" id="c_wedge">Wedge: add part-swing distances</label></div>
+<div class="two wp" id="wp"><label>Half swing (<span class="u">yd</span>)<input id="c_half" inputmode="numeric"></label><label>¾ swing (<span class="u">yd</span>)<input id="c_tq" inputmode="numeric"></label></div>
+<div class="bar"><button type="button" class="btn danger" id="cDel">Delete</button><div><button type="button" class="btn ghost" id="cUp" aria-label="Move up">Up</button><button type="button" class="btn ghost" id="cDown" aria-label="Move down">Down</button></div></div>
+<div class="bar"><button type="button" class="btn ghost" id="cCancel">Cancel</button><button class="btn" id="cSave">Save</button></div>
+</form>
+</dialog>
+<datalist id="clubNames"><option>Driver</option><option>3 wood</option><option>5 wood</option><option>3 hybrid</option><option>4 hybrid</option><option>4 iron</option><option>5 iron</option><option>6 iron</option><option>7 iron</option><option>8 iron</option><option>9 iron</option><option>Pitching wedge</option><option>Gap wedge</option><option>Sand wedge</option><option>Lob wedge</option></datalist>
+
+<dialog id="roundDlg">
+<form method="dialog" id="roundForm">
+<h2 id="rTitle">Log a round</h2>
+<div class="one"><label>Course<input id="r_course" class="big" required list="courseNames" placeholder="e.g. Royal Oak"></label></div>
+<div class="one"><label>Date<input id="r_date" class="narrow" type="date" required></label></div>
+<div class="hl" role="radiogroup" aria-label="Holes"><input type="radio" name="holes" id="h18" value="18" checked><label for="h18">18 holes</label><input type="radio" name="holes" id="hF" value="front"><label for="hF">Front 9</label><input type="radio" name="holes" id="hB" value="back"><label for="hB">Back 9</label></div>
+<div class="two"><label>Score<input id="r_score" inputmode="numeric" required placeholder="e.g. 86"></label><label>Course par<input id="r_par" inputmode="numeric" placeholder="e.g. 72"></label></div>
+<div class="one"><label>Greens in regulation (optional)<input id="r_gir" inputmode="numeric" placeholder="e.g. 7"></label></div>
+<div class="two"><label>Eagles or better (optional)<input id="r_eag" inputmode="numeric" placeholder="e.g. 0"></label><label>Birdies (optional)<input id="r_bird" inputmode="numeric" placeholder="e.g. 1"></label></div>
+<div class="two"><label>Pars (optional)<input id="r_par4" inputmode="numeric" placeholder="e.g. 8"></label><label>Bogeys (optional)<input id="r_bog" inputmode="numeric" placeholder="e.g. 6"></label></div>
+<div class="two"><label>Double bogey or worse (optional)<input id="r_dbl" inputmode="numeric" placeholder="e.g. 2"></label></div>
+<p class="sub" id="r_to" style="margin:0 0 4px">&nbsp;</p>
+<div class="bar"><button type="button" class="btn danger" id="rDel">Delete</button><div><button type="button" class="btn ghost" id="rCancel">Cancel</button><button class="btn" id="rSave">Save</button></div></div>
+</form>
+</dialog>
+<datalist id="courseNames"></datalist>
+
+<dialog id="evDlg">
+<form method="dialog" id="evForm">
+<h2 id="eTitle">Add event</h2>
+<div class="one"><label>Description<input id="e_desc" class="big" required placeholder="e.g. Club championship"></label></div>
+<div class="one"><label>Date<input id="e_date" class="narrow" type="date" required></label></div>
+<div class="one"><label>Course (optional)<input id="e_course" list="courseNames" placeholder="e.g. Royal Oak"></label></div>
+<div class="one"><label>Note (optional)<textarea id="e_note" placeholder="e.g. Tee time 8:40, entry fee paid"></textarea></label></div>
+<div class="bar"><button type="button" class="btn danger" id="eDel">Delete</button><div><button type="button" class="btn ghost" id="eCancel">Cancel</button><button class="btn" id="eSave">Save</button></div></div>
+</form>
+</dialog>
+
+<dialog id="memDlg">
+<form method="dialog" id="memForm">
+<h2 id="mTitle">Membership</h2>
+<div class="one"><label>Golf club<input id="m_club" required placeholder="e.g. Royal Oak Golf Club"></label></div>
+<div class="two"><label>Member number (optional)<input id="m_no"></label><label>Membership type<input id="m_type" list="memTypes" placeholder="e.g. Full 7-day"></label></div>
+<div class="two"><label>Member since<input id="m_since" inputmode="numeric" placeholder="e.g. 2019"></label><label>Renews<input id="m_renew" type="date"></label></div>
+<div class="one"><label style="color:var(--ink)"><input type="checkbox" id="m_home">This is my home club</label></div>
+<div class="bar"><button type="button" class="btn danger" id="mDel">Delete</button><div><button type="button" class="btn ghost" id="mCancel">Cancel</button><button class="btn" id="mSave">Save</button></div></div>
+</form>
+</dialog>
+<datalist id="memTypes"><option>Full 7-day</option><option>5-day</option><option>Weekday</option><option>Junior</option><option>Intermediate</option><option>Senior</option><option>Country</option><option>Flexi</option><option>Social</option></datalist>
+
+<div class="toast" id="toast" hidden role="status"><span id="tMsg"></span><button id="tUndo">Undo</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const LS='golfstats.v1';
+const uid6=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let S={profile:{},settings:{units:'yd'},clubs:{},mems:{},rounds:{},events:{}};
+try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j)S=Object.assign(S,j)}catch(e){}
+S.rounds=S.rounds||{};S.events=S.events||{};
+const keepLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+
+/* ---------- storage: account (db) when available, this device otherwise ---------- */
+let col=null,dbRef=null;
+const inflight={},queued={};
+function put(id,obj){
+  keepLocal();
+  if(!dbRef)return;
+  if(inflight[id]){queued[id]=obj;return}
+  inflight[id]=true;
+  const p=obj===null?dbRef.doc(col+'/'+id).delete():dbRef.doc(col+'/'+id).set(obj);
+  Promise.resolve(p).catch(()=>{$('sync').textContent='Could not save to your account; kept on this device'}).finally(()=>{
+    inflight[id]=false;
+    if(id in queued){const q=queued[id];delete queued[id];put(id,q)}
+  });
+}
+const putClub=c=>put('c_'+c.id,c), putMem=m=>put('m_'+m.id,m), putRound=r=>put('r_'+r.id,r), putEv=e=>put('e_'+e.id,e);
+
+/* ---------- units ---------- */
+const U=()=>S.settings.units||'yd';
+const show=y=>y==null||y===''?null:Math.round(U()==='m'?y*0.9144:y);
+const toYd=v=>{const n=parseFloat(v);if(isNaN(n))return null;return U()==='m'?Math.round(n/0.9144):Math.round(n)};
+
+/* ---------- distances ---------- */
+const ordered=()=>Object.values(S.clubs).sort((a,b)=>(a.order??0)-(b.order??0));
+function renderChart(){
+  const cs=ordered(),u=U();
+  $('uYd').setAttribute('aria-pressed',u==='yd');$('uM').setAttribute('aria-pressed',u==='m');
+  document.querySelectorAll('.u').forEach(e=>e.textContent=u);
+  if(!cs.length){
+    $('dSub').textContent='Start from a standard bag, then tap any club to change it';
+    $('chartWrap').innerHTML=`<div class="empty"><p>No clubs yet.</p><button class="btn" id="preBlank">Standard bag, blank</button><button class="btn ghost" id="preTyp">Standard bag, typical distances</button></div>`;
+    $('preBlank').onclick=()=>preset(false);$('preTyp').onclick=()=>preset(true);
+    return;
+  }
+  const max=Math.max(1,...cs.map(c=>Math.max(c.total||0,c.carry||0)));
+  let big=null,prev=null;
+  const rows=cs.map(c=>{
+    let gap='';
+    if(prev&&prev.carry&&c.carry){const g=prev.carry-c.carry;const lim=20;
+      if(g>lim){gap=`<span class="gap">${show(g)} ${u} gap to ${esc(prev.name)}</span>`;if(!big||g>big.g)big={g,a:prev.name,b:c.name}}
+      if(g<=4)gap=`<span class="gap">Only ${show(Math.max(g,0))} ${u} shorter than ${esc(prev.name)}</span>`}
+    if(c.carry)prev=c;
+    const car=c.carry?c.carry/max*100:0,tot=c.total?c.total/max*100:car;
+    const label=c.carry?`${show(c.carry)}${c.total&&c.total!==c.carry?`<span>/ ${show(c.total)}</span>`:''}`:'<span>add distance</span>';
+    const inside=tot>72;
+    const parts=c.wedge&&(c.half||c.tq)?`<span class="parts">${c.half?`<span>Half <b>${show(c.half)}</b></span>`:''}${c.tq?`<span>¾ <b>${show(c.tq)}</b></span>`:''}<span>Full <b>${show(c.carry)??'–'}</b></span></span>`:'';
+    return `<li><button class="c" data-id="${esc(c.id)}"><span class="cn">${esc(c.name)}${c.loft?`<small>${esc(c.loft)}°</small>`:''}</span><span class="track"><span class="tot" style="width:${tot}%"></span><span class="car" style="width:${car}%"></span><span class="val${inside?' in':''}" style="left:${inside?car:tot}%">${label}</span></span>${parts}${gap}</button></li>`}).join('');
+  $('chartWrap').innerHTML=`<div class="key"><span><i style="background:var(--bar)"></i>Carry</span><span><i style="background:var(--bar2)"></i>Total with roll</span></div><ul class="chart">${rows}</ul>`;
+  $('dSub').innerHTML=esc(`${cs.length} club${cs.length>1?'s':''}`)+(cs.length>13?' · <b>over 13 plus a putter</b>':'')+(big?` · biggest gap <b>${esc(big.a)} to ${esc(big.b)}, ${show(big.g)} ${u}</b>`:'');
+  $('chartWrap').querySelectorAll('button.c').forEach(b=>b.onclick=()=>openClub(b.dataset.id));
+}
+const TYP=[['Driver',10.5,230,250],['3 wood',15,210,225],['5 wood',18,195,207],['4 hybrid',22,185,194],['5 iron',24,175,182],['6 iron',27,165,171],['7 iron',31,155,160],['8 iron',35,145,149],['9 iron',39,135,138],['Pitching wedge',44,125,128,85,105],['Gap wedge',50,110,112,75,92],['Sand wedge',56,95,97,60,80],['Lob wedge',60,80,81,45,65]];
+function preset(withNums){
+  TYP.forEach((t,i)=>{const c={id:uid6()+i,name:t[0],loft:t[1],order:i,wedge:/wedge/i.test(t[0])};
+    if(withNums){c.carry=t[2];c.total=t[3];if(t[4]){c.half=t[4];c.tq=t[5]}}
+    S.clubs[c.id]=c;putClub(c)});
+  renderChart();
+}
+let editing=null;
+function openClub(id){
+  const c=id?S.clubs[id]:null;editing=id||null;
+  $('cTitle').textContent=c?'Edit club':'Add club';
+  $('c_name').value=c?.name||'';$('c_loft').value=c?.loft??'';
+  $('c_carry').value=show(c?.carry)??'';$('c_total').value=show(c?.total)??'';
+  $('c_wedge').checked=!!c?.wedge;$('c_half').value=show(c?.half)??'';$('c_tq').value=show(c?.tq)??'';
+  $('wp').hidden=!$('c_wedge').checked;
+  $('cDel').hidden=$('cUp').hidden=$('cDown').hidden=!c;
+  $('clubDlg').showModal();
+}
+$('c_wedge').onchange=()=>{$('wp').hidden=!$('c_wedge').checked};
+$('c_name').oninput=()=>{if(/wedge|^[pgsla]w$/i.test($('c_name').value)&&!$('c_wedge').checked){$('c_wedge').checked=true;$('wp').hidden=false}};
+$('cCancel').onclick=()=>$('clubDlg').close();
+$('clubForm').onsubmit=e=>{
+  e.preventDefault();
+  const name=$('c_name').value.trim();if(!name)return;
+  const cs=ordered();
+  const c=editing?{...S.clubs[editing]}:{id:uid6(),order:cs.length?Math.max(...cs.map(x=>x.order??0))+1:0};
+  const loft=parseFloat($('c_loft').value);
+  Object.assign(c,{name,loft:isNaN(loft)?null:loft,carry:toYd($('c_carry').value),total:toYd($('c_total').value),wedge:$('c_wedge').checked,half:toYd($('c_half').value),tq:toYd($('c_tq').value)});
+  if(!editing){const i=cs.findIndex(x=>(x.carry||0)<(c.carry||0));if(c.carry&&i>=0){cs.splice(i,0,c);cs.forEach((x,k)=>{if(x.order!==k||x===c){x.order=k;S.clubs[x.id]=x;putClub(x)}});$('clubDlg').close();renderChart();return}}
+  S.clubs[c.id]=c;putClub(c);$('clubDlg').close();renderChart();
+};
+function move(d){
+  const cs=ordered(),i=cs.findIndex(x=>x.id===editing),j=i+d;if(j<0||j>=cs.length)return;
+  [cs[i],cs[j]]=[cs[j],cs[i]];cs.forEach((x,k)=>{if(x.order!==k){x={...x,order:k};S.clubs[x.id]=x;putClub(x)}});renderChart();
+}
+$('cUp').onclick=()=>move(-1);$('cDown').onclick=()=>move(1);
+$('cDel').onclick=()=>{const c=S.clubs[editing];delete S.clubs[editing];put('c_'+c.id,null);$('clubDlg').close();renderChart();
+  toast(`${c.name} deleted`,()=>{S.clubs[c.id]=c;putClub(c);renderChart()})};
+$('addClub').onclick=()=>openClub(null);
+$('uYd').onclick=()=>{S.settings.units='yd';put('settings',S.settings);renderChart()};
+$('uM').onclick=()=>{S.settings.units='m';put('settings',S.settings);renderChart()};
+
+/* ---------- converter ---------- */
+function nearest(yd){
+  const cs=ordered().filter(c=>c.carry);if(!cs.length||!(yd>0))return '';
+  const c=cs.reduce((a,b)=>Math.abs(b.carry-yd)<Math.abs(a.carry-yd)?b:a);
+  const d=Math.round(c.carry-yd);
+  return `Closest club: ${c.name}, carries ${show(c.carry)} ${U()}`+(d?`, ${show(Math.abs(d))} ${U()} ${d>0?'further':'shorter'}`:'');
+}
+const fmt=n=>Number.isFinite(n)?String(Math.round(n*10)/10):'';
+$('cvM').oninput=()=>{const m=parseFloat($('cvM').value);$('cvY').value=isNaN(m)?'':fmt(m/0.9144);$('cvNear').textContent=isNaN(m)?'':nearest(m/0.9144)};
+$('cvY').oninput=()=>{const y=parseFloat($('cvY').value);$('cvM').value=isNaN(y)?'':fmt(y*0.9144);$('cvNear').textContent=isNaN(y)?'':nearest(y)};
+
+/* ---------- player ---------- */
+const PF=['name','hcp','hcpId','hand','dob','phone','email','ball','glove'];
+function fillProfile(){PF.forEach(k=>{const el=$('p_'+k);if(el!==document.activeElement)el.value=S.profile[k]??''})}
+let pT=null;
+$('pForm').addEventListener('input',e=>{
+  const k=e.target.name;if(!k)return;S.profile={...S.profile,[k]:e.target.value.trim()};renderHeader();
+  $('pSaved').textContent='Saving…';clearTimeout(pT);pT=setTimeout(()=>{put('profile',S.profile);$('pSaved').textContent='Saved'},500);
+});
+$('pForm').onsubmit=e=>e.preventDefault();
+
+/* ---------- memberships ---------- */
+const mems=()=>Object.values(S.mems).sort((a,b)=>(b.home?1:0)-(a.home?1:0)||String(a.club).localeCompare(b.club));
+const fmtDate=s=>{if(!s)return '';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
+function renderMems(){
+  const ms=mems();
+  if(!ms.length){$('memList').innerHTML=`<div class="empty"><p>Add your golf club, membership type and member number to keep them to hand.</p></div>`;return}
+  const now=new Date();now.setHours(0,0,0,0);
+  $('memList').innerHTML=ms.map(m=>{
+    let rn='';if(m.renew){const[y,mo,d]=m.renew.split('-').map(Number);const days=Math.round((new Date(y,mo-1,d)-now)/864e5);
+      rn=`<span${days<=30?' class="warn"':''}>${days<0?'Expired ':'Renews '}${esc(fmtDate(m.renew))}</span>`}
+    return `<article class="mem"><svg viewBox="0 0 44 44" aria-hidden="true"><line x1="14" y1="40" x2="14" y2="5" stroke="#fff" stroke-width="2.5"/><path d="M15 5 L36 12 L15 19Z" fill="#e63b2e"/><ellipse cx="14" cy="40" rx="8" ry="2.5" fill="#fff6"/></svg>
+    <h3>${esc(m.club)}</h3><div class="t">${esc(m.type||'Member')}${m.home?' · Home club':''}</div>
+    ${m.no?`<div class="no">${esc(m.no)}</div>`:'<div class="no" style="font-size:20px;opacity:.7">No member number</div>'}
+    <div class="meta">${m.since?`<span>Member since ${esc(m.since)}</span>`:''}${rn}</div>
+    <div class="acts">${m.no?`<button data-copy="${esc(m.id)}">Copy number</button>`:''}<button data-edit="${esc(m.id)}">Edit</button></div></article>`}).join('');
+  $('memList').querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{const m=S.mems[b.dataset.copy];
+    navigator.clipboard?.writeText(m.no).then(()=>toast('Member number copied'),()=>toast('Copy not allowed here: press and hold the number'))??toast('Press and hold the number to copy')});
+  $('memList').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openMem(b.dataset.edit));
+}
+let mEditing=null;
+function openMem(id){
+  const m=id?S.mems[id]:null;mEditing=id||null;
+  $('mTitle').textContent=m?'Edit membership':'Add membership';
+  $('m_club').value=m?.club||'';$('m_no').value=m?.no||'';$('m_type').value=m?.type||'';$('m_since').value=m?.since||'';$('m_renew').value=m?.renew||'';
+  $('m_home').checked=m?!!m.home:!Object.keys(S.mems).length;$('mDel').hidden=!m;
+  $('memDlg').showModal();
+}
+$('mCancel').onclick=()=>$('memDlg').close();
+$('memForm').onsubmit=e=>{
+  e.preventDefault();
+  const m=mEditing?{...S.mems[mEditing]}:{id:uid6()};
+  Object.assign(m,{club:$('m_club').value.trim(),no:$('m_no').value.trim(),type:$('m_type').value.trim(),since:$('m_since').value.trim(),renew:$('m_renew').value,home:$('m_home').checked});
+  if(!m.club)return;
+  if(m.home)Object.values(S.mems).forEach(o=>{if(o.id!==m.id&&o.home){const n={...o,home:false};S.mems[o.id]=n;putMem(n)}});
+  S.mems[m.id]=m;putMem(m);$('memDlg').close();renderMems();renderHeader();
+};
+$('mDel').onclick=()=>{const m=S.mems[mEditing];delete S.mems[mEditing];put('m_'+m.id,null);$('memDlg').close();renderMems();renderHeader();
+  toast(`${m.club} removed`,()=>{S.mems[m.id]=m;putMem(m);renderMems();renderHeader()})};
+$('addMem').onclick=()=>openMem(null);
+
+/* ---------- rounds ---------- */
+const pad2=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())};
+const toPar=r=>r.par?r.score-r.par:null;
+const H=r=>r.holes||'18', is9=r=>H(r)!=='18';
+const HL={'18':'18 holes',front:'Front 9',back:'Back 9'};
+const getH=()=>document.querySelector('input[name=holes]:checked')?.value||'18';
+const setH=v=>{(document.querySelector(`input[name=holes][value="${v}"]`)||$('h18')).checked=true};
+const sgn=n=>n==null?'–':n===0?'E':(n>0?'+':'')+(Math.round(n*10)/10);
+const rounds=()=>Object.values(S.rounds).sort((a,b)=>String(b.date).localeCompare(a.date)||(b.ts||0)-(a.ts||0));
+function renderRounds(){
+  const all=rounds(),n9=all.filter(is9).length;
+  /* 18-hole rounds drive the summary; 9-hole rounds are summarised on their own */
+  const rs18=all.filter(r=>!is9(r)),rs=rs18.length?rs18:all,wp=rs.filter(r=>toPar(r)!=null);
+  const tag=rs18.length||!all.length?'':' (9 holes)';
+  const av=a=>a.reduce((x,r)=>x+toPar(r),0)/a.length;
+  $('sN').textContent=all.length;
+  const yr=String(new Date().getFullYear());const ny=all.filter(r=>String(r.date).startsWith(yr)).length;
+  $('sN2').textContent=all.length?(n9?`${all.length-n9} × 18, ${n9} × 9`:`${ny} in ${yr}`):'No rounds yet';
+  if(wp.length){$('sAvg').textContent=sgn(av(wp));
+    const w9=all.filter(r=>is9(r)&&toPar(r)!=null);
+    $('sAvg2').textContent=tag?'9-hole rounds':(w9.length?`18 holes · 9 holes: ${sgn(av(w9))}`:wp.length>5?`Last 5: ${sgn(av(wp.slice(0,5)))}`:`Over ${wp.length} round${wp.length>1?'s':''}`)}
+  else{$('sAvg').textContent='–';$('sAvg2').textContent=all.length?'Add par to see this':'\u00a0'}
+  const pool=wp.length?wp:rs,key=wp.length?toPar:r=>r.score;
+  const best=pool.length?pool.reduce((a,b)=>key(b)<key(a)?b:a):null;
+  $('sBest').textContent=best?(wp.length?`${best.score} (${sgn(toPar(best))})`:best.score):'–';
+  $('sBest2').textContent=best?`${best.course}, ${fmtDate(best.date)}${tag}`:'\u00a0';
+  const g=all.filter(r=>r.gir!=null),gh=g.reduce((a,r)=>a+(is9(r)?9:18),0);
+  $('sGir').textContent=g.length?Math.round(g.reduce((a,r)=>a+r.gir,0)/gh*100)+'%':'–';
+  $('sGir2').textContent=g.length?`${(g.reduce((a,r)=>a+r.gir,0)/gh*18).toFixed(1)} greens per 18`:'Add GIR when you log';
+  const b=all.filter(r=>r.bird!=null),bt=b.reduce((a,r)=>a+r.bird,0);
+  $('sBird').textContent=b.length?bt:'–';
+  $('sBird2').textContent=b.length?`${(bt/b.length).toFixed(1)} per round`:'Add birdies when you log';
+  const bg=all.filter(r=>r.bog!=null),bgt=bg.reduce((a,r)=>a+r.bog,0);
+  $('sBog').textContent=bg.length?bgt:'–';
+  $('sBog2').textContent=bg.length?`${(bgt/bg.length).toFixed(1)} per round`:'Add bogeys when you log';
+  const db2=all.filter(r=>r.dbl!=null),dbt=db2.reduce((a,r)=>a+r.dbl,0);
+  $('sDbl').textContent=db2.length?dbt:'–';
+  $('sDbl2').textContent=db2.length?`${(dbt/db2.length).toFixed(1)} per round`:'Add these when you log';
+  const pp=all.filter(r=>r.pars!=null),ppt=pp.reduce((a,r)=>a+r.pars,0);
+  $('sPars').textContent=pp.length?ppt:'–';
+  $('sPars2').textContent=pp.length?`${(ppt/pp.length).toFixed(1)} per round`:'Add pars when you log';
+  const eg=all.filter(r=>r.eag!=null),egt=eg.reduce((a,r)=>a+r.eag,0);
+  $('sEag').textContent=eg.length?egt:'–';
+  $('sEag2').textContent=eg.length?`${(egt/eg.length).toFixed(1)} per round`:'Add eagles when you log';
+  $('roundList').innerHTML=all.length?all.map(r=>{const t=toPar(r);
+    return `<li><button data-id="${esc(r.id)}"><span class="co">${esc(r.course)}<small>${esc(fmtDate(r.date))}${is9(r)?` · ${HL[H(r)]}`:''}${r.par?` · par ${esc(r.par)}`:''}${r.gir!=null?` · GIR ${esc(r.gir)}/${is9(r)?9:18}`:''}${r.eag?` · ${esc(r.eag)} eagle${r.eag>1?'s':''}`:''}${r.bird?` · ${esc(r.bird)} birdie${r.bird>1?'s':''}`:''}${r.pars?` · ${esc(r.pars)} par${r.pars>1?'s':''}`:''}${r.bog?` · ${esc(r.bog)} bogey${r.bog>1?'s':''}`:''}${r.dbl?` · ${esc(r.dbl)} double+`:''}</small></span><span class="sc">${esc(r.score)}</span><span class="tp${t!=null&&t<=0?' u':''}">${esc(sgn(t))}</span></button></li>`}).join('')
+    :`<li class="empty" style="border:0"><p>Log your first round: date, course, score and par.</p></li>`;
+  $('roundList').querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>openRound(b.dataset.id));
+  const names=[...new Set([...all.map(r=>r.course),...mems().map(m=>m.club)])].filter(Boolean);
+  $('courseNames').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
+}
+let rEditing=null;
+function showTo(){const sc=parseInt($('r_score').value),p=parseInt($('r_par').value);
+  $('r_to').textContent=!isNaN(sc)&&!isNaN(p)?`Score to par: ${sgn(sc-p)}`:' '}
+function openRound(id){
+  const r=id?S.rounds[id]:null;rEditing=id||null;
+  $('rTitle').textContent=r?'Edit round':'Log a round';
+  const last=rounds()[0];
+  $('r_date').value=r?.date||today();$('r_course').value=r?.course||last?.course||mems().find(m=>m.home)?.club||'';
+  setH(r?H(r):'18');$('r_score').value=r?.score??'';$('r_par').value=r?.par??'';$('r_gir').value=r?.gir??'';$('r_bird').value=r?.bird??'';$('r_eag').value=r?.eag??'';$('r_bog').value=r?.bog??'';$('r_par4').value=r?.pars??'';$('r_dbl').value=r?.dbl??'';if(!r)fillPar();
+  $('rDel').hidden=!r;showTo();$('roundDlg').showModal();
+}
+function fillPar(){const c=$('r_course').value.trim().toLowerCase(),h=getH();
+  const m=rounds().find(r=>String(r.course).toLowerCase()===c&&r.par&&H(r)===h);
+  if(m){$('r_par').value=m.par}else{const f=rounds().find(r=>String(r.course).toLowerCase()===c&&r.par&&!is9(r));$('r_par').value=f?(h==='18'?f.par:''):''}
+  showTo()}
+$('r_course').oninput=fillPar;
+document.querySelectorAll('input[name=holes]').forEach(i=>i.onchange=fillPar);
+$('r_score').oninput=showTo;$('r_par').oninput=showTo;
+$('rCancel').onclick=()=>$('roundDlg').close();
+$('roundForm').onsubmit=e=>{
+  e.preventDefault();
+  const score=parseInt($('r_score').value),par=parseInt($('r_par').value),course=$('r_course').value.trim(),date=$('r_date').value;
+  if(!course||!date||isNaN(score))return;
+  const r=rEditing?{...S.rounds[rEditing]}:{id:uid6(),ts:Date.now()};
+  const hn=getH()==='18'?18:9,gi=parseInt($('r_gir').value),bi=parseInt($('r_bird').value),bo=parseInt($('r_bog').value),dd=parseInt($('r_dbl').value),pa=parseInt($('r_par4').value),ea=parseInt($('r_eag').value);
+  Object.assign(r,{date,course,score,par:isNaN(par)?null:par,holes:getH(),gir:isNaN(gi)?null:Math.min(Math.max(gi,0),hn),bird:isNaN(bi)?null:Math.min(Math.max(bi,0),hn),bog:isNaN(bo)?null:Math.min(Math.max(bo,0),hn),dbl:isNaN(dd)?null:Math.min(Math.max(dd,0),hn),pars:isNaN(pa)?null:Math.min(Math.max(pa,0),hn),eag:isNaN(ea)?null:Math.min(Math.max(ea,0),hn)});
+  S.rounds[r.id]=r;putRound(r);$('roundDlg').close();renderRounds();
+};
+$('rDel').onclick=()=>{const r=S.rounds[rEditing];delete S.rounds[rEditing];put('r_'+r.id,null);$('roundDlg').close();renderRounds();
+  toast(`Round at ${r.course} deleted`,()=>{S.rounds[r.id]=r;putRound(r);renderRounds()})};
+$('addRound').onclick=()=>openRound(null);
+
+/* ---------- schedule ---------- */
+const evDate=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+function evItem(e,now){
+  const d=evDate(e.date),days=Math.round((d-now)/864e5);
+  const when=days===0?'<em>Today</em>':days===1?'<em>Tomorrow</em>':days>1?(days<=14?`<em>In ${days} days</em>`:`In ${days} days`):'';
+  return `<li><button data-id="${esc(e.id)}"><span class="dt"><b>${d.getDate()}</b><small>${esc(d.toLocaleDateString('en-GB',{month:'short'}))}${d.getFullYear()!==now.getFullYear()?' '+d.getFullYear():''}</small></span>
+  <span class="ds">${esc(e.desc)}</span><span class="wh">${esc(d.toLocaleDateString('en-GB',{weekday:'long'}))}${e.course?' · '+esc(e.course):''}${when?' · '+when:''}</span>${e.note?`<span class="nt">${esc(e.note)}</span>`:''}</button></li>`;
+}
+function renderEvents(){
+  const now=new Date();now.setHours(0,0,0,0);
+  const all=Object.values(S.events).sort((a,b)=>String(a.date).localeCompare(b.date));
+  const up=all.filter(e=>evDate(e.date)>=now),past=all.filter(e=>evDate(e.date)<now).reverse();
+  $('evList').innerHTML=up.length?up.map(e=>evItem(e,now)).join(''):'<li class="empty"><p>No upcoming events. Add a tournament, training camp or anything else worth planning for.</p></li>';
+  $('pastW').hidden=!past.length;$('pastS').textContent=`Past events (${past.length})`;
+  $('evPast').innerHTML=past.map(e=>evItem(e,now)).join('');
+  document.querySelectorAll('#evList button[data-id],#evPast button[data-id]').forEach(b=>b.onclick=()=>openEv(b.dataset.id));
+}
+let eEditing=null;
+function openEv(id){
+  const e=id?S.events[id]:null;eEditing=id||null;
+  $('eTitle').textContent=e?'Edit event':'Add event';
+  $('e_desc').value=e?.desc||'';$('e_date').value=e?.date||today();$('e_course').value=e?.course||'';$('e_note').value=e?.note||'';
+  $('eDel').hidden=!e;$('evDlg').showModal();
+}
+$('eCancel').onclick=()=>$('evDlg').close();
+$('evForm').onsubmit=ev=>{
+  ev.preventDefault();
+  const desc=$('e_desc').value.trim(),date=$('e_date').value;if(!desc||!date)return;
+  const e=eEditing?{...S.events[eEditing]}:{id:uid6()};
+  Object.assign(e,{desc,date,course:$('e_course').value.trim(),note:$('e_note').value.trim()});
+  S.events[e.id]=e;putEv(e);$('evDlg').close();renderEvents();
+};
+$('eDel').onclick=()=>{const e=S.events[eEditing];delete S.events[eEditing];put('e_'+e.id,null);$('evDlg').close();renderEvents();
+  toast(`${e.desc} deleted`,()=>{S.events[e.id]=e;putEv(e);renderEvents()})};
+$('addEv').onclick=()=>openEv(null);
+
+/* ---------- header, toast, routing ---------- */
+function renderHeader(){
+  const p=S.profile,home=mems().find(m=>m.home);
+  $('hName').textContent=p.name||'Your golf';
+  $('hWho').textContent='Golf stats';$('hHand').textContent=p.hand||'';
+  $('hHcp').textContent=p.hcp||'–';
+  $('hClub').textContent=home?home.club:'–';$('hClubBox').hidden=!home;
+}
+let tT=null,undoFn=null;
+function toast(msg,undo){$('tMsg').textContent=msg;undoFn=undo||null;$('tUndo').hidden=!undo;$('toast').hidden=false;clearTimeout(tT);tT=setTimeout(()=>$('toast').hidden=true,5000)}
+$('tUndo').onclick=()=>{undoFn&&undoFn();undoFn=null;$('toast').hidden=true};
+const VIEWS=['distances','rounds','schedule','player','club'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'distances';
+  VIEWS.forEach(n=>{$(n).classList.toggle('on',n===v);n===v?$('n_'+n).setAttribute('aria-current','page'):$('n_'+n).removeAttribute('aria-current')})}
+addEventListener('hashchange',route);
+function renderAll(){renderHeader();renderChart();fillProfile();renderMems();renderRounds();renderEvents()}
+route();renderAll();
+
+/* ---------- share as PDF ---------- */
+let dl=null;
+const PG='#0f4d32',PL='#a9d6bb',PR='#e63b2e';
+function pdfHead(doc,title){
+  const p=S.profile,W=doc.internal.pageSize.getWidth();
+  doc.setFillColor(PG);doc.rect(0,0,W,30,'F');
+  doc.setTextColor('#ffffff');doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text(title,14,14);
+  doc.setFont('helvetica','normal');doc.setFontSize(10);
+  doc.text([p.name,p.hcp?'Handicap index '+p.hcp:'',new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})].filter(Boolean).join('  ·  '),14,23);
+  doc.setTextColor('#0d1f17');return 42;
+}
+const fname=t=>((S.profile.name?S.profile.name+' ':'')+t).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,' ')+'.pdf';
+/* hand a file to the viewer: Claude's downloads inside claude.ai, the iPhone share sheet (Mail, Messages, AirDrop) on its own site */
+async function shareFile(blob,filename,type){
+  if(dl){await dl.save({filename,data:blob});return}
+  const file=new File([blob],filename,{type});
+  if(navigator.canShare?.({files:[file]})){
+    try{await navigator.share({files:[file],title:filename})}catch(e){if(e?.name!=='AbortError')throw e}
+    return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+}
+async function savePdf(doc,name,btn){
+  btn.disabled=true;
+  try{await shareFile(doc.output('blob'),fname(name),'application/pdf')}
+  catch(e){if(e?.code==='host_unavailable')toast('Open this page in Safari to share the PDF');else if(e?.code!=='declined')toast('Could not share the PDF here')}
+  finally{btn.disabled=false}
+}
+$('bkSave').onclick=async()=>{
+  const blob=new Blob([JSON.stringify({app:'golf-stats',v:1,saved:new Date().toISOString(),data:S},null,1)],{type:'application/json'});
+  try{await shareFile(blob,`golf-stats-backup-${today()}.json`,'application/json')}catch(e){if(e?.code!=='declined')toast('Could not make the backup here')}
+};
+$('bkLoad').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const j=JSON.parse(await f.text());const d=j?.data;
+    if(j?.app!=='golf-stats'||!d||typeof d!=='object')throw 0;
+    const old=S,N={profile:{},settings:{units:'yd'},clubs:{},mems:{},rounds:{},events:{},...d};
+    const write=T=>{S=T;keepLocal();if(dbRef){put('profile',S.profile);put('settings',S.settings);
+      Object.values(old.clubs).forEach(c=>S.clubs[c.id]||put('c_'+c.id,null));Object.values(old.mems).forEach(m=>S.mems[m.id]||put('m_'+m.id,null));
+      Object.values(old.rounds).forEach(r=>S.rounds[r.id]||put('r_'+r.id,null));Object.values(old.events).forEach(v=>S.events[v.id]||put('e_'+v.id,null));
+      Object.values(S.clubs).forEach(putClub);Object.values(S.mems).forEach(putMem);Object.values(S.rounds).forEach(putRound);Object.values(S.events).forEach(putEv)}
+      renderAll()};
+    write(N);toast('Backup restored',()=>write(old));
+  }catch(err){toast('That file is not a Golf stats backup')}
+};
+function needPdf(){if(!window.jspdf){toast('PDF tools still loading, try again in a moment');return null}return new window.jspdf.jsPDF({unit:'mm',format:'a4'})}
+$('shareDist').onclick=()=>{
+  const doc=needPdf();if(!doc)return;const u=U(),cs=ordered();
+  let y=pdfHead(doc,'Distance chart');const W=doc.internal.pageSize.getWidth(),x0=50,bw=W-x0-40;
+  doc.setFontSize(9);doc.setTextColor('#55665d');doc.text(`Distances in ${u==='m'?'metres':'yards'}. Dark bar = carry, light bar = total with roll.`,14,y);y+=8;
+  const max=Math.max(1,...cs.map(c=>Math.max(c.total||0,c.carry||0)));
+  cs.forEach(c=>{
+    const h=c.wedge&&(c.half||c.tq)?15:11;
+    if(y+h>285){doc.addPage();y=20}
+    doc.setTextColor('#0d1f17');doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(String(c.name),14,y+5);
+    if(c.loft){doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor('#55665d');doc.text(c.loft+'°',14,y+9)}
+    if(c.total){doc.setFillColor(PL);doc.rect(x0,y,bw*c.total/max,7,'F')}
+    if(c.carry){doc.setFillColor(PG);doc.rect(x0,y,bw*c.carry/max,7,'F')}
+    doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor('#0d1f17');
+    const end=x0+bw*Math.max(c.total||0,c.carry||0)/max+3;
+    doc.text(c.carry?`${show(c.carry)}${c.total&&c.total!==c.carry?' / '+show(c.total):''} ${u}`:'–',end,y+5.3);
+    if(h>11){doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor('#55665d');
+      doc.text([c.half?`Half swing ${show(c.half)}`:'',c.tq?`3/4 swing ${show(c.tq)}`:'',c.carry?`Full ${show(c.carry)}`:''].filter(Boolean).join('   ·   ')+' '+u,x0,y+12)}
+    y+=h;doc.setDrawColor('#d6e4da');doc.line(14,y-2,W-14,y-2);
+  });
+  if(!cs.length){doc.text('No clubs added yet.',14,y)}
+  savePdf(doc,'distance chart',$('shareDist'));
+};
+$('shareRounds').onclick=()=>{
+  const doc=needPdf();if(!doc)return;const rs=rounds();
+  let y=pdfHead(doc,'Round log');
+  const st=[['Rounds played',$('sN').textContent,$('sN2').textContent],['Average to par',$('sAvg').textContent,$('sAvg2').textContent],['Best round',$('sBest').textContent,$('sBest2').textContent]];
+  const W=doc.internal.pageSize.getWidth(),cw=(W-28-8)/3;
+  st.forEach((t,i)=>{const x=14+i*(cw+4);doc.setFillColor(i===2?PR:PG);doc.roundedRect(x,y,cw,24,2,2,'F');doc.setTextColor('#ffffff');
+    doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(t[0],x+4,y+6);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(String(t[1]),x+4,y+15);
+    doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text(doc.splitTextToSize(String(t[2]).replace(/ /g,''),cw-8)[0]||'',x+4,y+21)});
+  y+=35;doc.setTextColor('#0d1f17');doc.setFontSize(10);
+  const line=[['Greens in regulation','sGir'],['Eagles','sEag'],['Birdies','sBird'],['Pars','sPars'],['Bogeys','sBog'],['Double bogey or worse','sDbl']].map(([l,id])=>`${l}: ${$(id).textContent}`).join('   ·   ');
+  doc.text(doc.splitTextToSize(line,W-28),14,y);y+=10;
+  const v=n=>n==null?'':String(n);
+  doc.autoTable({startY:y,head:[['Date','Course','Holes','Score','To par','GIR','Eagles','Birdies','Pars','Bogeys','Dbl+']],
+    body:rs.map(r=>[fmtDate(r.date),r.course,HL[H(r)],v(r.score),sgn(toPar(r)),r.gir!=null?`${r.gir}/${is9(r)?9:18}`:'',v(r.eag),v(r.bird),v(r.pars),v(r.bog),v(r.dbl)]),
+    styles:{font:'helvetica',fontSize:9,cellPadding:2},headStyles:{fillColor:PG},alternateRowStyles:{fillColor:'#eef6f0'},margin:{left:14,right:14}});
+  savePdf(doc,'round log',$('shareRounds'));
+};
+
+/* ---------- connect to account storage ---------- */
+const STANDALONE=!window.claude&&!/claude/i.test(location.hostname);
+let synced=false;
+const noAccount=()=>{if(STANDALONE||synced)return;$('warn').hidden=false;$('sync').textContent='Not saved to an account: kept on this device only while the browser allows it'};
+const wT=STANDALONE?null:setTimeout(noAccount,8000);
+if(STANDALONE){
+  $('sync').textContent='Saved on this phone. Back up from the Player tab.';
+  $('bk').hidden=false;
+  document.querySelectorAll('.share').forEach(b=>b.hidden=false);
+  navigator.storage?.persist?.().catch(()=>{});
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+if(!STANDALONE)(async()=>{
+  window.claude?.use?.('downloads').then(d=>{dl=d;if(d)document.querySelectorAll('.share').forEach(b=>b.hidden=false)}).catch(()=>{});
+  try{
+    const db=await window.claude?.use?.('db'),user=await window.claude?.use?.('user');
+    if(!db||!user){noAccount();return}
+    const id=await user.id();if(!id){noAccount();return}
+    col='data/users/'+id;
+    let first=true;
+    const timer=setTimeout(()=>{$('sync').textContent='Saved on this device; account sync is slow to answer'},10000);
+    db.collection(col).onSnapshot(snap=>{
+      clearTimeout(timer);
+      if(first&&snap.metadata?.fromCache)return;
+      if(first){
+        first=false;dbRef=db;
+        if(!snap.docs.length){
+          /* account empty: upload what this device already has */
+          if(Object.keys(S.profile).length)put('profile',S.profile);
+          put('settings',S.settings);
+          Object.values(S.clubs).forEach(putClub);Object.values(S.mems).forEach(putMem);Object.values(S.rounds).forEach(putRound);Object.values(S.events).forEach(putEv);
+          synced=true;clearTimeout(wT);$('warn').hidden=true;$('sync').textContent='Saved to your Claude account, so it is on all your devices';return;
+        }
+      }
+      if(snap.metadata?.fromCache)return;
+      const N={profile:{},settings:{units:'yd'},clubs:{},mems:{},rounds:{},events:{}};
+      snap.docs.forEach(d=>{const k=d.id,v=d.data();
+        if(k==='profile')N.profile={...v};else if(k==='settings')N.settings={...v};
+        else if(k.startsWith('c_'))N.clubs[v.id]={...v};else if(k.startsWith('m_'))N.mems[v.id]={...v};else if(k.startsWith('r_'))N.rounds[v.id]={...v};else if(k.startsWith('e_'))N.events[v.id]={...v}});
+      if(document.activeElement?.closest?.('#pForm'))N.profile=S.profile;
+      S=N;keepLocal();renderAll();
+      synced=true;clearTimeout(wT);$('warn').hidden=true;$('sync').textContent='Saved to your Claude account, so it is on all your devices';
+    },()=>{clearTimeout(timer);noAccount()});
+  }catch(e){noAccount()}
+})();
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js" defer></script>
+</body>
+</html>
