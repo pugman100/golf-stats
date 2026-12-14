@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Golf stats">
-<meta name="app-version" content="2026-12-14.10">
+<meta name="app-version" content="2026-12-14.11">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -175,6 +175,10 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 .pz .dots i.d{background:var(--bar)}
 .pz .dots i.c{background:var(--flag)}
 .shotin input{font:700 34px/1 "Barlow Condensed",sans-serif;min-height:64px;text-align:center}
+.tgt{background:var(--green);color:#fff;border-radius:20px;padding:24px 20px;text-align:center;margin:8px 0 4px}
+.tgt span{display:block;font-size:16px;opacity:.9}
+.tgt b{display:block;font:700 clamp(64px,22vw,104px)/1 "Barlow Condensed",sans-serif;margin:8px 0 4px}
+.tgt small{font-size:15px;opacity:.85}
 .btn.wide{display:block;width:100%;min-height:62px;font-size:20px;border-radius:14px;margin-top:14px}
 .seg3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
 .seg3 button{border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:46px;font-weight:600}
@@ -421,6 +425,13 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 <div class="vbar"><button type="button" class="btn ghost" id="pzCancelEd" hidden>Cancel edit</button><button type="button" class="btn ghost" id="pzEarly" hidden>Finish now</button><button type="button" class="btn danger" id="pzDelD">Delete test</button></div>
 <div id="pzFb"></div>
 <ul class="shots" id="pzShots"></ul>
+</div>
+<div id="pzMid" hidden>
+<p class="step">Part A complete</p>
+<div class="tgt"><span>Your target carry</span><b id="pzTgt"></b><small id="pzTgtSub"></small></div>
+<button type="button" class="btn wide" id="pzStartB">Start part B</button>
+<p class="sub" style="margin:10px 0 0">In part B you hit 10 shots and try to land each one on this carry. Tap a part A shot below to correct it first.</p>
+<ul class="shots" id="pzMidShots"></ul>
 </div>
 <div id="pzRes" hidden></div>
 </div>
@@ -898,7 +909,7 @@ const peis=()=>Object.values(S.practice).filter(t=>t.test==='pei');
 let pz=null,pzEd=null,pzDir=null,peiFilter='';
 function renderPractice(){
   const dr=peis().filter(t=>t.status!=='done').sort((a,b)=>b.ts-a.ts);
-  $('peiResume').innerHTML=dr.map(t=>`<button class="btn" data-id="${esc(t.id)}">Continue: ${esc(t.club)}, ${t.a.length<PEI_A?`part A shot ${t.a.length+1}`:`part B shot ${Math.min(t.b.length+1,PEI_B)}`}</button>`).join('');
+  $('peiResume').innerHTML=dr.map(t=>`<button class="btn" data-id="${esc(t.id)}">Continue: ${esc(t.club)}, ${t.a.length<PEI_A?`part A shot ${t.a.length+1}`:`${!t.bStarted&&!t.b.length?'part A done, start part B':`part B shot ${Math.min(t.b.length+1,PEI_B)}`}`}</button>`).join('');
   $('peiResume').querySelectorAll('button').forEach(b=>b.onclick=()=>openPz(b.dataset.id));
   $('peiStart').className=dr.length?'btn ghost':'btn';
   const done=peis().filter(t=>t.status==='done').sort((a,b)=>String(b.date).localeCompare(a.date)||b.ts-a.ts);
@@ -936,8 +947,15 @@ $('pzGo').onclick=()=>{
 };
 function renderPz(){
   const setup=!pz,done=pz?.status==='done';
-  $('pzSetup').hidden=!setup;$('pzShot').hidden=setup||done;$('pzRes').hidden=!done;
+  const mid=!!pz&&!done&&!pzEd&&pz.a.length>=PEI_A&&!pz.bStarted&&!pz.b.length;
+  $('pzSetup').hidden=!setup;$('pzShot').hidden=setup||done||mid;$('pzRes').hidden=!done;$('pzMid').hidden=!mid;
   $('pzT').textContent=pz?`PEI test · ${pz.club}`:'New PEI test';
+  if(mid){const u=esc(pz.unit);
+    $('pzTgt').innerHTML=`${esc(num1(peiBase(pz)))}<span style="display:inline;font-size:.4em;opacity:.9"> ${u}</span>`;
+    $('pzTgtSub').textContent=`Average of your 5 part A shots with the ${pz.club}`;
+    $('pzMidShots').innerHTML=pz.a.map((x,i)=>`<li><button data-i="${i}"><span class="n">A${i+1}</span><span>${esc(num1(x.c))} ${u}</span><span class="p"></span></button></li>`).join('');
+    $('pzMidShots').querySelectorAll('button').forEach(b=>b.onclick=()=>{pzEd={part:'a',i:+b.dataset.i};$('pzFb').innerHTML='';renderPz()});
+    return}
   if(setup||done){if(done)renderPzRes();return}
   document.querySelectorAll('.pzu').forEach(e=>e.textContent=pz.unit);
   const inA=pz.a.length<PEI_A&&!(pzEd&&pzEd.part==='b')||(pzEd&&pzEd.part==='a');
@@ -969,7 +987,7 @@ $('pzSave').onclick=()=>{
   const shot={c,s:sv,d:sv?pzDir:'0'};
   let fb='';
   if(pzEd){pz[pzEd.part][pzEd.i]=shot;pzEd=null;if(pz.a.length>=PEI_A&&(pz.b.length>=PEI_B||pz.fin))pz.status='done'}
-  else if(inA){pz.a.push(shot);if(pz.a.length===PEI_A){pz.status='b';fb=`<div class="fb">Your target carry is <b>${esc(num1(peiBase(pz)))} ${esc(pz.unit)}</b>, the average of part A. Now try to land 10 shots right there.</div>`}}
+  else if(inA){pz.a.push(shot);if(pz.a.length===PEI_A)pz.status='b'}
   else{pz.b.push(shot);const base=peiBase(pz),t=toTarget(shot,base);
     fb=`<div class="fb">Shot ${pz.b.length}: <b>${esc(num1(t))} ${esc(pz.unit)}</b> from the target · PEI <b>${pctf(t/base)}</b></div>`;
     if(pz.b.length>=PEI_B)pz.status='done'}
@@ -978,6 +996,7 @@ $('pzSave').onclick=()=>{
 const delPei=id=>{const t=S.practice[id];if(!t)return;delete S.practice[id];put('p_'+id,null);pz=null;$('peiDlg').close();renderPractice();
   toast(`PEI test for ${t.club} deleted`,()=>{S.practice[t.id]=t;putP(t);renderPractice()})};
 $('pzDelD').onclick=()=>{if(pz)delPei(pz.id)};
+$('pzStartB').onclick=()=>{pz.bStarted=true;savePz();$('pzFb').innerHTML='';renderPz();$('pz_c').focus()};
 $('pzEarly').onclick=()=>{pz.status='done';pz.fin=true;savePz();renderPz()};
 $('pzClose').onclick=()=>$('peiDlg').close();
 function peiSvg(t,st){
