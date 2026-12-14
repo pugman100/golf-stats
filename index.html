@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f4d32">
 <title>Golf stats</title>
-<meta name="claude:search" content="A phone-first golf app with three tabs: a club distance chart (yardage or wedge chart) showing carry and total for every club in the bag with gaps between clubs, a metres-to-yards converter, a round log with date, course, 9 or 18 holes, score, score to par, greens in regulation, eagles, birdies, pars, bogeys and double bogeys or worse plus a summary of rounds played, average to par and best round, a player profile with handicap index, and golf club membership cards with member numbers. Deep fairway green with a red flag accent, bottom tab bar like an iPhone app. A schedule tab lists upcoming tournaments and training camps with date, course and notes. Both the distance chart and round log can be shared as a PDF. Also known as a yardage book, gapping chart or golf bag card.">
+<meta name="claude:search" content="A phone-first golf app with three tabs: a club distance chart (yardage or wedge chart) showing carry and total for every club in the bag with gaps between clubs, a metres-to-yards converter, a round log with date, course, 9 or 18 holes, course rating, score, score to par, greens in regulation, eagles, birdies, pars, bogeys and double bogeys or worse plus a summary of rounds played, average to par and best round, a player profile with handicap index, and golf club membership cards with member numbers. Deep fairway green with a red flag accent, bottom tab bar like an iPhone app. A schedule tab lists upcoming tournaments and training camps with date, course and notes. Both the distance chart and round log can be shared as a PDF. Also known as a yardage book, gapping chart or golf bag card.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -256,6 +256,7 @@ dialog .bar div{display:flex;gap:8px}
 <div class="one"><label>Date<input id="r_date" class="narrow" type="date" required></label></div>
 <div class="hl" role="radiogroup" aria-label="Holes"><input type="radio" name="holes" id="h18" value="18" checked><label for="h18">18 holes</label><input type="radio" name="holes" id="hF" value="front"><label for="hF">Front 9</label><input type="radio" name="holes" id="hB" value="back"><label for="hB">Back 9</label></div>
 <div class="two"><label>Score<input id="r_score" inputmode="numeric" required placeholder="e.g. 86"></label><label>Course par<input id="r_par" inputmode="numeric" placeholder="e.g. 72"></label></div>
+<div class="two"><label>Course rating (optional)<input id="r_cr" inputmode="decimal" placeholder="e.g. 71.4"></label></div>
 <div class="one"><label>Greens in regulation (optional)<input id="r_gir" inputmode="numeric" placeholder="e.g. 7"></label></div>
 <div class="two"><label>Eagles or better (optional)<input id="r_eag" inputmode="numeric" placeholder="e.g. 0"></label><label>Birdies (optional)<input id="r_bird" inputmode="numeric" placeholder="e.g. 1"></label></div>
 <div class="two"><label>Pars (optional)<input id="r_par4" inputmode="numeric" placeholder="e.g. 8"></label><label>Bogeys (optional)<input id="r_bog" inputmode="numeric" placeholder="e.g. 6"></label></div>
@@ -501,7 +502,7 @@ function renderRounds(){
   $('sEag').textContent=eg.length?egt:'–';
   $('sEag2').textContent=eg.length?`${(egt/eg.length).toFixed(1)} per round`:'Add eagles when you log';
   $('roundList').innerHTML=all.length?all.map(r=>{const t=toPar(r);
-    return `<li><button data-id="${esc(r.id)}"><span class="co">${esc(r.course)}<small>${esc(fmtDate(r.date))}${is9(r)?` · ${HL[H(r)]}`:''}${r.par?` · par ${esc(r.par)}`:''}${r.gir!=null?` · GIR ${esc(r.gir)}/${is9(r)?9:18}`:''}${r.eag?` · ${esc(r.eag)} eagle${r.eag>1?'s':''}`:''}${r.bird?` · ${esc(r.bird)} birdie${r.bird>1?'s':''}`:''}${r.pars?` · ${esc(r.pars)} par${r.pars>1?'s':''}`:''}${r.bog?` · ${esc(r.bog)} bogey${r.bog>1?'s':''}`:''}${r.dbl?` · ${esc(r.dbl)} double+`:''}</small></span><span class="sc">${esc(r.score)}</span><span class="tp${t!=null&&t<=0?' u':''}">${esc(sgn(t))}</span></button></li>`}).join('')
+    return `<li><button data-id="${esc(r.id)}"><span class="co">${esc(r.course)}<small>${esc(fmtDate(r.date))}${is9(r)?` · ${HL[H(r)]}`:''}${r.par?` · par ${esc(r.par)}`:''}${r.cr?` · CR ${esc(r.cr)}`:''}${r.gir!=null?` · GIR ${esc(r.gir)}/${is9(r)?9:18}`:''}${r.eag?` · ${esc(r.eag)} eagle${r.eag>1?'s':''}`:''}${r.bird?` · ${esc(r.bird)} birdie${r.bird>1?'s':''}`:''}${r.pars?` · ${esc(r.pars)} par${r.pars>1?'s':''}`:''}${r.bog?` · ${esc(r.bog)} bogey${r.bog>1?'s':''}`:''}${r.dbl?` · ${esc(r.dbl)} double+`:''}</small></span><span class="sc">${esc(r.score)}</span><span class="tp${t!=null&&t<=0?' u':''}">${esc(sgn(t))}</span></button></li>`}).join('')
     :`<li class="empty" style="border:0"><p>Log your first round: date, course, score and par.</p></li>`;
   $('roundList').querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>openRound(b.dataset.id));
   const names=[...new Set([...all.map(r=>r.course),...mems().map(m=>m.club)])].filter(Boolean);
@@ -515,12 +516,13 @@ function openRound(id){
   $('rTitle').textContent=r?'Edit round':'Log a round';
   const last=rounds()[0];
   $('r_date').value=r?.date||today();$('r_course').value=r?.course||last?.course||mems().find(m=>m.home)?.club||'';
-  setH(r?H(r):'18');$('r_score').value=r?.score??'';$('r_par').value=r?.par??'';$('r_gir').value=r?.gir??'';$('r_bird').value=r?.bird??'';$('r_eag').value=r?.eag??'';$('r_bog').value=r?.bog??'';$('r_par4').value=r?.pars??'';$('r_dbl').value=r?.dbl??'';if(!r)fillPar();
+  setH(r?H(r):'18');$('r_score').value=r?.score??'';$('r_par').value=r?.par??'';$('r_cr').value=r?.cr??'';$('r_gir').value=r?.gir??'';$('r_bird').value=r?.bird??'';$('r_eag').value=r?.eag??'';$('r_bog').value=r?.bog??'';$('r_par4').value=r?.pars??'';$('r_dbl').value=r?.dbl??'';if(!r)fillPar();
   $('rDel').hidden=!r;showTo();$('roundDlg').showModal();
 }
 function fillPar(){const c=$('r_course').value.trim().toLowerCase(),h=getH();
   const m=rounds().find(r=>String(r.course).toLowerCase()===c&&r.par&&H(r)===h);
   if(m){$('r_par').value=m.par}else{const f=rounds().find(r=>String(r.course).toLowerCase()===c&&r.par&&!is9(r));$('r_par').value=f?(h==='18'?f.par:''):''}
+  const k=rounds().find(r=>String(r.course).toLowerCase()===c&&r.cr&&H(r)===h);$('r_cr').value=k?k.cr:'';
   showTo()}
 $('r_course').oninput=fillPar;
 document.querySelectorAll('input[name=holes]').forEach(i=>i.onchange=fillPar);
@@ -528,11 +530,11 @@ $('r_score').oninput=showTo;$('r_par').oninput=showTo;
 $('rCancel').onclick=()=>$('roundDlg').close();
 $('roundForm').onsubmit=e=>{
   e.preventDefault();
-  const score=parseInt($('r_score').value),par=parseInt($('r_par').value),course=$('r_course').value.trim(),date=$('r_date').value;
+  const crv=parseFloat(String($('r_cr').value).replace(',','.')),score=parseInt($('r_score').value),par=parseInt($('r_par').value),course=$('r_course').value.trim(),date=$('r_date').value;
   if(!course||!date||isNaN(score))return;
   const r=rEditing?{...S.rounds[rEditing]}:{id:uid6(),ts:Date.now()};
   const hn=getH()==='18'?18:9,gi=parseInt($('r_gir').value),bi=parseInt($('r_bird').value),bo=parseInt($('r_bog').value),dd=parseInt($('r_dbl').value),pa=parseInt($('r_par4').value),ea=parseInt($('r_eag').value);
-  Object.assign(r,{date,course,score,par:isNaN(par)?null:par,holes:getH(),gir:isNaN(gi)?null:Math.min(Math.max(gi,0),hn),bird:isNaN(bi)?null:Math.min(Math.max(bi,0),hn),bog:isNaN(bo)?null:Math.min(Math.max(bo,0),hn),dbl:isNaN(dd)?null:Math.min(Math.max(dd,0),hn),pars:isNaN(pa)?null:Math.min(Math.max(pa,0),hn),eag:isNaN(ea)?null:Math.min(Math.max(ea,0),hn)});
+  Object.assign(r,{date,course,score,par:isNaN(par)?null:par,holes:getH(),cr:isNaN(crv)?null:Math.round(crv*10)/10,gir:isNaN(gi)?null:Math.min(Math.max(gi,0),hn),bird:isNaN(bi)?null:Math.min(Math.max(bi,0),hn),bog:isNaN(bo)?null:Math.min(Math.max(bo,0),hn),dbl:isNaN(dd)?null:Math.min(Math.max(dd,0),hn),pars:isNaN(pa)?null:Math.min(Math.max(pa,0),hn),eag:isNaN(ea)?null:Math.min(Math.max(ea,0),hn)});
   S.rounds[r.id]=r;putRound(r);$('roundDlg').close();renderRounds();
 };
 $('rDel').onclick=()=>{const r=S.rounds[rEditing];delete S.rounds[rEditing];put('r_'+r.id,null);$('roundDlg').close();renderRounds();
@@ -674,8 +676,8 @@ $('shareRounds').onclick=()=>{
   const line=[['Greens in regulation','sGir'],['Eagles','sEag'],['Birdies','sBird'],['Pars','sPars'],['Bogeys','sBog'],['Double bogey or worse','sDbl']].map(([l,id])=>`${l}: ${$(id).textContent}`).join('   ·   ');
   doc.text(doc.splitTextToSize(line,W-28),14,y);y+=10;
   const v=n=>n==null?'':String(n);
-  doc.autoTable({startY:y,head:[['Date','Course','Holes','Score','To par','GIR','Eagles','Birdies','Pars','Bogeys','Dbl+']],
-    body:rs.map(r=>[fmtDate(r.date),r.course,HL[H(r)],v(r.score),sgn(toPar(r)),r.gir!=null?`${r.gir}/${is9(r)?9:18}`:'',v(r.eag),v(r.bird),v(r.pars),v(r.bog),v(r.dbl)]),
+  doc.autoTable({startY:y,head:[['Date','Course','Holes','CR','Score','To par','GIR','Eagles','Birdies','Pars','Bogeys','Dbl+']],
+    body:rs.map(r=>[fmtDate(r.date),r.course,HL[H(r)],v(r.cr),v(r.score),sgn(toPar(r)),r.gir!=null?`${r.gir}/${is9(r)?9:18}`:'',v(r.eag),v(r.bird),v(r.pars),v(r.bog),v(r.dbl)]),
     styles:{font:'helvetica',fontSize:9,cellPadding:2},headStyles:{fillColor:PG},alternateRowStyles:{fillColor:'#eef6f0'},margin:{left:14,right:14}});
   savePdf(doc,'round log',$('shareRounds'));
 };
