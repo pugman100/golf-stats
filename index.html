@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Golf Stats">
-<meta name="app-version" content="2026-12-14.15">
+<meta name="app-version" content="2026-12-14.16">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -201,7 +201,8 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 .res.n3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .res.n3 div{padding:10px 10px}
 .res.n3 b{font-size:clamp(26px,8vw,38px)}
-.res.n3 small{display:block;font-size:12px;opacity:.8;margin-top:2px}
+.res.n3 em{display:block;font:700 22px/1.1 "Barlow Condensed",sans-serif;font-style:normal;margin-top:2px}
+.res.n3 small{display:block;font-size:12px;opacity:.8;margin-top:1px}
 .tgt.nt{padding:16px 20px;margin:6px 0 14px}
 .tgt.nt b{font-size:clamp(64px,24vw,112px);margin:4px 0 0}
 .ntclub input{font-size:18px}
@@ -1163,7 +1164,9 @@ function ntGrpTable(t,st){
   ${row('Total',`${st.tot.n} shots`,st.tot)}${row('Wedge',ntRange(t,NTG_W),st.w)}${row('Full',ntRange(t,NTG_F),st.f)}</tbody></table>
   <p class="sub" style="margin:-8px 0 14px">Distance is how far short or long you were on average, as a % of the target. Direction is the average off line.</p>`;
 }
-function ntTiles(st){const v=st.tot.dir;return `<div class="res n3"><div class="y">PEI total<b>${pctf(st.tot.pei)}</b></div><div>Distance<b>${st.tot.dist==null?'–':ntOff(st.tot.dist)}</b><small>${ntShort(st.tot.dist)}</small></div><div>Direction<b>${v==null?'–':num1(Math.abs(v))+' m'}</b><small>${v==null?'':Math.abs(v)<0.05?'on line on average':(v<0?'left':'right')+' on average'}</small></div></div>`}
+function ntTiles(st){const v=st.tot.dir,r=st.tot.dist;
+  const dw=r==null?'':Math.abs(r-1)<0.0005?'spot on':r<1?'short':'long',vw=v==null?'':Math.abs(v)<0.05?'on line':v<0?'left':'right';
+  return `<div class="res n3"><div class="y">PEI total<b>${pctf(st.tot.pei)}</b></div><div>Distance<b>${r==null?'–':ntOff(r)}</b><em>${dw}</em><small>${r==null?'':'on average'}</small></div><div>Direction<b>${v==null?'–':num1(Math.abs(v))+' m'}</b><em>${vw}</em><small>${v==null?'':'on average'}</small></div></div>`}
 function renderNtg(){
   const dr=ntgs().filter(t=>t.status!=='done').sort((a,b)=>b.ts-a.ts);
   $('ntResume').innerHTML=dr.map(t=>`<button class="btn" data-id="${esc(t.id)}">Continue: ${esc(ntSet(t).name)}, ${fmtDate(t.date)}, shot ${Math.max(1,ntNext(t)+1)}</button>`).join('');
