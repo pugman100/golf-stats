@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f4d32">
 <title>Golf Stats</title>
-<meta name="claude:search" content="A phone-first golf app with three tabs: a club distance chart (yardage or wedge chart) showing carry and total for every club in the bag with gaps between clubs, a metres-to-yards converter, a round log with date, course, 9 or 18 holes, course rating, score, score to par, greens in regulation, eagles, birdies, pars, bogeys and double bogeys or worse plus a summary of rounds played, average to par and best round, a player profile with handicap index, and golf club membership cards with member numbers. Deep fairway green with a red flag accent, bottom tab bar like an iPhone app. A practice tab runs a step-by-step PEI test: five shots set a target carry, then ten shots try to land on it, scored as average and median percent from the target with a shot map. A swing tab keeps portrait videos of driver, mid-iron, wedge and putter swings with a history of earlier versions to compare side by side. A schedule tab lists upcoming tournaments and training camps with date, course and notes. Both the distance chart and round log can be shared as a PDF. Also known as a yardage book, gapping chart or golf bag card.">
+<meta name="claude:search" content="A phone-first golf app with three tabs: a club distance chart (yardage or wedge chart) showing carry and total for every club in the bag with gaps between clubs, a metres-to-yards converter, a round log with date, course, 9 or 18 holes, course rating, score, score to par, greens in regulation, eagles, birdies, pars, bogeys and double bogeys or worse plus a summary of rounds played, average to par and best round, a player profile with handicap index, and golf club membership cards with member numbers. Deep fairway green with a red flag accent, bottom tab bar like an iPhone app. A practice tab runs a step-by-step PEI test: five shots set a target carry, then ten shots try to land on it, scored as average and median percent from the target with a shot map. It also runs the NTG golf slagtest (Trackman wedge and full test): 18 shots to set distances for boys or girls, scored as PEI, distance and direction for wedge and full shots. A swing tab keeps portrait videos of driver, mid-iron, wedge and putter swings with a history of earlier versions to compare side by side. A schedule tab lists upcoming tournaments and training camps with date, course and notes. Both the distance chart and round log can be shared as a PDF. Also known as a yardage book, gapping chart or golf bag card.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Golf Stats">
-<meta name="app-version" content="2026-12-14.13">
+<meta name="app-version" content="2026-12-14.14">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -198,6 +198,21 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 .res div.y{background:#ffc000;color:#1a1400}
 .res b{display:block;font:700 38px/1 "Barlow Condensed",sans-serif;margin-top:4px}
 .map{width:100%;max-width:380px;display:block;margin:0 auto}
+.res.n3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.res.n3 div{padding:10px 10px}
+.res.n3 b{font-size:clamp(26px,8vw,38px)}
+.res.n3 small{display:block;font-size:12px;opacity:.8;margin-top:2px}
+.tgt.nt{padding:16px 20px;margin:6px 0 14px}
+.tgt.nt b{font-size:clamp(64px,24vw,112px);margin:4px 0 0}
+.ntclub input{font-size:18px}
+.grp{width:100%;border-collapse:collapse;margin:4px 0 16px;font-size:15px}
+.grp th,.grp td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+.grp th:first-child,.grp td:first-child{text-align:left}
+.grp thead th{font-size:13px;color:var(--mute);font-weight:600}
+.grp td b{font:700 20px "Barlow Condensed",sans-serif}
+.grp small{display:block;color:var(--mute);font-size:12px}
+.leg{display:flex;gap:16px;justify-content:center;font-size:13px;color:var(--mute);margin:6px 0 0}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .latest{border:2px solid var(--green);border-radius:16px;padding:16px;margin-bottom:6px}
 .latest h3{margin:2px 0 10px;font:700 26px/1.1 "Barlow Condensed",sans-serif}
 .latest h3 span{font:500 15px Inter,sans-serif;color:var(--mute)}
@@ -271,6 +286,13 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 <button class="btn" id="peiStart">Start a PEI test</button>
 </article>
 <div id="peiHist"></div>
+<article class="test" style="margin-top:28px">
+<h3>NTG golf slagtest</h3>
+<p>18 shots, each to a set distance. Choose the club and swing for each target and land it as close as you can. Scored as PEI (how far from the target, as a % of the distance), plus distance and direction, overall and for wedge and full shots. Lower PEI is better.</p>
+<div id="ntResume"></div>
+<button class="btn" id="ntStart">Start an NTG test</button>
+</article>
+<div id="ntHist"></div>
 </section>
 
 <section id="schedule" class="pad">
@@ -439,6 +461,33 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 </div>
 </dialog>
 <datalist id="pzClubs"></datalist>
+<dialog id="ntDlg" class="vd">
+<div class="vh"><h2 id="ntT">NTG golf slagtest</h2><button type="button" class="btn ghost" id="ntClose">Close</button></div>
+<div class="pz">
+<div id="ntSetup">
+<p class="sub" style="margin:0 0 14px">18 shots at set distances, in metres. Your answers are saved after every shot, so you can close this and carry on later.</p>
+<label style="display:block;margin-bottom:6px">Test</label>
+<div class="seg3" role="group" aria-label="Test" id="ntSet"><button type="button" data-v="boys">Boys · 50–210 m</button><button type="button" data-v="girls">Girls · 40–170 m</button></div>
+<div class="one" style="margin-top:14px"><label>Date<input id="nt_date" type="date"></label></div>
+<div class="two"><label>Place (optional)<input id="nt_place" autocomplete="off" placeholder="For example home club"></label><label>Wind (optional)<input id="nt_wind" autocomplete="off" placeholder="For example 3 m/s"></label></div>
+<button type="button" class="btn wide" id="ntGo">Start shot 1</button>
+</div>
+<div id="ntShot" hidden>
+<p class="step" id="ntStep"></p>
+<div class="dots" id="ntDots"></div>
+<div class="tgt nt"><span id="ntTgtL">Target</span><b id="ntTgt"></b></div>
+<div class="one ntclub"><label>Club and swing (optional)<input id="nt_club" list="pzClubs" autocomplete="off" placeholder="For example PW, 3/4 swing"></label></div>
+<div class="two shotin"><label>Carry (m)<input id="nt_c" inputmode="decimal" autocomplete="off"></label><label>Off line (m)<input id="nt_s" inputmode="decimal" autocomplete="off"></label></div>
+<div class="seg3" role="group" aria-label="Direction" id="ntDir"><button type="button" data-d="L">Left</button><button type="button" data-d="R">Right</button></div>
+<p class="sub" style="margin:8px 0 0">Enter the carry and how far off line, then tap Left or Right. Enter 0 if it was right on the line.</p>
+<button type="button" class="btn wide" id="ntSave">Save shot</button>
+<div class="vbar"><button type="button" class="btn ghost" id="ntCancelEd" hidden>Cancel edit</button><button type="button" class="btn ghost" id="ntEarly" hidden>Finish now</button><button type="button" class="btn danger" id="ntDelD">Delete test</button></div>
+<div id="ntFb"></div>
+<ul class="shots" id="ntShots"></ul>
+</div>
+<div id="ntRes" hidden></div>
+</div>
+</dialog>
 
 <dialog id="memDlg">
 <form method="dialog" id="memForm">
@@ -793,7 +842,8 @@ function datePicker(id,y0,y1,optional,label){
  datePicker('p_dob',1920,Y,true,'Date of birth');
  datePicker('m_renew',Y-3,Y+10,true,'Renewal date');
  datePicker('v_date',Y-20,Y,false,'Video date');
- datePicker('pz_date',Y-5,Y+1,false,'Test date');}
+ datePicker('pz_date',Y-5,Y+1,false,'Test date');
+ datePicker('nt_date',Y-5,Y+1,false,'Test date');}
 
 /* ---------- swing videos: kept in IndexedDB on this phone, latest 6 per club ---------- */
 const VCLUBS=[['driver','Driver'],['mid','Mid-iron'],['wedge','Wedge'],['putter','Putter']];
@@ -911,7 +961,8 @@ function peiStats(t){const base=peiBase(t);if(!base||!t.b.length)return{base};
   return{base,medD:median(d),avgD:avg(d),medP:median(p),avgP:avg(p),d,p}}
 const peis=()=>Object.values(S.practice).filter(t=>t.test==='pei');
 let pz=null,pzEd=null,pzDir=null,peiFilter='';
-function renderPractice(){
+function renderPractice(){renderPei();renderNtg()}
+function renderPei(){
   const dr=peis().filter(t=>t.status!=='done').sort((a,b)=>b.ts-a.ts);
   $('peiResume').innerHTML=dr.map(t=>`<button class="btn" data-id="${esc(t.id)}">Continue: ${esc(t.club)}, ${t.a.length<PEI_A?`part A shot ${t.a.length+1}`:`${!t.bStarted&&!t.b.length?'part A done, start part B':`part B shot ${Math.min(t.b.length+1,PEI_B)}`}`}</button>`).join('');
   $('peiResume').querySelectorAll('button').forEach(b=>b.onclick=()=>openPz(b.dataset.id));
@@ -978,8 +1029,8 @@ function renderPz(){
   $('pzShots').innerHTML=[...pz.b.map((x,i)=>row(x,i,'b')).reverse(),...pz.a.map((x,i)=>row(x,i,'a')).reverse()].join('');
   $('pzShots').querySelectorAll('button').forEach(b=>b.onclick=()=>{pzEd={part:b.dataset.p,i:+b.dataset.i};$('pzFb').innerHTML='';renderPz();$('pz_c').focus()});
 }
-function dirBtns(){document.querySelectorAll('.seg3 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===pzDir))}
-document.querySelectorAll('.seg3 button').forEach(b=>b.onclick=()=>{pzDir=b.dataset.d;dirBtns()});
+function dirBtns(){document.querySelectorAll('#pzShot .seg3 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===pzDir))}
+document.querySelectorAll('#pzShot .seg3 button').forEach(b=>b.onclick=()=>{pzDir=b.dataset.d;dirBtns()});
 $('pzCancelEd').onclick=()=>{pzEd=null;renderPz()};
 $('pzSave').onclick=()=>{
   const c=parseFloat($('pz_c').value.replace(',','.'));let sv=parseFloat($('pz_s').value.replace(',','.'));
@@ -1065,6 +1116,189 @@ function renderPzRes(){
 /* finishing an edit of a completed test puts it back to done */
 $('peiDlg').addEventListener('close',()=>{if(pz&&S.practice[pz.id]&&pz.status!=='done'&&pz.a.length>=PEI_A&&(pz.b.length>=PEI_B||pz.fin)){pz.status='done';savePz()}});
 $('peiStart').onclick=()=>openPz(null);
+
+/* ---------- practice: NTG golf slagtest (Trackman wedge & full) ----------
+   18 shots at set distances (metres). Per shot: to target = sqrt((target - carry)^2 + side^2), PEI = to target / target.
+   Results as in the team's sheet: PEI = average PEI; Distance = average of carry / target; Direction = average side (+ right, - left).
+   Groups: wedge = shots 1,4,5,8,10,11,13,14,18; full = shots 2,3,6,7,9,12,15,16,17. */
+const NTG_N=18,NTG_W=[0,3,4,7,9,10,12,13,17],NTG_F=[1,2,5,6,8,11,14,15,16];
+const NTG_SETS={
+  boys:{name:'Boys',t:[109,201,149,66,90,170,143,50,194,129,83,210,117,102,181,157,205,61]},
+  girls:{name:'Girls',t:[86,140,118,52,71,135,114,40,153,102,66,170,94,81,143,125,162,50]}};
+const ntSet=t=>NTG_SETS[t.set]||NTG_SETS.boys;
+const ntRange=(t,ix)=>{const v=ix.map(i=>ntSet(t).t[i]);return `${Math.min(...v)}–${Math.max(...v)} m`};
+const ntSetLabel=t=>`${ntSet(t).name} · ${ntRange(t,[...Array(NTG_N).keys()])}`;
+const ntShotsDone=t=>t.shots.filter(Boolean).length;
+const ntNext=t=>{for(let i=0;i<NTG_N;i++)if(!t.shots[i])return i;return -1};
+function ntgStats(t){
+  const T=ntSet(t).t,rows=[];
+  t.shots.forEach((x,i)=>{if(!x)return;const b=T[i],sd=sideSigned(x),d=Math.sqrt((b-x.c)**2+x.s**2);rows[i]={i,b,c:x.c,sd,d,p:d/b,r:x.c/b}});
+  const grp=ix=>{const r=ix.map(i=>rows[i]).filter(Boolean);return r.length?{n:r.length,pei:avg(r.map(x=>x.p)),dist:avg(r.map(x=>x.r)),dir:avg(r.map(x=>x.sd)),avgD:avg(r.map(x=>x.d))}:{n:0}};
+  return{rows,tot:grp([...Array(NTG_N).keys()]),w:grp(NTG_W),f:grp(NTG_F)};
+}
+const ntDist=r=>r==null||isNaN(r)?'–':(r*100).toFixed(1)+'%';
+const ntDir=v=>v==null||isNaN(v)?'–':Math.abs(v)<0.05?'0 m':`${num1(Math.abs(v))} m ${v<0?'left':'right'}`;
+const ntShort=r=>r==null?'':Math.abs(r-1)<0.0005?'on average spot on':r<1?'short on average':'long on average';
+const ntgs=()=>Object.values(S.practice).filter(t=>t.test==='ntg');
+let nt=null,ntEd=null,ntDirV=null,ntFilter='',ntSetV='boys';
+const NT_WC='var(--green)',NT_FC='#2f5fa8';
+function ntSvg(t,st){
+  const pts=st.rows.filter(Boolean).map(r=>({x:r.sd/r.b,y:(r.c-r.b)/r.b,i:r.i,w:NTG_W.includes(r.i)}));
+  const R0=Math.max(0.1,...pts.map(p=>Math.max(Math.abs(p.x),Math.abs(p.y))))*1.15,sc=v=>v/R0*130;
+  const ring=f=>`<circle cx="150" cy="150" r="${sc(f)}" fill="none" stroke="var(--line)" stroke-dasharray="4 4"/><text x="${150+sc(f)*0.71+3}" y="${150-sc(f)*0.71-3}" font-size="11" fill="var(--mute)">${f*100}%</text>`;
+  return `<div><svg class="map" viewBox="0 0 300 300" role="img" aria-label="Where each shot landed around its target, as a % of the distance">
+    <rect x="0" y="0" width="300" height="300" rx="14" fill="var(--turf)"/>
+    <line x1="150" y1="14" x2="150" y2="286" stroke="var(--line)"/><line x1="14" y1="150" x2="286" y2="150" stroke="var(--line)"/>
+    ${ring(0.05)}${ring(0.1)}
+    <text x="150" y="12" text-anchor="middle" font-size="11" fill="var(--mute)" dy="10">Long</text><text x="150" y="294" text-anchor="middle" font-size="11" fill="var(--mute)">Short</text>
+    <text x="8" y="146" font-size="11" fill="var(--mute)">Left</text><text x="292" y="146" text-anchor="end" font-size="11" fill="var(--mute)">Right</text>
+    <circle cx="150" cy="150" r="5" fill="var(--flag)"/>
+    ${pts.map(p=>`<circle cx="${150+sc(p.x)}" cy="${150-sc(p.y)}" r="9" fill="${p.w?NT_WC:NT_FC}" stroke="#fff" stroke-width="1.5"/><text x="${150+sc(p.x)}" y="${150-sc(p.y)+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${p.i+1}</text>`).join('')}
+  </svg><div class="leg"><span><i style="background:${NT_WC}"></i>Wedge</span><span><i style="background:${NT_FC}"></i>Full</span><span>% of the distance</span></div></div>`;
+}
+function ntGrpTable(t,st){
+  const row=(lab,sub,g)=>`<tr><td>${lab}<small>${sub}</small></td><td><b>${pctf(g.pei)}</b></td><td>${ntDist(g.dist)}</td><td>${ntDir(g.dir)}</td></tr>`;
+  return `<table class="grp"><thead><tr><th></th><th>PEI</th><th>Distance</th><th>Direction</th></tr></thead><tbody>
+  ${row('Total',`${st.tot.n} shots`,st.tot)}${row('Wedge',ntRange(t,NTG_W),st.w)}${row('Full',ntRange(t,NTG_F),st.f)}</tbody></table>
+  <p class="sub" style="margin:-8px 0 14px">Distance is carry as a % of the target, so under 100% is short. Direction is the average off line.</p>`;
+}
+function ntTiles(st){const v=st.tot.dir;return `<div class="res n3"><div class="y">PEI total<b>${pctf(st.tot.pei)}</b></div><div>Distance<b>${ntDist(st.tot.dist)}</b><small>${ntShort(st.tot.dist)}</small></div><div>Direction<b>${v==null?'–':num1(Math.abs(v))+' m'}</b><small>${v==null?'':Math.abs(v)<0.05?'on line on average':(v<0?'left':'right')+' on average'}</small></div></div>`}
+function renderNtg(){
+  const dr=ntgs().filter(t=>t.status!=='done').sort((a,b)=>b.ts-a.ts);
+  $('ntResume').innerHTML=dr.map(t=>`<button class="btn" data-id="${esc(t.id)}">Continue: ${esc(ntSet(t).name)}, ${fmtDate(t.date)}, shot ${Math.max(1,ntNext(t)+1)}</button>`).join('');
+  $('ntResume').querySelectorAll('button').forEach(b=>b.onclick=()=>openNt(b.dataset.id));
+  $('ntStart').className=dr.length?'btn ghost':'btn';
+  const done=ntgs().filter(t=>t.status==='done').sort((a,b)=>String(b.date).localeCompare(a.date)||b.ts-a.ts);
+  if(!done.length){$('ntHist').innerHTML='';return}
+  const L=done[0],ls=ntgStats(L);
+  const sets=[...new Set(done.map(t=>t.set))];if(ntFilter&&!sets.includes(ntFilter))ntFilter='';
+  const arch=done.filter(t=>!ntFilter||t.set===ntFilter);
+  const mx=Math.max(...arch.map(t=>ntgStats(t).tot.pei||0),0.05);
+  $('ntHist').innerHTML=`<article class="latest"><p class="step">Latest NTG result · ${esc(fmtDate(L.date))}</p><h3>${esc(ntSet(L).name)} <span>${esc([L.place,ntShotsDone(L)+' shots'].filter(Boolean).join(' · '))}</span></h3>
+    <div class="lg"><div>${ntTiles(ls)}${ntGrpTable(L,ls)}</div>${ntSvg(L,ls)}</div>
+    <div class="vbar"><button class="btn ghost" id="ntOpenL">Open</button>${canShare()?'<button class="btn ghost" id="ntPdfL">Share as PDF</button>':''}</div></article>
+  <h3 style="margin:22px 0 4px">NTG archive <span style="color:var(--mute);font-weight:400">· ${done.length} test${done.length>1?'s':''}, newest first</span></h3>
+  ${sets.length>1?`<div class="scroll chips" id="ntF" style="margin:6px 0 4px"><button data-c="" aria-pressed="${!ntFilter}">All</button>${sets.map(c=>`<button data-c="${esc(c)}" aria-pressed="${ntFilter===c}">${esc((NTG_SETS[c]||NTG_SETS.boys).name)}</button>`).join('')}</div>`:''}
+  <p class="sub" style="margin:0 0 6px">Total PEI per test. Shorter bar is better. Tap a test to see it or share it.</p>
+  <ul class="ph">${arch.map(t=>{const st=ntgStats(t);
+    return `<li><button data-id="${esc(t.id)}"><span class="co">${esc(fmtDate(t.date))}<small>${esc([ntSetLabel(t),t.place].filter(Boolean).join(' · '))} · wedge ${pctf(st.w.pei)}, full ${pctf(st.f.pei)}</small></span><span class="pv">${pctf(st.tot.pei)}<small>total</small></span><span class="tr"><i style="width:${Math.min(100,(st.tot.pei||0)/mx*100)}%"></i></span></button></li>`}).join('')}</ul>`;
+  $('ntHist').querySelectorAll('.ph button[data-id]').forEach(b=>b.onclick=()=>openNt(b.dataset.id));
+  $('ntHist').querySelectorAll('#ntF button').forEach(b=>b.onclick=()=>{ntFilter=b.dataset.c;renderNtg()});
+  $('ntOpenL').onclick=()=>openNt(L.id);
+  if($('ntPdfL'))$('ntPdfL').onclick=()=>ntPdf(L,$('ntPdfL'));
+}
+const ntSetBtns=()=>$('ntSet').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ntSetV));
+$('ntSet').querySelectorAll('button').forEach(b=>b.onclick=()=>{ntSetV=b.dataset.v;ntSetBtns()});
+function openNt(id){
+  ntEd=null;ntDirV=null;$('ntFb').innerHTML='';
+  if(id){nt=JSON.parse(JSON.stringify(S.practice[id]))}
+  else{nt=null;const last=ntgs().sort((a,b)=>b.ts-a.ts)[0];ntSetV=last?last.set:'boys';ntSetBtns();
+    $('nt_date').value=today();$('nt_place').value=last?.place||'';$('nt_wind').value='';
+    $('pzClubs').innerHTML=ordered().map(c=>`<option value="${esc(c.name)}">`).join('')}
+  renderNt();$('ntDlg').showModal();
+}
+const saveNt=()=>{nt.ts=Date.now();S.practice[nt.id]=JSON.parse(JSON.stringify(nt));putP(S.practice[nt.id]);renderPractice()};
+$('ntGo').onclick=()=>{
+  nt={id:uid6(),test:'ntg',set:ntSetV,date:$('nt_date').value||today(),place:$('nt_place').value.trim(),wind:$('nt_wind').value.trim(),unit:'m',shots:[],status:'go',ts:Date.now()};
+  saveNt();renderNt();$('nt_c').focus();
+};
+function ntDirBtns(){$('ntDir').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===ntDirV))}
+$('ntDir').querySelectorAll('button').forEach(b=>b.onclick=()=>{ntDirV=b.dataset.d;ntDirBtns()});
+function renderNt(){
+  const setup=!nt,done=nt?.status==='done';
+  $('ntSetup').hidden=!setup;$('ntShot').hidden=setup||done;$('ntRes').hidden=!done;
+  $('ntT').textContent=nt?`NTG test · ${ntSet(nt).name}`:'New NTG test';
+  if(setup)return;if(done){renderNtRes();return}
+  const T=ntSet(nt).t,i=ntEd!=null?ntEd:ntNext(nt);
+  if(i<0){nt.status='done';saveNt();renderNt();return}
+  $('ntStep').textContent=`Shot ${i+1} of ${NTG_N}${ntEd!=null?' · editing':''}`;
+  $('ntDots').innerHTML=Array.from({length:NTG_N},(_,k)=>`<i class="${nt.shots[k]?'d':''}${k===i?' c':''}"></i>`).join('');
+  $('ntTgtL').textContent=`Shot ${i+1} · target carry`;
+  $('ntTgt').innerHTML=`${T[i]}<span style="display:inline;font-size:.4em;opacity:.9"> m</span>`;
+  const left=nt.shots.filter((x,k)=>x&&k!==i).length;
+  $('ntEarly').hidden=ntEd!=null||ntShotsDone(nt)<3;
+  $('ntCancelEd').hidden=ntEd==null;
+  $('ntSave').textContent=ntEd!=null?'Save change':left===NTG_N-1?'Save and see result':'Save shot';
+  const cur=nt.shots[i];
+  $('nt_club').value=cur?.club||'';$('nt_c').value=cur?cur.c:'';$('nt_s').value=cur?String(cur.s):'';ntDirV=cur&&cur.s?cur.d:null;ntDirBtns();
+  const st=ntgStats(nt);
+  $('ntShots').innerHTML=st.rows.filter(Boolean).reverse().map(r=>{const x=nt.shots[r.i];
+    return `<li${ntEd===r.i?' class="ed"':''}><button data-i="${r.i}"><span class="n">${r.i+1}</span><span>${esc(num1(x.c))} m <small>of ${r.b} m${x.club?' · '+esc(x.club):''} · ${x.s?esc(num1(x.s))+' '+(x.d==='L'?'left':'right'):'on line'} · ${esc(num1(r.d))} m from target</small></span><span class="p">${pctf(r.p)}</span></button></li>`}).join('');
+  $('ntShots').querySelectorAll('button').forEach(b=>b.onclick=()=>{ntEd=+b.dataset.i;$('ntFb').innerHTML='';renderNt();$('nt_c').focus()});
+}
+$('ntCancelEd').onclick=()=>{ntEd=null;renderNt()};
+$('ntSave').onclick=()=>{
+  const c=parseFloat($('nt_c').value.replace(',','.'));let sv=parseFloat($('nt_s').value.replace(',','.'));
+  if(!(c>0)){toast('Enter the carry distance');$('nt_c').focus();return}
+  if(isNaN(sv)){toast('Enter how far off line (0 if it was on the line)');$('nt_s').focus();return}
+  if(sv<0){sv=-sv;ntDirV='L'}
+  if(sv>0&&ntDirV!=='L'&&ntDirV!=='R'){toast('Tap Left or Right for the off-line distance');return}
+  const i=ntEd!=null?ntEd:ntNext(nt),club=$('nt_club').value.trim(),shot={c,s:sv,d:sv?ntDirV:'0'};if(club)shot.club=club;
+  nt.shots[i]=shot;
+  const b=ntSet(nt).t[i],d=Math.sqrt((b-c)**2+sv**2);
+  const fb=`<div class="fb">Shot ${i+1} to ${b} m: ${c<b?num1(b-c)+' m short':c>b?num1(c-b)+' m long':'right distance'}${sv?', '+num1(sv)+' m '+(ntDirV==='L'?'left':'right'):''} · <b>${esc(num1(d))} m</b> from target · PEI <b>${pctf(d/b)}</b></div>`;
+  ntEd=null;
+  if(ntNext(nt)<0)nt.status='done';
+  saveNt();$('ntFb').innerHTML=fb;renderNt();if(nt.status!=='done')$('nt_c').focus();
+};
+const delNt=id=>{const t=S.practice[id];if(!t)return;delete S.practice[id];put('p_'+id,null);nt=null;$('ntDlg').close();renderPractice();
+  toast(`NTG test from ${fmtDate(t.date)} deleted`,()=>{S.practice[t.id]=t;putP(t);renderPractice()})};
+$('ntDelD').onclick=()=>{if(nt)delNt(nt.id)};
+$('ntEarly').onclick=()=>{nt.status='done';nt.fin=true;saveNt();renderNt()};
+$('ntClose').onclick=()=>$('ntDlg').close();
+function renderNtRes(){
+  const st=ntgStats(nt);
+  $('ntRes').innerHTML=`<p class="step">${esc([fmtDate(nt.date),ntSetLabel(nt),nt.place,nt.wind&&'wind '+nt.wind].filter(Boolean).join(' · '))}</p>
+  ${ntTiles(st)}${ntGrpTable(nt,st)}${st.rows.some(Boolean)?ntSvg(nt,st):''}
+  <ul class="shots">${ntSet(nt).t.map((b,i)=>{const r=st.rows[i],x=nt.shots[i];
+    return `<li><button data-i="${i}"><span class="n">${i+1}</span><span>${x?`${esc(num1(x.c))} m <small>of ${b} m${x.club?' · '+esc(x.club):''} · ${x.s?esc(num1(x.s))+' '+(x.d==='L'?'left':'right'):'on line'} · ${esc(num1(r.d))} m from target</small>`:`<small>${b} m · not hit</small>`}</span><span class="p">${r?pctf(r.p):''}</span></button></li>`}).join('')}</ul>
+  <div class="vbar"><button type="button" class="btn" id="ntDone">Done</button>${canShare()?'<button type="button" class="btn ghost" id="ntPdf">Share as PDF</button>':''}<button type="button" class="btn danger" id="ntDel">Delete test</button></div>
+  <p class="sub" style="margin:10px 0 0">Tap a shot to correct it.</p>`;
+  $('ntRes').querySelectorAll('.shots button').forEach(b=>b.onclick=()=>{nt.status='go';ntEd=+b.dataset.i;$('ntFb').innerHTML='';renderNt();$('nt_c').focus()});
+  $('ntDone').onclick=()=>$('ntDlg').close();
+  if($('ntPdf'))$('ntPdf').onclick=()=>ntPdf(nt,$('ntPdf'));
+  $('ntDel').onclick=()=>delNt(nt.id);
+}
+/* finishing an edit of a completed test puts it back to done */
+$('ntDlg').addEventListener('close',()=>{if(nt&&S.practice[nt.id]&&nt.status!=='done'&&(ntNext(nt)<0||nt.fin)){nt.status='done';saveNt()}});
+$('ntStart').onclick=()=>openNt(null);
+function ntPdf(t,btn){
+  const doc=needPdf();if(!doc)return;const st=ntgStats(t),W=doc.internal.pageSize.getWidth();
+  let y=pdfHead(doc,'NTG golf slagtest');
+  doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(`${ntSetLabel(t).replace('–','-')}  ·  ${fmtDate(t.date)}`,14,y);y+=6;
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor('#55665d');
+  doc.text([t.place,t.wind&&'Wind '+t.wind,`${ntShotsDone(t)} of ${NTG_N} shots`,'lower PEI is better'].filter(Boolean).join('  ·  '),14,y);y+=7;
+  const tiles=[['PEI total',pctf(st.tot.pei)],['Distance (carry / target)',ntDist(st.tot.dist)],['Direction',ntDir(st.tot.dir)]];
+  const cw=(W-28-8)/3;
+  tiles.forEach((tl,i)=>{const x=14+i*(cw+4);doc.setFillColor(i===0?'#ffc000':'#e8f2eb');doc.roundedRect(x,y,cw,22,2,2,'F');
+    doc.setTextColor(i===0?'#1a1400':'#0d1f17');doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(tl[0],x+3,y+6);
+    doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text(tl[1],x+3,y+16)});
+  y+=28;
+  doc.autoTable({startY:y,margin:{left:14,right:14},head:[['','PEI','Distance','Direction','Shots']],
+    body:[['Total',st.tot],[`Wedge ${ntRange(t,NTG_W)}`,st.w],[`Full ${ntRange(t,NTG_F)}`,st.f]].map(([l,g])=>[l.replace('–','-'),pctf(g.pei),ntDist(g.dist),ntDir(g.dir),String(g.n)]),
+    styles:{font:'helvetica',fontSize:10,cellPadding:2},headStyles:{fillColor:PG},columnStyles:{1:{fontStyle:'bold'}},alternateRowStyles:{fillColor:'#eef6f0'}});
+  y=doc.lastAutoTable.finalY+6;
+  const size=70,cx=14+size/2,cy=y+size/2,pts=st.rows.filter(Boolean).map(r=>({x:r.sd/r.b,y:(r.c-r.b)/r.b,i:r.i,w:NTG_W.includes(r.i)}));
+  const R0=Math.max(0.1,...pts.map(p=>Math.max(Math.abs(p.x),Math.abs(p.y))))*1.15,sc=v=>v/R0*(size/2-4);
+  doc.setFillColor('#e8f2eb');doc.roundedRect(14,y,size,size,3,3,'F');
+  doc.setDrawColor('#b9cfc0');doc.setLineWidth(0.2);doc.line(cx,y+2,cx,y+size-2);doc.line(16,cy,14+size-2,cy);
+  doc.setLineDashPattern([1,1],0);[0.05,0.1].forEach(f=>{doc.circle(cx,cy,sc(f),'S');doc.setFontSize(7);doc.setTextColor('#55665d');doc.text(f*100+'%',cx+sc(f)*0.71+1,cy-sc(f)*0.71-1)});
+  doc.setLineDashPattern([],0);
+  doc.setFontSize(7);doc.text('Long',cx,y+5,{align:'center'});doc.text('Short',cx,y+size-2,{align:'center'});doc.text('Left',16,cy-1.5);doc.text('Right',14+size-2,cy-1.5,{align:'right'});
+  doc.setFillColor(PR);doc.circle(cx,cy,1.4,'F');
+  pts.forEach(p=>{doc.setFillColor(p.w?PG:'#2f5fa8');doc.setDrawColor('#ffffff');doc.setLineWidth(0.4);doc.circle(cx+sc(p.x),cy-sc(p.y),2.6,'FD');
+    doc.setTextColor('#ffffff');doc.setFont('helvetica','bold');doc.setFontSize(6.5);doc.text(String(p.i+1),cx+sc(p.x),cy-sc(p.y)+0.9,{align:'center'})});
+  doc.setFont('helvetica','normal');doc.setFontSize(8);
+  doc.setFillColor(PG);doc.circle(18,y+size+5,1.5,'F');doc.setTextColor('#55665d');doc.text('Wedge',21,y+size+6);
+  doc.setFillColor('#2f5fa8');doc.circle(38,y+size+5,1.5,'F');doc.text('Full',41,y+size+6);doc.text('% of the distance',52,y+size+6);
+  const side=x=>x.s?`${num1(x.s)} ${x.d==='L'?'left':'right'}`:'on line';
+  doc.autoTable({startY:y,margin:{left:14+size+6,right:14},head:[['Shot','Target','Club','Carry','Off line','To target','PEI']],
+    body:ntSet(t).t.map((b,i)=>{const x=t.shots[i],r=st.rows[i];return x?[String(i+1),`${b} m`,x.club||'',`${num1(x.c)} m`,side(x),`${num1(r.d)} m`,pctf(r.p)]:[String(i+1),`${b} m`,'','','','','']}),
+    styles:{font:'helvetica',fontSize:8,cellPadding:1.4},headStyles:{fillColor:PG},alternateRowStyles:{fillColor:'#eef6f0'}});
+  doc.setFontSize(8);doc.setTextColor('#55665d');
+  doc.text('Distance = carry as a % of the target (under 100% is short). Direction = average off line, + right, - left.',14,Math.max(doc.lastAutoTable.finalY,y+size+8)+6);
+  savePdf(doc,`NTG ${ntSet(t).name} ${t.date}`,btn);
+}
 
 /* ---------- header, toast, routing ---------- */
 function renderHeader(){
