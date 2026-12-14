@@ -459,7 +459,7 @@ $('addMem').onclick=()=>openMem(null);
 /* ---------- rounds ---------- */
 const pad2=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())};
-const toPar=r=>r.par?r.score-r.par:null;
+const toPar=r=>r.par?Number(r.score)-Number(r.par):null;
 const H=r=>r.holes||'18', is9=r=>H(r)!=='18';
 const HL={'18':'18 holes',front:'Front 9',back:'Back 9'};
 const getH=()=>document.querySelector('input[name=holes]:checked')?.value||'18';
@@ -479,10 +479,11 @@ function renderRounds(){
     const w9=all.filter(r=>is9(r)&&toPar(r)!=null);
     $('sAvg2').textContent=tag?'9-hole rounds':(w9.length?`18 holes · 9 holes: ${sgn(av(w9))}`:wp.length>5?`Last 5: ${sgn(av(wp.slice(0,5)))}`:`Over ${wp.length} round${wp.length>1?'s':''}`)}
   else{$('sAvg').textContent='–';$('sAvg2').textContent=all.length?'Add par to see this':'\u00a0'}
-  const pool=wp.length?wp:rs,key=wp.length?toPar:r=>r.score;
-  const best=pool.length?pool.reduce((a,b)=>key(b)<key(a)?b:a):null;
-  $('sBest').textContent=best?(wp.length?`${best.score} (${sgn(toPar(best))})`:best.score):'–';
-  $('sBest2').textContent=best?`${best.course}, ${fmtDate(best.date)}${tag}`:'\u00a0';
+  /* best round: lowest score to par over every round with a par, 9 or 18 holes */
+  const bp=all.filter(r=>toPar(r)!=null);
+  const best=bp.length?bp.reduce((a,b)=>toPar(b)<toPar(a)?b:a):null;
+  $('sBest').textContent=best?sgn(toPar(best)):'–';
+  $('sBest2').textContent=best?`${best.score} at ${best.course}, ${fmtDate(best.date)}${is9(best)?' · '+HL[H(best)]:''}`:'\u00a0';
   const g=all.filter(r=>r.gir!=null),gh=g.reduce((a,r)=>a+(is9(r)?9:18),0);
   $('sGir').textContent=g.length?Math.round(g.reduce((a,r)=>a+r.gir,0)/gh*100)+'%':'–';
   $('sGir2').textContent=g.length?`${(g.reduce((a,r)=>a+r.gir,0)/gh*18).toFixed(1)} greens per 18`:'Add GIR when you log';
