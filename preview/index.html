@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f4d32">
+<title>Preview · Golf Stats</title>
+<meta name="claude:search" content="A phone-first golf app with three tabs: a club distance chart (yardage or wedge chart) showing carry and total for every club in the bag with gaps between clubs, a metres-to-yards converter, a round log with date, course, 9 or 18 holes, course rating, score, score to par, greens in regulation, eagles, birdies, pars, bogeys and double bogeys or worse plus a summary of rounds played, average to par and best round, a player profile with handicap index, and golf club membership cards with member numbers. Deep fairway green with a red flag accent, bottom tab bar like an iPhone app. A practice tab runs a step-by-step PEI test: five shots set a target carry, then ten shots try to land on it, scored as average and median percent from the target with a shot map. It also runs the NTG golf test (Trackman wedge and full test): 18 shots to set distances for boys or girls, scored as PEI, distance and direction for wedge and full shots. A swing tab keeps portrait videos of driver, mid-iron, wedge and putter swings with a history of earlier versions to compare side by side. A schedule tab lists upcoming tournaments and training camps with date, course and notes. Both the distance chart and round log can be shared as a PDF. Also known as a yardage book, gapping chart or golf bag card.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Golf Stats">
+<meta name="app-version" content="2026-12-15.1">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a1712);--ink:light-dark(#0d1f17,#eef5f0);--mute:light-dark(#55665d,#9db3a6);
+--green:#0f4d32;--turf:light-dark(#e8f2eb,#13281f);--line:light-dark(#d6e4da,#1f3a2d);
+--bar:light-dark(#1d7a4e,#3fbf7f);--bar2:light-dark(#a9d6bb,#1f5a3c);--flag:#e63b2e;--card:light-dark(#ffffff,#10221a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.num{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
+.pad{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+header{background:var(--green);color:#fff;padding-top:max(18px,env(safe-area-inset-top));padding-bottom:22px;position:relative;overflow:hidden}
+header svg.hill{position:absolute;right:-20px;bottom:-2px;width:260px;height:110px;opacity:.95;pointer-events:none}
+header .who{font-size:15px;opacity:.85;margin:0 0 4px}
+header h1{font-size:clamp(34px,9vw,48px);position:relative;max-width:70%}
+header .hcp{display:flex;gap:18px;margin-top:12px;position:relative;flex-wrap:wrap}
+header .hcp div{font-size:14px;opacity:.9}
+header .hcp small{display:block;font-size:13px;opacity:.75;margin-top:4px}
+header .hcp b{display:block;font:700 30px/1 "Barlow Condensed",sans-serif}
+main{max-width:720px;margin:0 auto;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+section{display:none;padding-top:20px}
+section.on{display:block}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+h2{font-size:30px}
+.sub{color:var(--mute);font-size:15px;margin:4px 0 0}
+.sub b{color:var(--flag);font-weight:600}
+.seg{display:inline-flex;background:var(--turf);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;min-height:38px;min-width:48px;border-radius:9px;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px #0003}
+.btn{border:0;border-radius:12px;min-height:44px;padding:0 18px;font-weight:600;background:var(--green);color:#fff}
+.btn.ghost{background:var(--turf);color:var(--ink)}
+.btn.danger{background:none;color:var(--flag);padding:0 8px}
+.chart{list-style:none;margin:0;padding:0}
+.chart li{border-bottom:1px solid var(--line)}
+.chart button.c{all:unset;box-sizing:border-box;display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:4px 12px;width:100%;padding:12px 0;cursor:pointer}
+.chart button.c:focus-visible{outline:3px solid var(--flag)}
+.cn{font-weight:600;line-height:1.2}
+.cn small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.track{position:relative;height:30px;align-self:center}
+.tot,.car{position:absolute;left:0;top:0;bottom:0;border-radius:0 6px 6px 0}
+.tot{background:var(--bar2)}
+.car{background:var(--bar)}
+.val{position:absolute;top:50%;transform:translateY(-50%);padding-left:8px;white-space:nowrap;font:700 22px/1 "Barlow Condensed",sans-serif}
+.val span{font:500 14px Inter,sans-serif;color:var(--mute);margin-left:4px}
+.val.in{color:#fff;padding:0 8px 0 0;transform:translate(-100%,-50%)}
+.val.in span{color:#fffc}
+.parts{grid-column:2;display:flex;gap:6px;flex-wrap:wrap}
+.parts span{background:var(--turf);border-radius:8px;padding:2px 8px;font-size:14px}
+.parts b{font-family:"Barlow Condensed",sans-serif;font-size:17px}
+.gap{grid-column:2;font-size:13px;color:var(--flag);font-weight:600}
+.empty{background:var(--turf);border-radius:16px;padding:24px;text-align:center}
+.empty p{margin:0 0 16px;color:var(--mute)}
+.empty .btn{margin:4px}
+.key{display:flex;gap:16px;font-size:14px;color:var(--mute);margin:14px 0 4px;flex-wrap:wrap}
+.key i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+fieldset.grid{border:0;margin:0;padding:0;min-width:0}
+fieldset:disabled input,fieldset:disabled select{border-color:transparent;background:var(--turf);color:var(--ink);opacity:1;-webkit-text-fill-color:var(--ink)}
+fieldset:disabled input::placeholder{color:transparent;-webkit-text-fill-color:transparent}
+form.grid,fieldset.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+label{display:block;font-size:14px;color:var(--mute);font-weight:500}
+input,select,textarea{display:block;width:100%;margin-top:4px;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;text-align:start}
+input::-webkit-date-and-time-value{text-align:start}
+input.big{font-size:20px;font-weight:600;min-height:52px}
+input.narrow{width:min(100%,220px)}
+input[type=checkbox]{display:inline;width:22px;min-height:22px;height:22px;margin:0 8px 0 0;vertical-align:middle;accent-color:var(--green)}
+.saved{font-size:14px;color:var(--mute);min-height:20px;margin-top:10px}
+.cards{display:grid;gap:16px}
+.mem{border-radius:20px;padding:20px;color:#fff;background:linear-gradient(135deg,#0f4d32,#17694a);position:relative;overflow:hidden;box-shadow:0 8px 24px #0f4d3240}
+.mem:nth-child(3n+2){background:linear-gradient(135deg,#1c2c26,#30463c)}
+.mem:nth-child(3n+3){background:linear-gradient(135deg,#7a1f18,#a8362b)}
+.mem svg{position:absolute;right:16px;top:16px;width:44px;height:44px;opacity:.9}
+.mem h3{margin:0 60px 2px 0;font-size:20px;line-height:1.2}
+.mem .t{opacity:.85;font-size:15px}
+.mem .no{font:700 clamp(34px,10vw,46px)/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;margin:22px 0 6px;overflow-wrap:anywhere}
+.mem .meta{display:flex;gap:18px;font-size:14px;opacity:.9;flex-wrap:wrap}
+.mem .acts{display:flex;gap:8px;margin-top:16px}
+.mem .acts button{border:0;border-radius:10px;min-height:44px;padding:0 14px;background:#ffffff26;color:#fff;font-weight:600}
+.warn{color:#ffd7d2;font-weight:600}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+textarea{min-height:96px;resize:vertical;font-size:16px;line-height:1.4}
+.ev{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ev button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:4px 14px;width:100%;padding:12px;border-radius:14px;background:var(--turf)}
+.ev button:focus-visible{outline:3px solid var(--flag)}
+.ev .dt{grid-row:span 3;background:var(--green);color:#fff;border-radius:10px;text-align:center;padding:6px 0;align-self:start}
+.ev .dt b{display:block;font:700 28px/1 "Barlow Condensed",sans-serif}
+.ev .dt small{font-size:13px;font-weight:600}
+.ev .ds{font-weight:600;font-size:17px;line-height:1.25}
+.ev .wh{color:var(--mute);font-size:14px}
+.ev .wh em{font-style:normal;color:var(--flag);font-weight:600}
+.ev .nt{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ev li.mh{font:700 22px/1.1 "Barlow Condensed",sans-serif;padding:14px 0 4px;border-bottom:2px solid var(--green);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ev li.mh:first-child{padding-top:0}
+.ev li.mh span{font:500 14px Inter,sans-serif;color:var(--mute)}
+.ev.past li.mh{border-color:var(--line)}
+.ev.past button{background:none;border:1px solid var(--line)}
+.ev.past .dt{background:var(--mute)}
+details.pastw{margin-top:20px}
+details.pastw summary{cursor:pointer;font-weight:600;min-height:44px;line-height:44px}
+nav a{flex:1;max-width:200px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;color:var(--mute);text-decoration:none;font-size:12.5px;font-weight:600;min-height:56px}
+nav a svg{width:26px;height:26px}
+nav a[aria-current=page]{color:var(--bar)}
+dialog{border:0;border-radius:20px 20px 0 0;padding:20px max(16px,env(safe-area-inset-left)) calc(20px + env(safe-area-inset-bottom));width:100%;max-width:560px;margin:auto auto 0;background:var(--bg);color:var(--ink);max-height:92%;overflow:auto}
+dialog::backdrop{background:#0009}
+dialog h2{margin-bottom:14px}
+dialog .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+dialog .one{margin-bottom:12px}
+dialog .bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:18px}
+dialog .bar div{display:flex;gap:8px}
+.wp[hidden]{display:none}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;z-index:20;font-size:15px;max-width:calc(100% - 32px)}
+.toast[hidden]{display:none}
+.toast button{background:none;border:0;color:var(--bar2);font-weight:700;min-height:40px;padding:0 10px}
+.dp{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1fr);gap:8px;margin-top:4px;max-width:420px}
+.dp select{margin-top:0;padding:10px 8px}
+.swg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:14px}
+.swc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.swc:focus-visible{outline:3px solid var(--flag);outline-offset:3px;border-radius:14px}
+.swc h3{margin:0;font:700 22px/1.1 "Barlow Condensed",sans-serif}
+.vb{aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:var(--green);position:relative;display:grid;place-items:center;color:#fff}
+.vb video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.vb .pl{position:absolute;inset:auto 8px 8px auto;background:#0009;border-radius:999px;width:36px;height:36px;display:grid;place-items:center}
+.vb .add{text-align:center;padding:12px;font-weight:600}
+.vb .add b{display:block;font-size:34px;line-height:1}
+.swc p{margin:0;font-size:14px;color:var(--mute)}
+.swc p b{color:var(--ink);font-weight:600}
+dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 auto;padding-top:max(16px,env(safe-area-inset-top))}
+.vh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.vh h2{margin:0}
+.vstage{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;justify-items:center}
+.vstage.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.vstage figure{margin:0;width:100%;max-width:340px}
+.vstage video{width:100%;aspect-ratio:9/16;max-height:58vh;background:#000;border-radius:12px;display:block;object-fit:contain}
+.vstage figcaption{font-size:13px;color:var(--mute);text-align:center;margin-top:4px}
+.vstage.two figcaption b{color:var(--ink)}
+.vbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.vbar .btn[aria-pressed=true]{background:var(--green);color:#fff}
+.vlab{margin:18px 0 6px;font-size:16px}
+.vlab span{color:var(--mute);font-weight:400}
+.chips{display:flex;gap:8px;padding-bottom:4px}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:52px;padding:6px 12px;text-align:left;font-size:14px;line-height:1.2}
+.chips button b{display:block;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.chips button.cmp{outline:2px dashed var(--flag);outline-offset:-2px}
+.test{background:var(--turf);border-radius:16px;padding:18px;margin-bottom:22px}
+.test h3{margin:0 0 6px;font:700 26px/1.1 "Barlow Condensed",sans-serif}
+.test p{margin:0 0 14px;color:var(--mute);font-size:15px;max-width:60ch}
+.test .btn+.btn,.test #peiResume .btn{margin-right:8px;margin-bottom:8px}
+.pz{max-width:640px;margin:0 auto}
+.pz .step{font-size:14px;color:var(--mute);font-weight:600;margin:0}
+.pz .big{font:700 clamp(30px,8vw,40px)/1.05 "Barlow Condensed",sans-serif;margin:2px 0 12px}
+.pz .big span{color:var(--mute);font-size:.55em;font-weight:600}
+.pz .dots{display:flex;gap:6px;margin:6px 0 16px;flex-wrap:wrap}
+.pz .dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.pz .dots i.d{background:var(--bar)}
+.pz .dots i.c{background:var(--flag)}
+.shotin input{font:700 34px/1 "Barlow Condensed",sans-serif;min-height:64px;text-align:center}
+.tgt{background:var(--green);color:#fff;border-radius:20px;padding:24px 20px;text-align:center;margin:8px 0 4px}
+.tgt span{display:block;font-size:16px;opacity:.9}
+.tgt b{display:block;font:700 clamp(64px,22vw,104px)/1 "Barlow Condensed",sans-serif;margin:8px 0 4px}
+.tgt small{font-size:15px;opacity:.85}
+.btn.wide{display:block;width:100%;min-height:62px;font-size:20px;border-radius:14px;margin-top:14px}
+.seg3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+.seg3 button{border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:46px;font-weight:600}
+.seg3 button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.fb{background:var(--green);color:#fff;border-radius:14px;padding:12px 16px;margin:12px 0;font-size:15px}
+.fb b{font:700 24px/1 "Barlow Condensed",sans-serif}
+.shots{list-style:none;margin:16px 0 0;padding:0}
+.shots li{border-bottom:1px solid var(--line)}
+.shots button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;width:100%;padding:9px 0;align-items:center}
+.shots button:focus-visible{outline:3px solid var(--flag)}
+.shots .n{font:700 18px "Barlow Condensed",sans-serif;color:var(--mute)}
+.shots .p{font:700 20px "Barlow Condensed",sans-serif}
+.shots small{color:var(--mute);font-size:13px}
+.shots li.ed{background:var(--turf)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px;margin:8px 0 16px}
+.res div{background:var(--turf);border-radius:14px;padding:12px 14px;font-size:14px}
+.res div.y{background:#ffc000;color:#1a1400}
+.res b{display:block;font:700 38px/1 "Barlow Condensed",sans-serif;margin-top:4px}
+.map{width:100%;max-width:380px;display:block;margin:0 auto}
+.res.n3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.res.n3 div{padding:10px 10px}
+.res.n3 b{font-size:clamp(26px,8vw,38px)}
+.res.n3 em{display:block;font:700 22px/1.1 "Barlow Condensed",sans-serif;font-style:normal;margin-top:2px}
+.res.n3 small{display:block;font-size:12px;opacity:.8;margin-top:1px}
+.tgt.nt{padding:16px 20px;margin:6px 0 14px}
+.tgt.nt b{font-size:clamp(64px,24vw,112px);margin:4px 0 0}
+.ntclub input{font-size:18px}
+.grp{width:100%;border-collapse:collapse;margin:4px 0 16px;font-size:15px}
+.grp th,.grp td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+.grp th:first-child,.grp td:first-child{text-align:left}
+.grp thead th{font-size:13px;color:var(--mute);font-weight:600}
+.grp td b{font:700 20px "Barlow Condensed",sans-serif}
+.grp small{display:block;color:var(--mute);font-size:12px}
+.leg{display:flex;gap:16px;justify-content:center;font-size:13px;color:var(--mute);margin:6px 0 0}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.latest{border:2px solid var(--green);border-radius:16px;padding:16px;margin-bottom:6px}
+.latest h3{margin:2px 0 10px;font:700 26px/1.1 "Barlow Condensed",sans-serif}
+.latest h3 span{font:500 15px Inter,sans-serif;color:var(--mute)}
+.latest .lg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;align-items:start}
+.latest .res{margin:0}
+.ph{list-style:none;margin:0;padding:0}
+.ph li{border-bottom:1px solid var(--line)}
+.ph button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;padding:12px 0;align-items:center}
+.ph button:focus-visible{outline:3px solid var(--flag)}
+.ph .co{font-weight:600}
+.ph .co small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.ph .pv{font:700 26px/1 "Barlow Condensed",sans-serif;text-align:right}
+.ph .pv small{display:block;font:500 12px Inter,sans-serif;color:var(--mute)}
+.ph .tr{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);position:relative;overflow:hidden}
+.ph .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:3px}
+.conv[hidden]{display:none}
+.conv{margin-top:28px;background:var(--turf);border-radius:16px;padding:18px}
+.conv h3{margin:0 0 10px;font-size:17px}
+.cv{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end}
+.cv span{font:700 26px/46px "Barlow Condensed",sans-serif;color:var(--mute)}
+.cv input{font:700 24px "Barlow Condensed",sans-serif}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-bottom:18px}
+.stats div{background:var(--green);color:#fff;border-radius:16px;padding:14px 16px;font-size:14px}
+.stats div+div{background:var(--turf);color:var(--ink)}
+.stats div.best{background:var(--flag);color:#fff}
+.stats b{display:block;font:700 44px/1 "Barlow Condensed",sans-serif;margin-top:4px}
+.stats small{display:block;font-size:13px;opacity:.8;margin-top:4px}
+.log{list-style:none;margin:0;padding:0}
+.log li{border-bottom:1px solid var(--line)}
+.log button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;width:100%;padding:12px 0;min-height:56px}
+.log button:focus-visible{outline:3px solid var(--flag)}
+.log .co{font-weight:600;line-height:1.25}
+.log .co small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.log .sc{font:700 26px/1 "Barlow Condensed",sans-serif;text-align:right}
+.log .tp{font:700 20px/1 "Barlow Condensed",sans-serif;min-width:3.2em;text-align:center;border-radius:8px;padding:6px 6px;background:var(--turf)}
+.hl{position:relative;display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.hl input{position:absolute;opacity:0;width:1px;height:1px}
+.hl label{flex:1;min-width:90px;text-align:center;border-radius:12px;background:var(--turf);color:var(--ink);font-weight:600;min-height:44px;line-height:44px;cursor:pointer}
+.hl input:checked+label{background:var(--green);color:#fff}
+.hl input:focus-visible+label{outline:3px solid var(--flag)}
+.log .tp.u{background:var(--flag);color:#fff}
+.myc{display:flex;gap:10px;overflow-x:auto;padding:2px 0 8px;margin:0 0 18px;scrollbar-width:none}
+.myc button{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:168px;min-height:96px;border-radius:16px;padding:12px 14px;background:var(--turf);display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.3;color:var(--mute)}
+.myc button b{color:var(--ink);font-size:16px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.myc button .km{margin-top:auto;font-weight:600;color:var(--green)}
+.myc button.add{background:none;border:2px dashed var(--line);align-items:center;justify-content:center;color:var(--ink);font-weight:600;font-size:15px;width:120px}
+.myc button:focus-visible{outline:3px solid var(--flag)}
+.near{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin:-4px 0 12px;scrollbar-width:none}
+.near button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;min-height:44px;padding:5px 12px;text-align:left;font-size:13px;line-height:1.2;max-width:200px}
+.near button b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.near button span{color:var(--mute)}
+.near button.mine{background:var(--turf);border-color:var(--turf)}
+.near:empty{display:none}
+.near button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.near button[aria-pressed=true] span{color:#fff;opacity:.8}
+.near button.loc{color:var(--green);font-weight:600;font-size:14px}
+.clist{list-style:none;margin:0;padding:0}
+.clist li{border-bottom:1px solid var(--line)}
+.clist button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;padding:10px 0;min-height:56px}
+.clist button:focus-visible{outline:3px solid var(--flag)}
+.clist b{font-weight:600;line-height:1.25}
+.clist small{display:block;color:var(--mute);font-size:13px}
+.clist .r{text-align:right;font-size:13px;color:var(--mute);white-space:nowrap}
+.clist .on{color:var(--green);font-weight:700}
+.tees{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 8px}
+.tees th,.tees td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+.tees th{color:var(--mute);font-weight:600;font-size:12.5px}
+.tees td.n,.tees th.n{text-align:right}
+.lay{margin:14px 0 2px;font-size:15px}
+.banner{background:var(--flag);color:#fff;padding-top:12px;padding-bottom:12px;font-size:15px;font-weight:500}
+.banner[hidden]{display:none}
+.sync{font-size:13px;color:var(--mute);text-align:center;margin-top:28px}
+@media(prefers-reduced-motion:no-preference){.car,.tot{transition:width .3s}}
+</style>
+</head>
+<body>
+<header class="pad">
+<svg class="hill" viewBox="0 0 260 110" aria-hidden="true">
+<ellipse cx="170" cy="118" rx="160" ry="40" fill="#1d7a4e"/>
+<ellipse cx="190" cy="112" rx="90" ry="22" fill="#2f9a63"/>
+<ellipse cx="196" cy="100" rx="9" ry="3" fill="#0a2e1e"/>
+<line x1="196" y1="100" x2="196" y2="28" stroke="#f4f4f0" stroke-width="3"/>
+<path d="M197 28 L236 40 L197 52 Z" fill="#e63b2e"/>
+<circle cx="120" cy="96" r="5" fill="#fff"/>
+</svg>
+<p class="who" id="hWho">Golf Stats</p>
+<h1 id="hName">Your golf</h1>
+<div class="hcp"><div>Handicap index<b id="hHcp">–</b><small id="hHand"></small></div><div id="hClubBox">Home club<b id="hClub">–</b></div></div>
+</header>
+
+<div class="banner pad" id="warn" role="alert" hidden>You are not signed in to Claude here, so your entries may be lost when you close the app. Sign in to Claude in this window to keep them.</div>
+<main>
+<section id="practice" class="pad">
+<div class="row"><div><h2>Practice</h2><p class="sub">Tests and exercises. Enter each shot as you hit it.</p></div></div>
+<article class="test">
+<h3>PEI test</h3>
+<p>Hit 5 shots to set your carry with one club, then try to land 10 more shots on that same spot. Each shot's PEI is how far it lands from that spot, as a % of the distance. Lower is better.</p>
+<div id="peiResume"></div>
+<button class="btn" id="peiStart">Start a PEI test</button>
+</article>
+<div id="peiHist"></div>
+<article class="test" style="margin-top:28px">
+<h3>NTG golf test</h3>
+<p>18 shots, each to a set distance. Choose the club and swing for each target and land it as close as you can. Scored as PEI (how far from the target, as a % of the distance), plus distance and direction, overall and for wedge and full shots. Lower PEI is better.</p>
+<div id="ntResume"></div>
+<button class="btn" id="ntStart">Start an NTG golf test</button>
+</article>
+<div id="ntHist"></div>
+</section>
+
+<section id="schedule" class="pad">
+<div class="row"><div><h2>Schedule</h2><p class="sub">Tournaments, training camps and other events</p></div><button class="btn" id="addEv">Add event</button></div>
+<ul class="ev" id="evList"></ul>
+<details class="pastw" id="pastW" hidden><summary id="pastS">Past events</summary><ul class="ev past" id="evPast"></ul></details>
+</section>
+
+<section id="swing" class="pad">
+<div class="row"><div><h2>Swing videos</h2><p class="sub">Tap a club to watch, compare with earlier swings or add a new video</p></div></div>
+<p class="sub" id="swNote" hidden></p>
+<div class="swg" id="swGrid"></div>
+</section>
+
+<section id="player" class="pad">
+<div class="row"><div><h2>Player</h2><p class="sub" id="pLockNote">Locked. Tap Edit to change your details.</p></div>
+<button type="button" class="btn ghost" id="pEdit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>Edit</button></div>
+<form id="pForm" autocomplete="on"><fieldset class="grid" id="pFs" disabled>
+<label>Full name<input id="p_name" name="name" autocomplete="name"></label>
+<label>Handicap index<input id="p_hcp" name="hcp" inputmode="decimal" placeholder="e.g. 14.2 or +1.3"></label>
+<label>Handicap ID<input id="p_hcpId" name="hcpId" placeholder="e.g. CDH or GHIN number" inputmode="numeric"></label>
+<label>Plays<select id="p_hand" name="hand"><option value="">–</option><option>Right-handed</option><option>Left-handed</option></select></label>
+<label>Date of birth<input id="p_dob" name="dob" type="date"></label>
+<label>Mobile<input id="p_phone" name="phone" type="tel" autocomplete="tel"></label>
+<label>Email<input id="p_email" name="email" type="email" autocomplete="email"></label>
+<label>Ball<input id="p_ball" name="ball" placeholder="e.g. Pro V1, No. 3"></label>
+<label>Glove size<input id="p_glove" name="glove" placeholder="e.g. Men's ML"></label>
+</fieldset>
+<div class="vbar" id="pBar" hidden><button type="button" class="btn" id="pSave">Save</button><button type="button" class="btn ghost" id="pCancel">Cancel</button></div>
+</form>
+<p class="saved" id="pSaved"></p>
+</section>
+
+<section id="distances" class="pad">
+<div class="row">
+<div><h2>Distance chart</h2><p class="sub" id="dSub">Tap a club to edit its distances</p></div>
+<div class="seg" role="group" aria-label="Units"><button id="uYd" aria-pressed="true">yd</button><button id="uM" aria-pressed="false">m</button></div>
+</div>
+<div id="chartWrap"></div>
+<div class="row" style="margin-top:16px"><button class="btn" id="addClub">Add club</button><button class="btn ghost share" id="shareDist" hidden>Share as PDF</button></div>
+<div class="conv">
+<h3>Metres and yards converter</h3>
+<div class="cv"><label>Metres<input id="cvM" inputmode="decimal" placeholder="e.g. 150"></label><span aria-hidden="true">=</span><label>Yards<input id="cvY" inputmode="decimal" placeholder="e.g. 164"></label></div>
+<p class="sub" id="cvNear"></p>
+</div>
+</section>
+
+<section id="club" class="pad">
+<div class="row"><div><h2>Club membership</h2><p class="sub">Optional. Add a club if you are a member, to keep your number to hand</p></div></div>
+<div class="cards" id="memList"></div>
+<div class="row" style="margin-top:16px"><button class="btn" id="addMem">Add membership</button></div>
+</section>
+
+<section id="backup" class="pad">
+<div class="conv" id="bk" hidden style="margin-top:0">
+<h3>Back up your data</h3>
+<p class="sub" style="margin:0 0 12px">Your data is saved on this phone. Make a backup file now and then (save it to Files or email it to yourself), and restore it on a new phone.</p>
+<label style="color:var(--ink);margin:0 0 12px"><input type="checkbox" id="bkVid" checked>Include swing videos <span id="bkVidInfo" style="color:var(--mute)"></span></label>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bkSave">Back up</button><label class="btn ghost" style="display:inline-flex;align-items:center;color:var(--ink);cursor:pointer">Restore from backup<input type="file" id="bkLoad" accept=".json,.zip,application/json,application/zip" style="display:none"></label></div>
+<p class="sub" id="bkMsg" style="margin:10px 0 0"></p>
+</div>
+</section>
+
+
+<section id="rounds" class="pad">
+<div class="row"><div><h2>Rounds</h2><p class="sub">Tap a round to edit it</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost share" id="shareRounds" hidden>Share as PDF</button><button class="btn" id="addRound">Log a round</button></div></div>
+<div class="row" style="margin:6px 0 8px"><h3 style="margin:0;font-size:20px">My courses</h3><span class="sub" id="mycNote" style="margin:0"></span></div>
+<div class="myc" id="myCourses"></div>
+<div class="stats"><div>Rounds played<b id="sN">0</b><small id="sN2">&nbsp;</small></div><div>Average to par<b id="sAvg">–</b><small id="sAvg2">&nbsp;</small></div><div class="best">Best round<b id="sBest">–</b><small id="sBest2">&nbsp;</small></div><div>Greens in regulation<b id="sGir">–</b><small id="sGir2">&nbsp;</small></div><div>Eagles<b id="sEag">–</b><small id="sEag2">&nbsp;</small></div><div>Birdies<b id="sBird">–</b><small id="sBird2">&nbsp;</small></div><div>Pars<b id="sPars">–</b><small id="sPars2">&nbsp;</small></div><div>Bogeys<b id="sBog">–</b><small id="sBog2">&nbsp;</small></div><div>Double bogey or worse<b id="sDbl">–</b><small id="sDbl2">&nbsp;</small></div></div>
+<ul class="log" id="roundList"></ul>
+</section>
+
+<p class="sync pad" id="sync">Connecting…</p>
+</main>
+
+<nav aria-label="Sections">
+<a href="#player" id="n_player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Player</a>
+<a href="#practice" id="n_practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Practice</a>
+<a href="#swing" id="n_swing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10.5 9v6l4.5-3z" fill="currentColor"/></svg>Swing</a>
+<a href="#rounds" id="n_rounds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Rounds</a>
+<a href="#schedule" id="n_schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Schedule</a>
+</nav>
+
+<dialog id="clubDlg">
+<form method="dialog" id="clubForm">
+<h2 id="cTitle">Edit club</h2>
+<div class="two"><label>Club<input id="c_name" required placeholder="For example 7 iron" list="clubNames"></label><label>Loft (°)<input id="c_loft" inputmode="decimal"></label></div>
+<div class="two"><label>Carry (<span class="u">yd</span>)<input id="c_carry" inputmode="numeric"></label><label>Total (<span class="u">yd</span>)<input id="c_total" inputmode="numeric"></label></div>
+<div class="one"><label style="color:var(--ink)"><input type="checkbox" id="c_wedge">Wedge: add part-swing distances</label></div>
+<div class="two wp" id="wp"><label>Half swing (<span class="u">yd</span>)<input id="c_half" inputmode="numeric"></label><label>¾ swing (<span class="u">yd</span>)<input id="c_tq" inputmode="numeric"></label></div>
+<div class="bar"><button type="button" class="btn danger" id="cDel">Delete</button><div><button type="button" class="btn ghost" id="cUp" aria-label="Move up">Up</button><button type="button" class="btn ghost" id="cDown" aria-label="Move down">Down</button></div></div>
+<div class="bar"><button type="button" class="btn ghost" id="cCancel">Cancel</button><button class="btn" id="cSave">Save</button></div>
+</form>
+</dialog>
+<datalist id="clubNames"><option>Driver</option><option>3 wood</option><option>5 wood</option><option>3 hybrid</option><option>4 hybrid</option><option>4 iron</option><option>5 iron</option><option>6 iron</option><option>7 iron</option><option>8 iron</option><option>9 iron</option><option>Pitching wedge</option><option>Gap wedge</option><option>Sand wedge</option><option>Lob wedge</option></datalist>
+
+<dialog id="roundDlg">
+<form method="dialog" id="roundForm">
+<h2 id="rTitle">Log a round</h2>
+<div class="one"><label>Course<input id="r_course" class="big" required list="courseNames" placeholder="Type a name or pick below" autocomplete="off"></label></div>
+<div class="near" id="r_near" aria-label="Your courses and courses near you"></div>
+<div class="one"><label>Date<input id="r_date" class="narrow" type="date" required></label></div>
+<div class="hl" role="radiogroup" aria-label="Holes"><input type="radio" name="holes" id="h18" value="18" checked><label for="h18">18 holes</label><input type="radio" name="holes" id="hF" value="front"><label for="hF">Front 9</label><input type="radio" name="holes" id="hB" value="back"><label for="hB">Back 9</label></div>
+<div class="one" id="r_teeBox" hidden><label>Tee<select id="r_tee"></select></label><p class="sub" id="r_teeNote" style="font-size:13px;margin:4px 0 0"></p></div>
+<div class="two"><label>Score<input id="r_score" inputmode="numeric" required placeholder="e.g. 86"></label><label>Course par<input id="r_par" inputmode="numeric" placeholder="e.g. 72"></label></div>
+<div class="two"><label>Course rating (optional)<input id="r_cr" inputmode="decimal" placeholder="e.g. 71.4"></label><label>Slope (optional)<input id="r_slope" inputmode="numeric" placeholder="e.g. 131"></label></div>
+<div class="one"><label>Greens in regulation (optional)<input id="r_gir" inputmode="numeric" placeholder="e.g. 7"></label></div>
+<div class="two"><label>Eagles or better (optional)<input id="r_eag" inputmode="numeric" placeholder="e.g. 0"></label><label>Birdies (optional)<input id="r_bird" inputmode="numeric" placeholder="e.g. 1"></label></div>
+<div class="two"><label>Pars (optional)<input id="r_par4" inputmode="numeric" placeholder="e.g. 8"></label><label>Bogeys (optional)<input id="r_bog" inputmode="numeric" placeholder="e.g. 6"></label></div>
+<div class="two"><label>Double bogey or worse (optional)<input id="r_dbl" inputmode="numeric" placeholder="e.g. 2"></label></div>
+<p class="sub" id="r_to" style="margin:0 0 4px">&nbsp;</p>
+<div class="bar"><button type="button" class="btn danger" id="rDel">Delete</button><div><button type="button" class="btn ghost" id="rCancel">Cancel</button><button class="btn" id="rSave">Save</button></div></div>
+</form>
+</dialog>
+<datalist id="courseNames"></datalist>
+
+<dialog id="cAddDlg" class="vd">
+<div class="vh"><h2>Add a course</h2><button type="button" class="btn ghost" id="caClose">Done</button></div>
+<div class="one"><label>Search<input id="ca_q" type="search" placeholder="Course, club or town" autocomplete="off"></label></div>
+<div class="near" id="ca_loc"></div>
+<p class="sub" id="ca_info" style="margin:0 0 6px;font-size:13px"></p>
+<ul class="clist" id="ca_list"></ul>
+<div id="ca_own" style="margin-top:14px"></div>
+</dialog>
+
+<dialog id="cDlg">
+<h2 id="cd_name">Course</h2>
+<p class="sub" id="cd_addr" style="margin:-8px 0 10px"></p>
+<p id="cd_last" style="margin:0 0 10px;font-size:15px"></p>
+<div id="cd_tees"></div>
+<div class="bar"><button type="button" class="btn danger" id="cdDel">Remove</button><div><button type="button" class="btn ghost" id="cdClose">Close</button><button type="button" class="btn" id="cdLog">Log a round here</button></div></div>
+</dialog>
+
+<dialog id="evDlg">
+<form method="dialog" id="evForm">
+<h2 id="eTitle">Add event</h2>
+<div class="one"><label>Description<input id="e_desc" class="big" required placeholder="e.g. Club championship"></label></div>
+<div class="one"><label>Date<input id="e_date" class="narrow" type="date" required></label></div>
+<div class="one"><label>Course (optional)<input id="e_course" list="courseNames" placeholder="e.g. Royal Oak"></label></div>
+<div class="one"><label>Note (optional)<textarea id="e_note" placeholder="e.g. Tee time 8:40, entry fee paid"></textarea></label></div>
+<div class="bar"><button type="button" class="btn danger" id="eDel">Delete</button><div><button type="button" class="btn ghost" id="eCancel">Cancel</button><button class="btn" id="eSave">Save</button></div></div>
+</form>
+</dialog>
+
+<dialog id="vidDlg" class="vd">
+<div class="vh"><h2 id="vTitle">Driver</h2><button type="button" class="btn ghost" id="vClose">Done</button></div>
+<div class="vstage" id="vStage"></div>
+<div class="vbar"><button type="button" class="btn ghost" id="vPlay">Play</button><button type="button" class="btn ghost" id="vSlow">Speed 1×</button><button type="button" class="btn ghost" id="vCmp" aria-pressed="false">Compare</button></div>
+<h3 class="vlab">History <span id="vCount"></span></h3>
+<div class="scroll chips" id="vChips"></div>
+<p class="sub" id="vSel"></p>
+<div class="vbar"><label class="btn" style="display:inline-flex;align-items:center;cursor:pointer;color:#fff">Add new video<input type="file" id="vFile" accept="video/*" style="display:none"></label><button type="button" class="btn ghost" id="vDate">Change date</button><button type="button" class="btn danger" id="vDel">Delete this video</button></div>
+<div id="vDateBox" hidden><label>Video date<input id="v_date" type="date"></label><div class="vbar"><button type="button" class="btn" id="vDateSave">Save date</button></div></div>
+</dialog>
+
+<dialog id="peiDlg" class="vd">
+<div class="vh"><h2 id="pzT">PEI test</h2><button type="button" class="btn ghost" id="pzClose">Close</button></div>
+<div class="pz">
+<div id="pzSetup">
+<p class="sub" style="margin:0 0 14px">Choose the club you will test. Your answers are saved after every shot, so you can close this and carry on later.</p>
+<div class="one"><label>Club<input id="pz_club" class="big" list="pzClubs" placeholder="For example 7 iron"></label></div>
+<div class="one"><label>Date<input id="pz_date" type="date"></label></div>
+<div class="one"><label>Distances in<select id="pz_unit"><option value="m">metres</option><option value="yd">yards</option></select></label></div>
+<div class="vbar"><button type="button" class="btn" id="pzGo">Start part A</button></div>
+<p class="sub" id="pzChartTip" hidden></p>
+</div>
+<div id="pzShot" hidden>
+<p class="step" id="pzStep"></p>
+<div class="big" id="pzHead"></div>
+<div class="dots" id="pzDots"></div>
+<div class="two shotin"><label>Carry (<span class="pzu"></span>)<input id="pz_c" inputmode="decimal" autocomplete="off"></label><label>Off line (<span class="pzu"></span>)<input id="pz_s" inputmode="decimal" autocomplete="off"></label></div>
+<div class="seg3" role="group" aria-label="Direction"><button type="button" data-d="L">Left</button><button type="button" data-d="R">Right</button></div>
+<p class="sub" id="pzHint" style="margin:8px 0 0"></p>
+<button type="button" class="btn wide" id="pzSave">Save shot</button>
+<div class="vbar"><button type="button" class="btn ghost" id="pzCancelEd" hidden>Cancel edit</button><button type="button" class="btn ghost" id="pzEarly" hidden>Finish now</button><button type="button" class="btn danger" id="pzDelD">Delete test</button></div>
+<div id="pzFb"></div>
+<ul class="shots" id="pzShots"></ul>
+</div>
+<div id="pzMid" hidden>
+<p class="step">Part A complete</p>
+<div class="tgt"><span>Your target carry</span><b id="pzTgt"></b><small id="pzTgtSub"></small></div>
+<button type="button" class="btn wide" id="pzStartB">Start part B</button>
+<p class="sub" style="margin:10px 0 0">In part B you hit 10 shots and try to land each one on this carry. Tap a part A shot below to correct it first.</p>
+<ul class="shots" id="pzMidShots"></ul>
+</div>
+<div id="pzRes" hidden></div>
+</div>
+</dialog>
+<datalist id="pzClubs"></datalist>
+<dialog id="ntDlg" class="vd">
+<div class="vh"><h2 id="ntT">NTG golf test</h2><button type="button" class="btn ghost" id="ntClose">Close</button></div>
+<div class="pz">
+<div id="ntSetup">
+<p class="sub" style="margin:0 0 14px">18 shots at set distances, in metres. Your answers are saved after every shot, so you can close this and carry on later.</p>
+<label style="display:block;margin-bottom:6px">Test</label>
+<div class="seg3" role="group" aria-label="Test" id="ntSet"><button type="button" data-v="boys">Boys · 50–210 m</button><button type="button" data-v="girls">Girls · 40–170 m</button></div>
+<div class="one" style="margin-top:14px"><label>Date<input id="nt_date" type="date"></label></div>
+<div class="two"><label>Place (optional)<input id="nt_place" autocomplete="off" placeholder="For example home club"></label><label>Wind (optional)<input id="nt_wind" autocomplete="off" placeholder="For example 3 m/s"></label></div>
+<button type="button" class="btn wide" id="ntGo">Start shot 1</button>
+</div>
+<div id="ntShot" hidden>
+<p class="step" id="ntStep"></p>
+<div class="dots" id="ntDots"></div>
+<div class="tgt nt"><span id="ntTgtL">Target</span><b id="ntTgt"></b></div>
+<div class="one ntclub"><label>Club and swing (optional)<input id="nt_club" list="pzClubs" autocomplete="off" placeholder="For example PW, 3/4 swing"></label></div>
+<div class="two shotin"><label>Carry (m)<input id="nt_c" inputmode="decimal" autocomplete="off"></label><label>Off line (m)<input id="nt_s" inputmode="decimal" autocomplete="off"></label></div>
+<div class="seg3" role="group" aria-label="Direction" id="ntDir"><button type="button" data-d="L">Left</button><button type="button" data-d="R">Right</button></div>
+<p class="sub" style="margin:8px 0 0">Enter the carry and how far off line, then tap Left or Right. Enter 0 if it was right on the line.</p>
+<button type="button" class="btn wide" id="ntSave">Save shot</button>
+<div class="vbar"><button type="button" class="btn ghost" id="ntCancelEd" hidden>Cancel edit</button><button type="button" class="btn ghost" id="ntEarly" hidden>Finish now</button><button type="button" class="btn danger" id="ntDelD">Delete test</button></div>
+<div id="ntFb"></div>
+<ul class="shots" id="ntShots"></ul>
+</div>
+<div id="ntRes" hidden></div>
+</div>
+</dialog>
+
+<dialog id="memDlg">
+<form method="dialog" id="memForm">
+<h2 id="mTitle">Membership</h2>
+<div class="one"><label>Golf club<input id="m_club" required placeholder="e.g. Royal Oak Golf Club"></label></div>
+<div class="two"><label>Member number (optional)<input id="m_no"></label><label>Membership type<input id="m_type" list="memTypes" placeholder="e.g. Full 7-day"></label></div>
+<div class="two"><label>Member since<input id="m_since" inputmode="numeric" placeholder="e.g. 2019"></label></div>
+<div class="one"><label>Renews<input id="m_renew" type="date"></label></div>
+<div class="one"><label style="color:var(--ink)"><input type="checkbox" id="m_home">This is my home club</label></div>
+<div class="bar"><button type="button" class="btn danger" id="mDel">Delete</button><div><button type="button" class="btn ghost" id="mCancel">Cancel</button><button class="btn" id="mSave">Save</button></div></div>
+</form>
+</dialog>
+<datalist id="memTypes"><option>Full 7-day</option><option>5-day</option><option>Weekday</option><option>Junior</option><option>Intermediate</option><option>Senior</option><option>Country</option><option>Flexi</option><option>Social</option></datalist>
+
+<button class="toast" id="upd" hidden style="border:0;font:inherit;cursor:pointer;padding:12px 16px">A new version is ready. Tap to update.</button>
+<div class="toast" id="toast" hidden role="status"><span id="tMsg"></span><button id="tUndo">Undo</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const LS='golfstats.v1';
+const uid6=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let S={profile:{},settings:{units:'yd'},clubs:{},mems:{},rounds:{},events:{},practice:{},courses:{}};
+try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j)S=Object.assign(S,j)}catch(e){}
+S.rounds=S.rounds||{};S.events=S.events||{};S.practice=S.practice||{};S.courses=S.courses||{};
+const STANDALONE=!window.claude&&!/claude/i.test(location.hostname);
+/* every save goes to localStorage and, on the app's own site, to a second copy in IndexedDB */
+let mirT=null;
+const keepLocal=()=>{const t=Date.now();try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem(LS+'.t',String(t))}catch(e){}
+  if(STANDALONE){clearTimeout(mirT);mirT=setTimeout(()=>mirror(t),300)}};
+function mirror(t){idbOpen().then(d=>{const x=d.transaction('state','readwrite');x.objectStore('state').put({id:'S',saved:t,data:JSON.parse(JSON.stringify(S))})}).catch(()=>{})}
+
+/* ---------- storage: account (db) when available, this device otherwise ---------- */
+let col=null,dbRef=null;
+const inflight={},queued={};
+const pend=new Set();
+function put(id,obj){
+  keepLocal();
+  if(!dbRef){pend.add(id);return}
+  if(inflight[id]){queued[id]=obj;return}
+  inflight[id]=true;
+  const p=obj===null?dbRef.doc(col+'/'+id).delete():dbRef.doc(col+'/'+id).set(obj);
+  Promise.resolve(p).catch(()=>{$('sync').textContent='Could not save to your account; kept on this device'}).finally(()=>{
+    inflight[id]=false;
+    if(id in queued){const q=queued[id];delete queued[id];put(id,q)}
+  });
+}
+const putClub=c=>put('c_'+c.id,c), putMem=m=>put('m_'+m.id,m), putRound=r=>put('r_'+r.id,r), putEv=e=>put('e_'+e.id,e), putP=x=>put('p_'+x.id,x), putK=x=>put('k_'+x.id,x);
+
+/* ---------- units ---------- */
+const U=()=>S.settings.units||'yd';
+const show=y=>y==null||y===''?null:Math.round(U()==='m'?y*0.9144:y);
+const toYd=v=>{const n=parseFloat(v);if(isNaN(n))return null;return U()==='m'?Math.round(n/0.9144):Math.round(n)};
+
+/* ---------- distances ---------- */
+const ordered=()=>Object.values(S.clubs).sort((a,b)=>(a.order??0)-(b.order??0));
+function renderChart(){
+  const cs=ordered(),u=U();
+  $('uYd').setAttribute('aria-pressed',u==='yd');$('uM').setAttribute('aria-pressed',u==='m');
+  document.querySelectorAll('.u').forEach(e=>e.textContent=u);
+  if(!cs.length){
+    $('dSub').textContent='Start from a standard bag, then tap any club to change it';
+    $('chartWrap').innerHTML=`<div class="empty"><p>No clubs yet.</p><button class="btn" id="preBlank">Standard bag, blank</button><button class="btn ghost" id="preTyp">Standard bag, typical distances</button></div>`;
+    $('preBlank').onclick=()=>preset(false);$('preTyp').onclick=()=>preset(true);
+    return;
+  }
+  const max=Math.max(1,...cs.map(c=>Math.max(c.total||0,c.carry||0)));
+  let big=null,prev=null;
+  const rows=cs.map(c=>{
+    let gap='';
+    if(prev&&prev.carry&&c.carry){const g=prev.carry-c.carry;const lim=20;
+      if(g>lim){gap=`<span class="gap">${show(g)} ${u} gap to ${esc(prev.name)}</span>`;if(!big||g>big.g)big={g,a:prev.name,b:c.name}}
+      if(g<=4)gap=`<span class="gap">Only ${show(Math.max(g,0))} ${u} shorter than ${esc(prev.name)}</span>`}
+    if(c.carry)prev=c;
+    const car=c.carry?c.carry/max*100:0,tot=c.total?c.total/max*100:car;
+    const label=c.carry?`${show(c.carry)}${c.total&&c.total!==c.carry?`<span>/ ${show(c.total)}</span>`:''}`:'<span>add distance</span>';
+    const inside=tot>72;
+    const parts=c.wedge&&(c.half||c.tq)?`<span class="parts">${c.half?`<span>Half <b>${show(c.half)}</b></span>`:''}${c.tq?`<span>¾ <b>${show(c.tq)}</b></span>`:''}<span>Full <b>${show(c.carry)??'–'}</b></span></span>`:'';
+    return `<li><button class="c" data-id="${esc(c.id)}"><span class="cn">${esc(c.name)}${c.loft?`<small>${esc(c.loft)}°</small>`:''}</span><span class="track"><span class="tot" style="width:${tot}%"></span><span class="car" style="width:${car}%"></span><span class="val${inside?' in':''}" style="left:${inside?car:tot}%">${label}</span></span>${parts}${gap}</button></li>`}).join('');
+  $('chartWrap').innerHTML=`<div class="key"><span><i style="background:var(--bar)"></i>Carry</span><span><i style="background:var(--bar2)"></i>Total with roll</span></div><ul class="chart">${rows}</ul>`;
+  $('dSub').innerHTML=esc(`${cs.length} club${cs.length>1?'s':''}`)+(cs.length>13?' · <b>over 13 plus a putter</b>':'')+(big?` · biggest gap <b>${esc(big.a)} to ${esc(big.b)}, ${show(big.g)} ${u}</b>`:'');
+  $('chartWrap').querySelectorAll('button.c').forEach(b=>b.onclick=()=>openClub(b.dataset.id));
+}
+const TYP=[['Driver',10.5,230,250],['3 wood',15,210,225],['5 wood',18,195,207],['4 hybrid',22,185,194],['5 iron',24,175,182],['6 iron',27,165,171],['7 iron',31,155,160],['8 iron',35,145,149],['9 iron',39,135,138],['Pitching wedge',44,125,128,85,105],['Gap wedge',50,110,112,75,92],['Sand wedge',56,95,97,60,80],['Lob wedge',60,80,81,45,65]];
+function preset(withNums){
+  TYP.forEach((t,i)=>{const c={id:uid6()+i,name:t[0],loft:t[1],order:i,wedge:/wedge/i.test(t[0])};
+    if(withNums){c.carry=t[2];c.total=t[3];if(t[4]){c.half=t[4];c.tq=t[5]}}
+    S.clubs[c.id]=c;putClub(c)});
+  renderChart();
+}
+let editing=null;
+function openClub(id){
+  const c=id?S.clubs[id]:null;editing=id||null;
+  $('cTitle').textContent=c?'Edit club':'Add club';
+  $('c_name').value=c?.name||'';$('c_loft').value=c?.loft??'';
+  $('c_carry').value=show(c?.carry)??'';$('c_total').value=show(c?.total)??'';
+  $('c_wedge').checked=!!c?.wedge;$('c_half').value=show(c?.half)??'';$('c_tq').value=show(c?.tq)??'';
+  $('wp').hidden=!$('c_wedge').checked;
+  $('cDel').hidden=$('cUp').hidden=$('cDown').hidden=!c;
+  $('clubDlg').showModal();
+}
+$('c_wedge').onchange=()=>{$('wp').hidden=!$('c_wedge').checked};
+$('c_name').oninput=()=>{if(/wedge|^[pgsla]w$/i.test($('c_name').value)&&!$('c_wedge').checked){$('c_wedge').checked=true;$('wp').hidden=false}};
+$('cCancel').onclick=()=>$('clubDlg').close();
+$('clubForm').onsubmit=e=>{
+  e.preventDefault();
+  const name=$('c_name').value.trim();if(!name)return;
+  const cs=ordered();
+  const c=editing?{...S.clubs[editing]}:{id:uid6(),order:cs.length?Math.max(...cs.map(x=>x.order??0))+1:0};
+  const loft=parseFloat($('c_loft').value);
+  Object.assign(c,{name,loft:isNaN(loft)?null:loft,carry:toYd($('c_carry').value),total:toYd($('c_total').value),wedge:$('c_wedge').checked,half:toYd($('c_half').value),tq:toYd($('c_tq').value)});
+  if(!editing){const i=cs.findIndex(x=>(x.carry||0)<(c.carry||0));if(c.carry&&i>=0){cs.splice(i,0,c);cs.forEach((x,k)=>{if(x.order!==k||x===c){x.order=k;S.clubs[x.id]=x;putClub(x)}});$('clubDlg').close();renderChart();return}}
+  S.clubs[c.id]=c;putClub(c);$('clubDlg').close();renderChart();
+};
+function move(d){
+  const cs=ordered(),i=cs.findIndex(x=>x.id===editing),j=i+d;if(j<0||j>=cs.length)return;
+  [cs[i],cs[j]]=[cs[j],cs[i]];cs.forEach((x,k)=>{if(x.order!==k){x={...x,order:k};S.clubs[x.id]=x;putClub(x)}});renderChart();
+}
+$('cUp').onclick=()=>move(-1);$('cDown').onclick=()=>move(1);
+$('cDel').onclick=()=>{const c=S.clubs[editing];delete S.clubs[editing];put('c_'+c.id,null);$('clubDlg').close();renderChart();
+  toast(`${c.name} deleted`,()=>{S.clubs[c.id]=c;putClub(c);renderChart()})};
+$('addClub').onclick=()=>openClub(null);
+$('uYd').onclick=()=>{S.settings.units='yd';put('settings',S.settings);renderChart()};
+$('uM').onclick=()=>{S.settings.units='m';put('settings',S.settings);renderChart()};
+
+/* ---------- converter ---------- */
+function nearest(yd){
+  const cs=ordered().filter(c=>c.carry);if(!cs.length||!(yd>0))return '';
+  const c=cs.reduce((a,b)=>Math.abs(b.carry-yd)<Math.abs(a.carry-yd)?b:a);
+  const d=Math.round(c.carry-yd);
+  return `Closest club: ${c.name}, carries ${show(c.carry)} ${U()}`+(d?`, ${show(Math.abs(d))} ${U()} ${d>0?'further':'shorter'}`:'');
+}
+const fmt=n=>Number.isFinite(n)?String(Math.round(n*10)/10):'';
+$('cvM').oninput=()=>{const m=parseFloat($('cvM').value);$('cvY').value=isNaN(m)?'':fmt(m/0.9144);$('cvNear').textContent=isNaN(m)?'':nearest(m/0.9144)};
+$('cvY').oninput=()=>{const y=parseFloat($('cvY').value);$('cvM').value=isNaN(y)?'':fmt(y*0.9144);$('cvNear').textContent=isNaN(y)?'':nearest(y)};
+
+/* ---------- player ---------- */
+const PF=['name','hcp','hcpId','hand','dob','phone','email','ball','glove'];
+/* player details are locked until Edit; changes save only on Save */
+let pEditing=false,pDirty=false;
+function fillProfile(){if(pEditing){if(!pDirty&&Object.values(S.profile).some(Boolean))setPEdit(false);return}PF.forEach(k=>{$('p_'+k).value=S.profile[k]??''})}
+$('pForm').addEventListener('input',()=>{pDirty=true});
+function setPEdit(on){pEditing=on;pDirty=false;$('pFs').disabled=!on;$('pBar').hidden=!on;$('pEdit').hidden=on;
+  $('pLockNote').textContent=on?'Editing. Tap Save to keep your changes.':'Locked. Tap Edit to change your details.';
+  if(!on)fillProfile()}
+$('pEdit').onclick=()=>{setPEdit(true);$('pSaved').textContent='';$('p_name').focus()};
+$('pCancel').onclick=()=>{setPEdit(false);$('pSaved').textContent=''};
+$('pSave').onclick=()=>{const n={...S.profile};PF.forEach(k=>{n[k]=String($('p_'+k).value||'').trim()});
+  S.profile=n;put('profile',S.profile);renderHeader();setPEdit(false);$('pSaved').textContent='Saved'};
+$('pForm').onsubmit=e=>e.preventDefault();
+
+/* ---------- memberships ---------- */
+const mems=()=>Object.values(S.mems).sort((a,b)=>(b.home?1:0)-(a.home?1:0)||String(a.club).localeCompare(b.club));
+const fmtDate=s=>{if(!s)return '';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
+function renderMems(){
+  const ms=mems();
+  if(!ms.length){$('memList').innerHTML=`<div class="empty"><p>Add your golf club, membership type and member number to keep them to hand.</p></div>`;return}
+  const now=new Date();now.setHours(0,0,0,0);
+  $('memList').innerHTML=ms.map(m=>{
+    let rn='';if(m.renew){const[y,mo,d]=m.renew.split('-').map(Number);const days=Math.round((new Date(y,mo-1,d)-now)/864e5);
+      rn=`<span${days<=30?' class="warn"':''}>${days<0?'Expired ':'Renews '}${esc(fmtDate(m.renew))}</span>`}
+    return `<article class="mem"><svg viewBox="0 0 44 44" aria-hidden="true"><line x1="14" y1="40" x2="14" y2="5" stroke="#fff" stroke-width="2.5"/><path d="M15 5 L36 12 L15 19Z" fill="#e63b2e"/><ellipse cx="14" cy="40" rx="8" ry="2.5" fill="#fff6"/></svg>
+    <h3>${esc(m.club)}</h3><div class="t">${esc(m.type||'Member')}${m.home?' · Home club':''}</div>
+    ${m.no?`<div class="no">${esc(m.no)}</div>`:'<div class="no" style="font-size:20px;opacity:.7">No member number</div>'}
+    <div class="meta">${m.since?`<span>Member since ${esc(m.since)}</span>`:''}${rn}</div>
+    <div class="acts">${m.no?`<button data-copy="${esc(m.id)}">Copy number</button>`:''}<button data-edit="${esc(m.id)}">Edit</button></div></article>`}).join('');
+  $('memList').querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{const m=S.mems[b.dataset.copy];
+    navigator.clipboard?.writeText(m.no).then(()=>toast('Member number copied'),()=>toast('Copy not allowed here: press and hold the number'))??toast('Press and hold the number to copy')});
+  $('memList').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openMem(b.dataset.edit));
+}
+let mEditing=null;
+function openMem(id){
+  const m=id?S.mems[id]:null;mEditing=id||null;
+  $('mTitle').textContent=m?'Edit membership':'Add membership';
+  $('m_club').value=m?.club||'';$('m_no').value=m?.no||'';$('m_type').value=m?.type||'';$('m_since').value=m?.since||'';$('m_renew').value=m?.renew||'';
+  $('m_home').checked=m?!!m.home:!Object.keys(S.mems).length;$('mDel').hidden=!m;
+  $('memDlg').showModal();
+}
+$('mCancel').onclick=()=>$('memDlg').close();
+$('memForm').onsubmit=e=>{
+  e.preventDefault();
+  const m=mEditing?{...S.mems[mEditing]}:{id:uid6()};
+  Object.assign(m,{club:$('m_club').value.trim(),no:$('m_no').value.trim(),type:$('m_type').value.trim(),since:$('m_since').value.trim(),renew:$('m_renew').value,home:$('m_home').checked});
+  if(!m.club)return;
+  if(m.home)Object.values(S.mems).forEach(o=>{if(o.id!==m.id&&o.home){const n={...o,home:false};S.mems[o.id]=n;putMem(n)}});
+  S.mems[m.id]=m;putMem(m);$('memDlg').close();renderMems();renderHeader();
+};
+$('mDel').onclick=()=>{const m=S.mems[mEditing];delete S.mems[mEditing];put('m_'+m.id,null);$('memDlg').close();renderMems();renderHeader();
+  toast(`${m.club} removed`,()=>{S.mems[m.id]=m;putMem(m);renderMems();renderHeader()})};
+$('addMem').onclick=()=>openMem(null);
+
+/* ---------- rounds ---------- */
+const pad2=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())};
+const toPar=r=>r.par?Number(r.score)-Number(r.par):null;
+const H=r=>r.holes||'18', is9=r=>H(r)!=='18';
+const HL={'18':'18 holes',front:'Front 9',back:'Back 9'};
+const getH=()=>document.querySelector('input[name=holes]:checked')?.value||'18';
+const setH=v=>{(document.querySelector(`input[name=holes][value="${v}"]`)||$('h18')).checked=true};
+const sgn=n=>n==null?'–':n===0?'E':(n>0?'+':'')+(Math.round(n*10)/10);
+const rounds=()=>Object.values(S.rounds).sort((a,b)=>String(b.date).localeCompare(a.date)||(b.ts||0)-(a.ts||0));
+function renderRounds(){
+  const all=rounds(),n9=all.filter(is9).length;
+  /* 18-hole rounds drive the summary; 9-hole rounds are summarised on their own */
+  const rs18=all.filter(r=>!is9(r)),rs=rs18.length?rs18:all,wp=rs.filter(r=>toPar(r)!=null);
+  const tag=rs18.length||!all.length?'':' (9 holes)';
+  const av=a=>a.reduce((x,r)=>x+toPar(r),0)/a.length;
+  $('sN').textContent=all.length;
+  const yr=String(new Date().getFullYear());const ny=all.filter(r=>String(r.date).startsWith(yr)).length;
+  $('sN2').textContent=all.length?(n9?`${all.length-n9} × 18, ${n9} × 9`:`${ny} in ${yr}`):'No rounds yet';
+  if(wp.length){$('sAvg').textContent=sgn(av(wp));
+    const w9=all.filter(r=>is9(r)&&toPar(r)!=null);
+    $('sAvg2').textContent=tag?'9-hole rounds':(w9.length?`18 holes · 9 holes: ${sgn(av(w9))}`:wp.length>5?`Last 5: ${sgn(av(wp.slice(0,5)))}`:`Over ${wp.length} round${wp.length>1?'s':''}`)}
+  else{$('sAvg').textContent='–';$('sAvg2').textContent=all.length?'Add par to see this':'\u00a0'}
+  /* best round: lowest score to par over every round with a par, 9 or 18 holes */
+  const bp=all.filter(r=>toPar(r)!=null);
+  const best=bp.length?bp.reduce((a,b)=>toPar(b)<toPar(a)?b:a):null;
+  $('sBest').textContent=best?sgn(toPar(best)):'–';
+  $('sBest2').textContent=best?`${best.score} at ${best.course}, ${fmtDate(best.date)}${is9(best)?' · '+HL[H(best)]:''}`:'\u00a0';
+  const g=all.filter(r=>r.gir!=null),gh=g.reduce((a,r)=>a+(is9(r)?9:18),0);
+  $('sGir').textContent=g.length?Math.round(g.reduce((a,r)=>a+r.gir,0)/gh*100)+'%':'–';
+  $('sGir2').textContent=g.length?`${(g.reduce((a,r)=>a+r.gir,0)/gh*18).toFixed(1)} greens per 18`:'Add GIR when you log';
+  const b=all.filter(r=>r.bird!=null),bt=b.reduce((a,r)=>a+r.bird,0);
+  $('sBird').textContent=b.length?bt:'–';
+  $('sBird2').textContent=b.length?`${(bt/b.length).toFixed(1)} per round`:'Add birdies when you log';
+  const bg=all.filter(r=>r.bog!=null),bgt=bg.reduce((a,r)=>a+r.bog,0);
+  $('sBog').textContent=bg.length?bgt:'–';
+  $('sBog2').textContent=bg.length?`${(bgt/bg.length).toFixed(1)} per round`:'Add bogeys when you log';
+  const db2=all.filter(r=>r.dbl!=null),dbt=db2.reduce((a,r)=>a+r.dbl,0);
+  $('sDbl').textContent=db2.length?dbt:'–';
+  $('sDbl2').textContent=db2.length?`${(dbt/db2.length).toFixed(1)} per round`:'Add these when you log';
+  const pp=all.filter(r=>r.pars!=null),ppt=pp.reduce((a,r)=>a+r.pars,0);
+  $('sPars').textContent=pp.length?ppt:'–';
+  $('sPars2').textContent=pp.length?`${(ppt/pp.length).toFixed(1)} per round`:'Add pars when you log';
+  const eg=all.filter(r=>r.eag!=null),egt=eg.reduce((a,r)=>a+r.eag,0);
+  $('sEag').textContent=eg.length?egt:'–';
+  $('sEag2').textContent=eg.length?`${(egt/eg.length).toFixed(1)} per round`:'Add eagles when you log';
+  $('roundList').innerHTML=all.length?all.map(r=>{const t=toPar(r);
+    return `<li><button data-id="${esc(r.id)}"><span class="co">${esc(r.course)}<small>${esc(fmtDate(r.date))}${is9(r)?` · ${HL[H(r)]}`:''}${r.par?` · par ${esc(r.par)}`:''}${r.tee?` · tee ${esc(String(r.tee).split(' · ')[0])}`:''}${r.cr?` · CR ${esc(r.cr)}`:''}${r.slope?` · slope ${esc(r.slope)}`:''}${r.gir!=null?` · GIR ${esc(r.gir)}/${is9(r)?9:18}`:''}${r.eag?` · ${esc(r.eag)} eagle${r.eag>1?'s':''}`:''}${r.bird?` · ${esc(r.bird)} birdie${r.bird>1?'s':''}`:''}${r.pars?` · ${esc(r.pars)} par${r.pars>1?'s':''}`:''}${r.bog?` · ${esc(r.bog)} bogey${r.bog>1?'s':''}`:''}${r.dbl?` · ${esc(r.dbl)} double+`:''}</small></span><span class="sc">${esc(r.score)}</span><span class="tp${t!=null&&t<=0?' u':''}">${esc(sgn(t))}</span></button></li>`}).join('')
+    :`<li class="empty" style="border:0"><p>Log your first round: date, course, score and par.</p></li>`;
+  $('roundList').querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>openRound(b.dataset.id));
+  updNames();renderMyCourses();
+}
+/* ---------- course list: courses.json is built from the spreadsheet in data/ ---------- */
+let CL=[],CLbyId={},CLbyName={},CLbuilt='';
+const lc=s=>String(s??'').trim().toLowerCase();
+function loadCourses(){
+  fetch('courses.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
+    if(!j||!Array.isArray(j.courses))return;
+    CL=j.courses.filter(c=>c&&c.id&&c.name);CLbyId={};CLbyName={};CLbuilt=j.built||'';
+    CL.forEach(c=>{CLbyId[c.id]=c;CLbyName[lc(c.name)]=c});
+    renderMyCourses();updNames();
+    if($('roundDlg').open){roundNear();const v=$('r_tee').value;buildTees(dataFor($('r_course').value));setTee(v)}
+    if($('cAddDlg').open)caList();
+  }).catch(()=>{})}
+const myCourses=()=>Object.values(S.courses||{});
+const myFor=name=>{const n=lc(name);return n?myCourses().find(m=>lc(m.name)===n||(m.cid&&lc(CLbyId[m.cid]?.name)===n)):null};
+const dataFor=name=>{const n=lc(name);if(!n)return null;const m=myFor(name);return (m?.cid&&CLbyId[m.cid])||CLbyName[n]||null};
+const cName=m=>CLbyId[m.cid]?.name||m.name;
+function updNames(){
+  const names=[...new Set([...rounds().map(r=>r.course),...myCourses().map(cName),...mems().map(m=>m.club),...CL.map(c=>c.name)])].filter(Boolean);
+  $('courseNames').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
+}
+/* where you are: asked once, then refreshed quietly; kept on this phone only (not in backups) */
+let here=null;try{here=JSON.parse(localStorage.getItem('golfstats.loc')||'null')}catch(e){}
+const locOk=()=>{try{return localStorage.getItem('golfstats.locOk')==='1'}catch(e){return false}};
+function locate(cb){
+  if(!navigator.geolocation){cb&&cb(false);return}
+  navigator.geolocation.getCurrentPosition(p=>{here={lat:p.coords.latitude,lng:p.coords.longitude,t:Date.now()};
+    try{localStorage.setItem('golfstats.loc',JSON.stringify(here));localStorage.setItem('golfstats.locOk','1')}catch(e){}
+    renderMyCourses();cb&&cb(true)},
+    e=>{if(e&&e.code===1){try{localStorage.removeItem('golfstats.locOk')}catch(x){}}cb&&cb(false)},
+    {maximumAge:600000,timeout:15000,enableHighAccuracy:false})}
+function dist(c){if(!here||!c||c.lat==null||c.lng==null)return null;
+  const R=6371,r=Math.PI/180,dLa=(c.lat-here.lat)*r,dLo=(c.lng-here.lng)*r;
+  const a=Math.sin(dLa/2)**2+Math.cos(here.lat*r)*Math.cos(c.lat*r)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(a))}
+const kmTxt=d=>d==null?'':d<10?d.toFixed(1).replace(/\.0$/,'')+' km':Math.round(d)+' km';
+const place=c=>c?[c.city||c.kommune,c.holes?c.holes+' holes':''].filter(Boolean).join(' · '):'';
+const lastAt=name=>{const n=lc(name);return rounds().find(r=>lc(r.course)===n)};
+const gTxt=g=>g==='M'?'Men':g==='W'?'Women':'';
+const teeKey=t=>[t.layout||'',t.tee,t.g||''].join('|');
+const teeShort=t=>`${t.tee}${t.g?' '+gTxt(t.g):''}${t.layout?' · '+t.layout:''}`;
+
+function renderMyCourses(){
+  const ms=myCourses().map(m=>{const d=CLbyId[m.cid];const l=lastAt(cName(m));return {m,d,k:dist(d),l}});
+  ms.sort((a,b)=>here&&(a.k!=null||b.k!=null)?(a.k??1e9)-(b.k??1e9):String(b.l?.date||'').localeCompare(String(a.l?.date||''))||cName(a.m).localeCompare(cName(b.m)));
+  $('mycNote').textContent=ms.length?(here?'Nearest first':'Last played first'):'';
+  $('myCourses').innerHTML=ms.map(({m,d,k,l})=>`<button data-k="${esc(m.id)}"><b>${esc(cName(m))}</b><span>${esc(place(d)||'Your own course')}</span>${l?`<span>Last: ${esc(fmtDate(l.date))}${l.tee?' · tee '+esc(l.tee):''}</span>`:''}${k!=null?`<span class="km">${esc(kmTxt(k))}</span>`:''}</button>`).join('')
+    +`<button class="add" id="mycAdd">+ Add course</button>`;
+  $('myCourses').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>openCourse(b.dataset.k));
+  $('mycAdd').onclick=openAddCourse;
+}
+
+/* add a course: search the list, nearest first when location is known */
+function openAddCourse(){$('ca_q').value='';caList();$('cAddDlg').showModal();if(locOk())locate(()=>caList())}
+function caList(){
+  const q=lc($('ca_q').value),mine=new Set(myCourses().map(m=>m.cid).filter(Boolean));
+  let xs=CL.filter(c=>!q||[c.name,c.club,c.city,c.kommune,c.address].some(v=>lc(v).includes(q)));
+  if(here)xs=xs.map(c=>({c,k:dist(c)})).sort((a,b)=>(a.k??1e9)-(b.k??1e9)).map(x=>x.c);
+  $('ca_loc').innerHTML=!here&&navigator.geolocation?`<button class="loc" id="caLoc">Show courses near me</button>`:'';
+  if($('caLoc'))$('caLoc').onclick=()=>{$('caLoc').textContent='Finding you…';locate(ok=>{if(!ok)$('ca_info').textContent='Location is off for this app. You can still search by name.';caList()})};
+  if(!CL.length)$('ca_info').textContent=navigator.onLine?'Loading the course list…':'The course list needs internet the first time.';
+  else if(!$('ca_info').textContent.startsWith('Location'))$('ca_info').textContent=`${xs.length} of ${CL.length} courses${here?', nearest first':''}. Tap to add or remove.`;
+  $('ca_list').innerHTML=xs.slice(0,q?200:here?40:200).map(c=>{const on=mine.has(c.id),k=dist(c);
+    return `<li><button data-c="${esc(c.id)}"><span><b>${esc(c.name)}</b><small>${esc([c.club,c.city||c.kommune].filter(Boolean).join(' · '))}${c.tees?' · has tee ratings':''}</small></span><span class="r">${on?'<span class="on">✓ Added</span><br>':''}${esc(kmTxt(k))}</span></button></li>`}).join('');
+  $('ca_list').querySelectorAll('button[data-c]').forEach(b=>b.onclick=()=>{const c=CLbyId[b.dataset.c];const m=myCourses().find(x=>x.cid===c.id);
+    if(m){delete S.courses[m.id];put('k_'+m.id,null);toast(`${c.name} removed from My courses`,()=>{S.courses[m.id]=m;putK(m);renderMyCourses();caList()})}
+    else{const n={id:c.id,cid:c.id,name:c.name,added:Date.now()};S.courses[n.id]=n;putK(n)}
+    renderMyCourses();caList()});
+  const exact=CL.some(c=>lc(c.name)===q)||myCourses().some(m=>lc(cName(m))===q);
+  $('ca_own').innerHTML=q&&!exact?`<p class="sub" style="font-size:13px;margin:0 0 6px">Not on the list? Add it as your own course. Par, rating and slope you enter are remembered for it.</p><button class="btn ghost" id="caOwn">Add “${esc($('ca_q').value.trim())}”</button>`:'';
+  if($('caOwn'))$('caOwn').onclick=()=>{const n={id:'x'+uid6(),cid:null,name:$('ca_q').value.trim(),added:Date.now()};S.courses[n.id]=n;putK(n);renderMyCourses();$('cAddDlg').close();toast(`${n.name} added to My courses`)};
+}
+$('ca_q').oninput=caList;
+$('caClose').onclick=()=>$('cAddDlg').close();
+
+/* one of my courses: address, last round, tee ratings */
+let cOpen=null;
+function openCourse(id){
+  const m=S.courses[id];if(!m)return;cOpen=id;const d=CLbyId[m.cid],k=dist(d),l=lastAt(cName(m));
+  $('cd_name').textContent=cName(m);
+  $('cd_addr').textContent=d?[[d.address,[d.postal,d.city].filter(Boolean).join(' ')].filter(Boolean).join(', '),d.club,kmTxt(k)?kmTxt(k)+' away':''].filter(Boolean).join(' · '):'Your own course';
+  $('cd_last').innerHTML=l?`Last played ${esc(fmtDate(l.date))}${l.tee?' · tee '+esc(l.tee):''}${l.par?' · par '+esc(l.par):''}${l.cr?' · CR '+esc(l.cr):''}${l.slope?' · slope '+esc(l.slope):''}`:'<span class="sub">No rounds here yet.</span>';
+  const ts=d?.tees||[];
+  if(ts.length){const lays=[...new Set(ts.map(t=>t.layout||''))];
+    $('cd_tees').innerHTML=lays.map(L=>`${lays.length>1||L?`<h3 class="lay">${esc(L||'Course')}</h3>`:''}<table class="tees"><tr><th>Tee</th><th></th><th class="n">Par</th><th class="n">CR</th><th class="n">Slope</th></tr>${ts.filter(t=>(t.layout||'')===L).map(t=>`<tr><td>${esc(t.tee)}</td><td>${esc(gTxt(t.g))}</td><td class="n">${esc(t.par??'')}</td><td class="n">${esc(t.cr??'')}</td><td class="n">${esc(t.slope??'')}</td></tr>`).join('')}</table>`).join('')
+      +(ts.some(t=>t.status==='expired')?'<p class="sub" style="font-size:13px">Some of these tables are past their end date on the club site.</p>':'');
+  }else $('cd_tees').innerHTML=`<p class="sub" style="font-size:14px">No tee ratings in the course list yet. What you enter when you log a round here is remembered for next time.</p>`;
+  $('cDlg').showModal();
+}
+$('cdClose').onclick=()=>$('cDlg').close();
+$('cdLog').onclick=()=>{const m=S.courses[cOpen];$('cDlg').close();openRound(null,m?cName(m):'')};
+$('cdDel').onclick=()=>{const m=S.courses[cOpen];if(!m)return;delete S.courses[m.id];put('k_'+m.id,null);$('cDlg').close();renderMyCourses();
+  toast(`${cName(m)} removed from My courses`,()=>{S.courses[m.id]=m;putK(m);renderMyCourses()})};
+
+/* ---------- log a round ---------- */
+let rEditing=null,rTouched=false;
+function showTo(){const sc=parseInt($('r_score').value),p=parseInt($('r_par').value);
+  $('r_to').textContent=!isNaN(sc)&&!isNaN(p)?`Score to par: ${sgn(sc-p)}`:' '}
+let rTees=[];
+function buildTees(d){
+  rTees=d?.tees||[];
+  $('r_teeBox').hidden=!rTees.length;
+  if(!rTees.length){$('r_tee').innerHTML='';$('r_teeNote').textContent='';return}
+  const lays=[...new Set(rTees.map(t=>t.layout||''))];
+  const opt=t=>`<option value="${esc(teeKey(t))}">${esc(t.tee)}${t.g?' · '+gTxt(t.g):''} · ${[t.par!=null?'par '+t.par:'',t.cr!=null?'CR '+t.cr:'',t.slope!=null?'slope '+t.slope:''].filter(Boolean).join(' · ')}${t.status==='expired'?' (old table)':''}</option>`;
+  $('r_tee').innerHTML='<option value="">Choose tee</option>'+(lays.length>1?lays.map(L=>`<optgroup label="${esc(L||'Course')}">${rTees.filter(t=>(t.layout||'')===L).map(opt).join('')}</optgroup>`).join(''):rTees.map(opt).join(''));
+}
+const findTee=k=>rTees.find(t=>teeKey(t)===k)||null;
+function setTee(k){$('r_tee').value=findTee(k)?k:'';teeNote()}
+function teeNote(){const t=findTee($('r_tee').value);
+  $('r_teeNote').textContent=t&&getH()!=='18'?'The ratings in the list are for 18 holes, so only slope was filled in. Add the 9-hole par and rating if you have them.':''}
+function applyTee(){const t=findTee($('r_tee').value);if(!t){teeNote();return}
+  if(getH()==='18'){$('r_par').value=t.par??'';$('r_cr').value=t.cr??''}
+  $('r_slope').value=t.slope??'';teeNote();showTo()}
+$('r_tee').onchange=applyTee;
+/* chips under the course field: my courses, then the nearest courses in the list */
+function roundNear(){
+  const cur=lc($('r_course').value);
+  const mine=myCourses().map(m=>({n:cName(m),d:CLbyId[m.cid],mine:true}));
+  mine.forEach(x=>x.k=dist(x.d));if(here)mine.sort((a,b)=>(a.k??1e9)-(b.k??1e9));
+  const ids=new Set(myCourses().map(m=>m.cid));
+  const near=here?CL.filter(c=>!ids.has(c.id)&&c.lat!=null).map(c=>({n:c.name,d:c,k:dist(c)})).sort((a,b)=>a.k-b.k).slice(0,6):[];
+  const xs=[...mine,...near];
+  $('r_near').innerHTML=(!here&&navigator.geolocation&&CL.length?`<button type="button" class="loc" id="rLoc">Courses near me</button>`:'')
+    +xs.map(x=>`<button type="button" class="${x.mine?'mine':''}" data-n="${esc(x.n)}" aria-pressed="${lc(x.n)===cur}"><b>${x.mine?'★ ':''}${esc(x.n)}</b><span>${esc(x.k!=null?kmTxt(x.k):x.d?.city||'My course')}</span></button>`).join('');
+  $('r_near').querySelectorAll('button[data-n]').forEach(b=>b.onclick=()=>{$('r_course').value=b.dataset.n;rTouched=true;fillPar();roundNear()});
+  const sel=$('r_near').querySelector('[aria-pressed=true]');if(sel)$('r_near').scrollLeft=Math.max(0,sel.offsetLeft-$('r_near').offsetLeft-16);
+  if($('rLoc'))$('rLoc').onclick=()=>{$('rLoc').textContent='Finding you…';locate(ok=>{roundNear();if(!ok)toast('Location is off for this app, so nearby courses cannot be shown')})};
+}
+function openRound(id,course){
+  const r=id?S.rounds[id]:null;rEditing=id||null;rTouched=!!(r||course);
+  $('rTitle').textContent=r?'Edit round':'Log a round';
+  const last=rounds()[0];
+  $('r_date').value=r?.date||today();$('r_course').value=r?.course||course||last?.course||mems().find(m=>m.home)?.club||'';
+  setH(r?H(r):'18');$('r_score').value=r?.score??'';$('r_par').value=r?.par??'';$('r_cr').value=r?.cr??'';$('r_slope').value=r?.slope??'';$('r_gir').value=r?.gir??'';$('r_bird').value=r?.bird??'';$('r_eag').value=r?.eag??'';$('r_bog').value=r?.bog??'';$('r_par4').value=r?.pars??'';$('r_dbl').value=r?.dbl??'';
+  if(r){buildTees(dataFor(r.course));setTee(r.teeKey||'')}else fillPar();
+  $('rDel').hidden=!r;showTo();roundNear();$('roundDlg').showModal();
+  if(locOk())locate(()=>{if(!$('roundDlg').open)return;
+    /* standing at a course: pick it, unless the course was already chosen */
+    if(!rTouched&&!rEditing){const all=[...myCourses().map(m=>CLbyId[m.cid]).filter(Boolean),...CL].map(c=>({c,k:dist(c)})).filter(x=>x.k!=null).sort((a,b)=>a.k-b.k);
+      if(all[0]&&all[0].k<2&&lc(all[0].c.name)!==lc($('r_course').value)){$('r_course').value=all[0].c.name;fillPar()}}
+    roundNear()});
+}
+/* fill par, rating, slope and tee from the last round at this course with the same holes */
+function fillPar(){const name=$('r_course').value,c=lc(name),h=getH();
+  buildTees(dataFor(name));
+  const m=rounds().find(r=>lc(r.course)===c&&H(r)===h&&(r.par||r.cr||r.slope||r.teeKey));
+  if(m){$('r_par').value=m.par??'';$('r_cr').value=m.cr??'';$('r_slope').value=m.slope??'';setTee(m.teeKey||'')}
+  else{const f=rounds().find(r=>lc(r.course)===c&&r.par&&!is9(r));$('r_par').value=f?(h==='18'?f.par:''):'';$('r_cr').value='';
+    const s=rounds().find(r=>lc(r.course)===c&&r.slope);$('r_slope').value=s&&h!=='18'?s.slope:'';
+    setTee(f?.teeKey||'');if($('r_tee').value)applyTee()}
+  showTo()}
+$('r_course').oninput=()=>{rTouched=true;fillPar();roundNear()};
+document.querySelectorAll('input[name=holes]').forEach(i=>i.onchange=fillPar);
+$('r_score').oninput=showTo;$('r_par').oninput=showTo;
+$('rCancel').onclick=()=>$('roundDlg').close();
+$('roundForm').onsubmit=e=>{
+  e.preventDefault();
+  const crv=parseFloat(String($('r_cr').value).replace(',','.')),slv=parseInt($('r_slope').value),score=parseInt($('r_score').value),par=parseInt($('r_par').value),course=$('r_course').value.trim(),date=$('r_date').value;
+  if(!course||!date||isNaN(score))return;
+  const r=rEditing?{...S.rounds[rEditing]}:{id:uid6(),ts:Date.now()};
+  const hn=getH()==='18'?18:9,gi=parseInt($('r_gir').value),bi=parseInt($('r_bird').value),bo=parseInt($('r_bog').value),dd=parseInt($('r_dbl').value),pa=parseInt($('r_par4').value),ea=parseInt($('r_eag').value);
+  const t=findTee($('r_tee').value),d=dataFor(course);
+  Object.assign(r,{date,course,score,par:isNaN(par)?null:par,holes:getH(),cr:isNaN(crv)?null:Math.round(crv*10)/10,slope:isNaN(slv)?null:slv,tee:t?teeShort(t):null,teeKey:t?teeKey(t):null,cid:d?.id||null,gir:isNaN(gi)?null:Math.min(Math.max(gi,0),hn),bird:isNaN(bi)?null:Math.min(Math.max(bi,0),hn),bog:isNaN(bo)?null:Math.min(Math.max(bo,0),hn),dbl:isNaN(dd)?null:Math.min(Math.max(dd,0),hn),pars:isNaN(pa)?null:Math.min(Math.max(pa,0),hn),eag:isNaN(ea)?null:Math.min(Math.max(ea,0),hn)});
+  S.rounds[r.id]=r;putRound(r);$('roundDlg').close();renderRounds();
+};
+$('rDel').onclick=()=>{const r=S.rounds[rEditing];delete S.rounds[rEditing];put('r_'+r.id,null);$('roundDlg').close();renderRounds();
+  toast(`Round at ${r.course} deleted`,()=>{S.rounds[r.id]=r;putRound(r);renderRounds()})};
+$('addRound').onclick=()=>openRound(null);
+loadCourses();
+
+/* ---------- schedule ---------- */
+const evDate=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+function evItem(e,now){
+  const d=evDate(e.date),days=Math.round((d-now)/864e5);
+  const when=days===0?'<em>Today</em>':days===1?'<em>Tomorrow</em>':days>1?(days<=14?`<em>In ${days} days</em>`:`In ${days} days`):'';
+  return `<li><button data-id="${esc(e.id)}"><span class="dt"><b>${d.getDate()}</b><small>${esc(d.toLocaleDateString('en-GB',{month:'short'}))}${d.getFullYear()!==now.getFullYear()?' '+d.getFullYear():''}</small></span>
+  <span class="ds">${esc(e.desc)}</span><span class="wh">${esc(d.toLocaleDateString('en-GB',{weekday:'long'}))}${e.course?' · '+esc(e.course):''}${when?' · '+when:''}</span>${e.note?`<span class="nt">${esc(e.note)}</span>`:''}</button></li>`;
+}
+function grouped(list,now){
+  const g=[];list.forEach(e=>{const d=evDate(e.date),k=d.getFullYear()*12+d.getMonth();
+    if(!g.length||g[g.length-1].k!==k)g.push({k,d,items:[]});g[g.length-1].items.push(e)});
+  return g.map(x=>`<li class="mh">${esc(x.d.toLocaleDateString('en-GB',{month:'long',year:'numeric'}))}<span>${x.items.length} event${x.items.length>1?'s':''}</span></li>`+x.items.map(e=>evItem(e,now)).join('')).join('');
+}
+function renderEvents(){
+  const now=new Date();now.setHours(0,0,0,0);
+  const all=Object.values(S.events).sort((a,b)=>String(a.date).localeCompare(b.date));
+  const up=all.filter(e=>evDate(e.date)>=now),past=all.filter(e=>evDate(e.date)<now).reverse();
+  $('evList').innerHTML=up.length?grouped(up,now):'<li class="empty"><p>No upcoming events. Add a tournament, training camp or anything else worth planning for.</p></li>';
+  $('pastW').hidden=!past.length;$('pastS').textContent=`Past events (${past.length})`;
+  $('evPast').innerHTML=grouped(past,now);
+  document.querySelectorAll('#evList button[data-id],#evPast button[data-id]').forEach(b=>b.onclick=()=>openEv(b.dataset.id));
+}
+let eEditing=null;
+function openEv(id){
+  const e=id?S.events[id]:null;eEditing=id||null;
+  $('eTitle').textContent=e?'Edit event':'Add event';
+  $('e_desc').value=e?.desc||'';$('e_date').value=e?.date||today();$('e_course').value=e?.course||'';$('e_note').value=e?.note||'';
+  $('eDel').hidden=!e;$('evDlg').showModal();
+}
+$('eCancel').onclick=()=>$('evDlg').close();
+$('evForm').onsubmit=ev=>{
+  ev.preventDefault();
+  const desc=$('e_desc').value.trim(),date=$('e_date').value;if(!desc||!date)return;
+  const e=eEditing?{...S.events[eEditing]}:{id:uid6()};
+  Object.assign(e,{desc,date,course:$('e_course').value.trim(),note:$('e_note').value.trim()});
+  S.events[e.id]=e;putEv(e);$('evDlg').close();renderEvents();
+};
+$('eDel').onclick=()=>{const e=S.events[eEditing];delete S.events[eEditing];put('e_'+e.id,null);$('evDlg').close();renderEvents();
+  toast(`${e.desc} deleted`,()=>{S.events[e.id]=e;putEv(e);renderEvents()})};
+$('addEv').onclick=()=>openEv(null);
+
+/* ---------- date pickers: day, month and year as three wheels ---------- */
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function datePicker(id,y0,y1,optional,label){
+  const el=$(id);el.type='hidden';el.removeAttribute('required');
+  const w=document.createElement('div');w.className='dp';
+  const mk=n=>{const x=document.createElement('select');x.setAttribute('aria-label',label+' '+n);w.appendChild(x);return x};
+  const sd=mk('day'),sm=mk('month'),sy=mk('year');el.after(w);
+  let val='';
+  const blank=optional?'<option value="">–</option>':'';
+  const days=()=>{const y=+sy.value||2000,m=+sm.value||1;return new Date(y,m,0).getDate()};
+  const fill=(v)=>{
+    const[y,m,d]=v?v.split('-').map(Number):[NaN,NaN,NaN];
+    let a=y0,b=y1;if(y&&y<a)a=y;if(y&&y>b)b=y;
+    const ys=[];for(let i=b;i>=a;i--)ys.push(i);
+    sy.innerHTML=blank+ys.map(i=>`<option>${i}</option>`).join('');
+    sm.innerHTML=blank+MON.map((n,i)=>`<option value="${i+1}">${n}</option>`).join('');
+    sy.value=y?String(y):'';sm.value=m?String(m):'';
+    fillDays(d);
+  };
+  const fillDays=d=>{const n=days(),cur=d??+sd.value;
+    sd.innerHTML=blank+Array.from({length:n},(_,i)=>`<option>${i+1}</option>`).join('');
+    sd.value=cur?String(Math.min(cur,n)):''};
+  const read=()=>{
+    if(!sd.value||!sm.value||!sy.value){val='';return}
+    val=`${sy.value}-${pad2(sm.value)}-${pad2(sd.value)}`};
+  Object.defineProperty(el,'value',{configurable:true,get:()=>val,set:v=>{val=/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:'';fill(val)}});
+  [sd,sm,sy].forEach(x=>x.addEventListener('change',()=>{if(x!==sd)fillDays();read();el.dispatchEvent(new Event('input',{bubbles:true}))}));
+  fill('');
+}
+{const Y=new Date().getFullYear();
+ datePicker('r_date',Y-15,Y+1,false,'Round date');
+ datePicker('e_date',Y-2,Y+6,false,'Event date');
+ datePicker('p_dob',1920,Y,true,'Date of birth');
+ datePicker('m_renew',Y-3,Y+10,true,'Renewal date');
+ datePicker('v_date',Y-20,Y,false,'Video date');
+ datePicker('pz_date',Y-5,Y+1,false,'Test date');
+ datePicker('nt_date',Y-5,Y+1,false,'Test date');}
+
+/* ---------- swing videos: kept in IndexedDB on this phone, latest 6 per club ---------- */
+const VCLUBS=[['driver','Driver'],['mid','Mid-iron'],['wedge','Wedge'],['putter','Putter']];
+const VKEEP=6,PLAY='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#fff"/></svg>';
+let vdb=null,vids=[],vidsLoaded=false;const vurls={};
+let idbP=null;
+function idbOpen(){return idbP||(idbP=new Promise((res,rej)=>{let r;try{r=indexedDB.open('golfstats-videos',2)}catch(e){rej(e);return}
+  r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('v'))d.createObjectStore('v',{keyPath:'id'});if(!d.objectStoreNames.contains('state'))d.createObjectStore('state',{keyPath:'id'})};
+  r.onsuccess=()=>res(r.result);r.onerror=()=>{idbP=null;rej(r.error)}}))}
+const vAll=()=>new Promise((res,rej)=>{const q=vdb.transaction('v').objectStore('v').getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+const vWrite=(fn)=>new Promise((res,rej)=>{const t=vdb.transaction('v','readwrite');fn(t.objectStore('v'));t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('abort'))});
+const vPut=v=>vWrite(st=>st.put(v)),vDelete=id=>vWrite(st=>st.delete(id));
+const vList=c=>vids.filter(v=>v.club===c).sort((a,b)=>b.added-a.added);
+const vUrl=v=>vurls[v.id]||(vurls[v.id]=URL.createObjectURL(v.blob));
+const vFmt=ms=>new Date(ms).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const ymd=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())};
+let vidsP=null;
+function openVids(){return vidsP||(vidsP=loadVids())}
+async function loadVids(){
+  vidsLoaded=true;renderVids();
+  try{vdb=await idbOpen();vids=await vAll()}
+  catch(e){vdb=null;$('swNote').hidden=false;$('swNote').textContent='Videos cannot be saved in this view. Open Golf Stats from its own website to keep swing videos.'}
+  renderVids();
+}
+function renderVids(){
+  $('swGrid').innerHTML=VCLUBS.map(([k,n])=>{const l=vList(k),c=l[0];
+    return `<button class="swc" data-c="${k}"><h3>${n}</h3><div class="vb">${c?`<video src="${vUrl(c)}#t=0.1" muted playsinline preload="metadata"></video><span class="pl">${PLAY}</span>`:'<span class="add"><b>+</b>Add video</span>'}</div><p>${c?`<b>${esc(vFmt(c.date))}</b>${l.length>1?` · ${l.length-1} earlier`:''}`:'No video yet'}</p></button>`}).join('');
+  $('swGrid').querySelectorAll('.swc').forEach(b=>b.onclick=()=>{if(!vdb){toast('Open Golf Stats from its own website to keep videos');return}openClubV(b.dataset.c)});
+}
+/* creation time from the video's own header (mvhd box, seconds since 1904, UTC) */
+async function videoDate(f){
+  try{let off=0;const n=f.size;
+    for(let i=0;i<64&&off+8<=n;i++){
+      const h=new DataView(await f.slice(off,off+16).arrayBuffer());
+      let size=h.getUint32(0),hl=8;const type=String.fromCharCode(h.getUint8(4),h.getUint8(5),h.getUint8(6),h.getUint8(7));
+      if(size===1){size=Number(h.getBigUint64(8));hl=16}else if(size===0)size=n-off;
+      if(type==='moov'){
+        const m=new DataView(await f.slice(off+hl,off+Math.min(size,8<<20)).arrayBuffer());
+        for(let j=0;j+16<=m.byteLength;){const s2=m.getUint32(j),t2=String.fromCharCode(m.getUint8(j+4),m.getUint8(j+5),m.getUint8(j+6),m.getUint8(j+7));
+          if(t2==='mvhd'){const ver=m.getUint8(j+8),secs=ver===1?Number(m.getBigUint64(j+12)):m.getUint32(j+12);
+            const ms=(secs-2082844800)*1000;return ms>946684800000&&ms<Date.now()+864e5?ms:null}
+          if(s2<8)break;j+=s2}
+        return null}
+      if(size<8)break;off+=size}
+  }catch(e){}
+  return null;
+}
+let vc=null,vsel=null,vcmp=false,vrate=1;
+const stageVids=()=>[...$('vStage').querySelectorAll('video')];
+function openClubV(k){vc=k;vsel=null;vcmp=false;$('vDateBox').hidden=true;renderV();$('vidDlg').showModal()}
+function renderV(){
+  const l=vList(vc),name=VCLUBS.find(x=>x[0]===vc)[1];
+  $('vTitle').textContent=name;
+  if(!l.find(v=>v.id===vsel))vsel=l[0]?.id||null;
+  const cur=l.find(v=>v.id===vsel);
+  if(l.length<2)vcmp=false;
+  $('vCmp').disabled=l.length<2;$('vCmp').setAttribute('aria-pressed',vcmp);
+  $('vPlay').disabled=$('vSlow').disabled=!cur;$('vDate').hidden=$('vDel').hidden=!cur;
+  $('vSlow').textContent=`Speed ${vrate===1?'1':vrate===0.5?'½':'¼'}×`;
+  const fig=(v,cap)=>`<figure><video src="${vUrl(v)}#t=0.1" playsinline controls preload="metadata"${vcmp?' muted':''}></video><figcaption>${cap}</figcaption></figure>`;
+  let other=null;if(vcmp&&cur)other=cur.id===l[0].id?l[1]:l[0];
+  $('vStage').className='vstage'+(other?' two':'');
+  $('vStage').innerHTML=!cur?`<div class="empty" style="width:100%"><p>No ${esc(name.toLowerCase())} video yet. Film your swing in portrait, then add it here.</p></div>`
+    :other?[cur,other].sort((a,b)=>a.added-b.added).map(v=>fig(v,`<b>${esc(vFmt(v.date))}</b>${v.id===l[0].id?' · latest':''}`)).join('')
+    :fig(cur,esc(vFmt(cur.date)));
+  stageVids().forEach(v=>v.playbackRate=vrate);
+  const chron=[...l].reverse();
+  $('vCount').textContent=l.length?`· ${l.length} of ${VKEEP} kept, oldest on the left`:'';
+  $('vChips').innerHTML=chron.map(v=>{const i=l.indexOf(v);return `<button data-id="${esc(v.id)}" aria-pressed="${v.id===vsel}"${other&&v.id===other.id?' class="cmp"':''}>${i===0?'Latest':i===1?'1 back':i+' back'}<b>${esc(vFmt(v.date))}</b></button>`}).join('');
+  $('vChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{vsel=b.dataset.id;$('vDateBox').hidden=true;renderV()});
+  $('vChips').scrollLeft=$('vChips').scrollWidth;
+  $('vSel').textContent=cur?`Showing the video from ${vFmt(cur.date)}, added ${vFmt(cur.added)}.${vcmp&&other?' Compare plays it beside '+(other.id===l[0].id?'the latest':'the one before')+'.':''}`:'';
+}
+$('vClose').onclick=()=>{stageVids().forEach(v=>v.pause());$('vidDlg').close();renderVids()};
+$('vidDlg').addEventListener('close',()=>{stageVids().forEach(v=>v.pause());renderVids()});
+$('vCmp').onclick=()=>{vcmp=!vcmp;renderV()};
+$('vPlay').onclick=()=>{stageVids().forEach(v=>{v.currentTime=0;v.playbackRate=vrate;v.play().catch(()=>{})})};
+$('vSlow').onclick=()=>{vrate=vrate===1?0.5:vrate===0.5?0.25:1;$('vSlow').textContent=`Speed ${vrate===1?'1':vrate===0.5?'½':'¼'}×`;stageVids().forEach(v=>v.playbackRate=vrate)};
+$('vFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!/^video\//.test(f.type)&&!/\.(mov|mp4|m4v|webm)$/i.test(f.name)){toast('That file is not a video');return}
+  toast('Saving video…');
+  const date=(await videoDate(f))||f.lastModified||Date.now();
+  const rec={id:uid6(),club:vc,date,added:Date.now(),blob:f,type:f.type,name:f.name};
+  try{await vPut(rec)}catch(err){toast(err?.name==='QuotaExceededError'?'Not enough space on this phone for that video':'Could not save the video');return}
+  vids.push(rec);bkInfo();
+  const extra=vList(vc).slice(VKEEP);
+  for(const x of extra){try{await vDelete(x.id)}catch(err){}vids=vids.filter(v=>v.id!==x.id);if(vurls[x.id]){URL.revokeObjectURL(vurls[x.id]);delete vurls[x.id]}}
+  vsel=rec.id;renderV();renderVids();
+  toast(extra.length?`Video saved. The oldest one (${vFmt(extra[0].date)}) was removed`:'Video saved');
+};
+$('vDate').onclick=()=>{const v=vids.find(x=>x.id===vsel);if(!v)return;$('v_date').value=ymd(v.date);$('vDateBox').hidden=false};
+$('vDateSave').onclick=async()=>{const v=vids.find(x=>x.id===vsel);const d=$('v_date').value;if(!v||!d)return;
+  const[y,m,dd]=d.split('-').map(Number);const n={...v,date:new Date(y,m-1,dd,12).getTime()};
+  try{await vPut(n);vids=vids.map(x=>x.id===n.id?n:x);$('vDateBox').hidden=true;renderV();renderVids()}catch(e){toast('Could not save the date')}};
+$('vDel').onclick=async()=>{const v=vids.find(x=>x.id===vsel);if(!v)return;
+  try{await vDelete(v.id)}catch(e){toast('Could not delete the video');return}
+  vids=vids.filter(x=>x.id!==v.id);vsel=null;renderV();renderVids();
+  toast('Video deleted',async()=>{try{await vPut(v);vids.push(v);vsel=v.id;renderV();renderVids()}catch(e){}})};
+
+/* ---------- practice: PEI test ----------
+   Part A: 5 shots set the baseline carry (average). Part B: 10 shots aimed at that carry.
+   Distance to target = sqrt((baseline - carry)^2 + offline^2); PEI = distance to target / baseline.
+   Result = median and average over part B, as in the team's spreadsheet. */
+const PEI_A=5,PEI_B=10;
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const median=a=>{const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+const pctf=x=>x==null||isNaN(x)?'–':(x*100).toFixed(1)+'%';
+const num1=x=>x==null||isNaN(x)?'–':String(Math.round(x*10)/10);
+const peiBase=t=>t.a.length?avg(t.a.map(x=>x.c)):null;
+const sideSigned=x=>x.d==='L'?-x.s:x.s;
+const toTarget=(x,base)=>Math.sqrt((base-x.c)**2+x.s**2);
+function peiStats(t){const base=peiBase(t);if(!base||!t.b.length)return{base};
+  const d=t.b.map(x=>toTarget(x,base)),p=d.map(v=>v/base);
+  return{base,medD:median(d),avgD:avg(d),medP:median(p),avgP:avg(p),d,p}}
+const peis=()=>Object.values(S.practice).filter(t=>t.test==='pei');
+let pz=null,pzEd=null,pzDir=null,peiFilter='';
+function renderPractice(){renderPei();renderNtg()}
+function renderPei(){
+  const dr=peis().filter(t=>t.status!=='done').sort((a,b)=>b.ts-a.ts);
+  $('peiResume').innerHTML=dr.map(t=>`<button class="btn" data-id="${esc(t.id)}">Continue: ${esc(t.club)}, ${t.a.length<PEI_A?`part A shot ${t.a.length+1}`:`${!t.bStarted&&!t.b.length?'part A done, start part B':`part B shot ${Math.min(t.b.length+1,PEI_B)}`}`}</button>`).join('');
+  $('peiResume').querySelectorAll('button').forEach(b=>b.onclick=()=>openPz(b.dataset.id));
+  $('peiStart').className=dr.length?'btn ghost':'btn';
+  const done=peis().filter(t=>t.status==='done').sort((a,b)=>String(b.date).localeCompare(a.date)||b.ts-a.ts);
+  if(!done.length){$('peiHist').innerHTML='';return}
+  const L=done[0],ls=peiStats(L),u=esc(L.unit);
+  const clubs=[...new Set(done.map(t=>t.club))];
+  if(peiFilter&&!clubs.includes(peiFilter))peiFilter='';
+  const arch=done.filter(t=>!peiFilter||t.club===peiFilter);
+  const mx=Math.max(...arch.map(t=>peiStats(t).avgP||0),0.05);
+  $('peiHist').innerHTML=`<article class="latest"><p class="step">Latest result · ${esc(fmtDate(L.date))}</p><h3>${esc(L.club)} <span>target ${esc(num1(ls.base))} ${u}</span></h3>
+    <div class="lg"><div class="res"><div class="y">Average PEI<b>${pctf(ls.avgP)}</b></div><div>Median PEI<b>${pctf(ls.medP)}</b></div><div>Average to target<b>${esc(num1(ls.avgD))} <small style="font-size:16px">${u}</small></b></div></div>${L.b.length?peiSvg(L,ls):''}</div>
+    <div class="vbar"><button class="btn ghost" id="peiOpenL">Open</button>${canShare()?'<button class="btn ghost" id="peiPdfL">Share as PDF</button>':''}</div></article>
+  <h3 style="margin:22px 0 4px">Archive <span style="color:var(--mute);font-weight:400">· ${done.length} test${done.length>1?'s':''}, newest first</span></h3>
+  ${clubs.length>1?`<div class="scroll chips" id="peiF" style="margin:6px 0 4px"><button data-c="" aria-pressed="${!peiFilter}">All clubs</button>${clubs.map(c=>`<button data-c="${esc(c)}" aria-pressed="${peiFilter===c}">${esc(c)}</button>`).join('')}</div>`:''}
+  <p class="sub" style="margin:0 0 6px">Average PEI per test. Shorter bar is better. Tap a test to see it or share it.</p>
+  <ul class="ph">${arch.map(t=>{const st=peiStats(t);
+    return `<li><button data-id="${esc(t.id)}"><span class="co">${esc(t.club)}<small>${esc(fmtDate(t.date))} · target ${esc(num1(st.base))} ${esc(t.unit)} · ${t.b.length} shots</small></span><span class="pv">${pctf(st.avgP)}<small>average</small></span><span class="tr"><i style="width:${Math.min(100,(st.avgP||0)/mx*100)}%"></i></span></button></li>`}).join('')}</ul>`;
+  $('peiHist').querySelectorAll('.ph button[data-id]').forEach(b=>b.onclick=()=>openPz(b.dataset.id));
+  $('peiHist').querySelectorAll('#peiF button').forEach(b=>b.onclick=()=>{peiFilter=b.dataset.c;renderPractice()});
+  $('peiOpenL').onclick=()=>openPz(L.id);
+  if($('peiPdfL'))$('peiPdfL').onclick=()=>peiPdf(L,$('peiPdfL'));
+}
+function openPz(id){
+  pzEd=null;pzDir=null;
+  if(id){pz=JSON.parse(JSON.stringify(S.practice[id]))}
+  else{pz=null;$('pz_club').value='';$('pz_date').value=today();$('pz_unit').value=U()==='yd'?'yd':'m';
+    const names=ordered().map(c=>c.name);$('pzClubs').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');$('pzChartTip').hidden=true}
+  renderPz();$('peiDlg').showModal();
+}
+const savePz=()=>{pz.ts=Date.now();S.practice[pz.id]=JSON.parse(JSON.stringify(pz));putP(S.practice[pz.id]);renderPractice()};
+$('pzGo').onclick=()=>{
+  const club=$('pz_club').value.trim();if(!club){toast('Choose a club first');$('pz_club').focus();return}
+  pz={id:uid6(),test:'pei',club,date:$('pz_date').value||today(),unit:$('pz_unit').value,a:[],b:[],status:'a',ts:Date.now()};
+  savePz();renderPz();
+};
+function renderPz(){
+  const setup=!pz,done=pz?.status==='done';
+  const mid=!!pz&&!done&&!pzEd&&pz.a.length>=PEI_A&&!pz.bStarted&&!pz.b.length;
+  $('pzSetup').hidden=!setup;$('pzShot').hidden=setup||done||mid;$('pzRes').hidden=!done;$('pzMid').hidden=!mid;
+  $('pzT').textContent=pz?`PEI test · ${pz.club}`:'New PEI test';
+  if(mid){const u=esc(pz.unit);
+    $('pzTgt').innerHTML=`${esc(num1(peiBase(pz)))}<span style="display:inline;font-size:.4em;opacity:.9"> ${u}</span>`;
+    $('pzTgtSub').textContent=`Average of your 5 part A shots with the ${pz.club}`;
+    $('pzMidShots').innerHTML=pz.a.map((x,i)=>`<li><button data-i="${i}"><span class="n">A${i+1}</span><span>${esc(num1(x.c))} ${u}</span><span class="p"></span></button></li>`).join('');
+    $('pzMidShots').querySelectorAll('button').forEach(b=>b.onclick=()=>{pzEd={part:'a',i:+b.dataset.i};$('pzFb').innerHTML='';renderPz()});
+    return}
+  if(setup||done){if(done)renderPzRes();return}
+  document.querySelectorAll('.pzu').forEach(e=>e.textContent=pz.unit);
+  const inA=pz.a.length<PEI_A&&!(pzEd&&pzEd.part==='b')||(pzEd&&pzEd.part==='a');
+  const part=inA?'a':'b',list=pz[part],n=pzEd?pzEd.i+1:list.length+1,tot=inA?PEI_A:PEI_B,base=peiBase(pz);
+  $('pzStep').textContent=inA?'Part A · set your carry':'Part B · land it on the same spot';
+  $('pzHead').innerHTML=inA?`Shot ${n} <span>of ${tot}</span>`:`Shot ${n} <span>of ${tot} · target ${esc(num1(base))} ${esc(pz.unit)}</span>`;
+  $('pzDots').innerHTML=Array.from({length:tot},(_,i)=>`<i class="${i<list.length?'d':''}${pzEd&&pzEd.i===i?' c':(!pzEd&&i===list.length?' c':'')}"></i>`).join('');
+  $('pzHint').textContent=inA?'Hit normal full shots with this club. Off line is optional here.':'Enter the carry and how far off line, then tap Left or Right. Enter 0 if it was right on the line.';
+  $('pzEarly').hidden=inA||pz.b.length<3||!!pzEd;
+  $('pzCancelEd').hidden=!pzEd;
+  $('pzSave').textContent=pzEd?'Save change':(!inA&&n===PEI_B)||(inA&&n===PEI_A)?(inA?'Save and start part B':'Save and see result'):'Save shot';
+  const cur=pzEd?pz[pzEd.part][pzEd.i]:null;
+  $('pz_c').value=cur?cur.c:'';$('pz_s').value=cur?String(cur.s):'';pzDir=cur&&cur.s?cur.d:null;dirBtns();
+  const row=(x,i,pt)=>{const t=pt==='b'&&base?toTarget(x,base):null;
+    return `<li${pzEd&&pzEd.part===pt&&pzEd.i===i?' class="ed"':''}><button data-p="${pt}" data-i="${i}"><span class="n">${pt.toUpperCase()}${i+1}</span><span>${esc(num1(x.c))} ${esc(pz.unit)} <small>${x.s?esc(num1(x.s))+' '+(x.d==='L'?'left':'right'):'on line'}${t!=null?' · '+num1(t)+' '+esc(pz.unit)+' from target':''}</small></span><span class="p">${t!=null?pctf(t/base):''}</span></button></li>`};
+  $('pzShots').innerHTML=[...pz.b.map((x,i)=>row(x,i,'b')).reverse(),...pz.a.map((x,i)=>row(x,i,'a')).reverse()].join('');
+  $('pzShots').querySelectorAll('button').forEach(b=>b.onclick=()=>{pzEd={part:b.dataset.p,i:+b.dataset.i};$('pzFb').innerHTML='';renderPz();$('pz_c').focus()});
+}
+function dirBtns(){document.querySelectorAll('#pzShot .seg3 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===pzDir))}
+document.querySelectorAll('#pzShot .seg3 button').forEach(b=>b.onclick=()=>{pzDir=b.dataset.d;dirBtns()});
+$('pzCancelEd').onclick=()=>{pzEd=null;renderPz()};
+$('pzSave').onclick=()=>{
+  const c=parseFloat($('pz_c').value.replace(',','.'));let sv=parseFloat($('pz_s').value.replace(',','.'));
+  const inA=pzEd?pzEd.part==='a':pz.a.length<PEI_A;
+  if(!(c>0)){toast('Enter the carry distance');$('pz_c').focus();return}
+  if(isNaN(sv)){if(!inA){toast('Enter how far off line (0 if it was on the line)');$('pz_s').focus();return}sv=0}
+  else if(sv<0){sv=-sv;pzDir='L'}
+  if(sv>0&&pzDir!=='L'&&pzDir!=='R'){toast('Tap Left or Right for the off-line distance');return}
+  const shot={c,s:sv,d:sv?pzDir:'0'};
+  let fb='';
+  if(pzEd){pz[pzEd.part][pzEd.i]=shot;pzEd=null;if(pz.a.length>=PEI_A&&(pz.b.length>=PEI_B||pz.fin))pz.status='done'}
+  else if(inA){pz.a.push(shot);if(pz.a.length===PEI_A)pz.status='b'}
+  else{pz.b.push(shot);const base=peiBase(pz),t=toTarget(shot,base);
+    fb=`<div class="fb">Shot ${pz.b.length}: <b>${esc(num1(t))} ${esc(pz.unit)}</b> from the target · PEI <b>${pctf(t/base)}</b></div>`;
+    if(pz.b.length>=PEI_B)pz.status='done'}
+  savePz();$('pzFb').innerHTML=fb;renderPz();if(pz.status!=='done')$('pz_c').focus();
+};
+const delPei=id=>{const t=S.practice[id];if(!t)return;delete S.practice[id];put('p_'+id,null);pz=null;$('peiDlg').close();renderPractice();
+  toast(`PEI test for ${t.club} deleted`,()=>{S.practice[t.id]=t;putP(t);renderPractice()})};
+$('pzDelD').onclick=()=>{if(pz)delPei(pz.id)};
+$('pzStartB').onclick=()=>{pz.bStarted=true;savePz();$('pzFb').innerHTML='';renderPz();$('pz_c').focus()};
+$('pzEarly').onclick=()=>{pz.status='done';pz.fin=true;savePz();renderPz()};
+$('pzClose').onclick=()=>$('peiDlg').close();
+function peiSvg(t,st){
+  const base=st.base,pts=t.b.map((x,i)=>({x:sideSigned(x),y:x.c-base,i}));
+  const R0=Math.max(base*0.1,...pts.map(p=>Math.max(Math.abs(p.x),Math.abs(p.y))))*1.15,sc=v=>v/R0*130;
+  const ring=f=>`<circle cx="150" cy="150" r="${sc(base*f)}" fill="none" stroke="var(--line)" stroke-dasharray="4 4"/><text x="${150+sc(base*f)*0.71+3}" y="${150-sc(base*f)*0.71-3}" font-size="11" fill="var(--mute)">${f*100}%</text>`;
+  return `<svg class="map" viewBox="0 0 300 300" role="img" aria-label="Where part B shots landed around the target">
+    <rect x="0" y="0" width="300" height="300" rx="14" fill="var(--turf)"/>
+    <line x1="150" y1="14" x2="150" y2="286" stroke="var(--line)"/><line x1="14" y1="150" x2="286" y2="150" stroke="var(--line)"/>
+    ${ring(0.05)}${ring(0.1)}
+    <text x="150" y="12" text-anchor="middle" font-size="11" fill="var(--mute)" dy="10">Long</text><text x="150" y="294" text-anchor="middle" font-size="11" fill="var(--mute)">Short</text>
+    <text x="8" y="146" font-size="11" fill="var(--mute)">Left</text><text x="292" y="146" text-anchor="end" font-size="11" fill="var(--mute)">Right</text>
+    <circle cx="150" cy="150" r="5" fill="var(--flag)"/>
+    ${pts.map(p=>`<circle cx="${150+sc(p.x)}" cy="${150-sc(p.y)}" r="9" fill="var(--green)" stroke="#fff" stroke-width="1.5"/><text x="${150+sc(p.x)}" y="${150-sc(p.y)+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${p.i+1}</text>`).join('')}
+  </svg>`;
+}
+const canShare=()=>STANDALONE||!!dl;
+function peiPdf(t,btn){
+  const doc=needPdf();if(!doc)return;const st=peiStats(t),u=t.unit,base=st.base,W=doc.internal.pageSize.getWidth();
+  let y=pdfHead(doc,'PEI test');
+  doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(`${t.club}  ·  ${fmtDate(t.date)}`,14,y);y+=6;
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor('#55665d');
+  doc.text(`Target carry ${num1(base)} ${u} (average of ${t.a.length} part A shots)  ·  ${t.b.length} part B shots  ·  lower PEI is better`,14,y);y+=7;
+  const tiles=[['Average PEI',pctf(st.avgP)],['Median PEI',pctf(st.medP)],['Average to target',`${num1(st.avgD)} ${u}`],['Median to target',`${num1(st.medD)} ${u}`]];
+  const cw=(W-28-12)/4;
+  tiles.forEach((tl,i)=>{const x=14+i*(cw+4);doc.setFillColor(i===0?'#ffc000':'#e8f2eb');doc.roundedRect(x,y,cw,22,2,2,'F');
+    doc.setTextColor(i===0?'#1a1400':'#0d1f17');doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(tl[0],x+3,y+6);
+    doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text(tl[1],x+3,y+16)});
+  y+=30;
+  /* shot map */
+  const size=80,cx=14+size/2,cy=y+size/2,pts=t.b.map((x,i)=>({x:sideSigned(x),y:x.c-base,i}));
+  const R0=Math.max(base*0.1,...pts.map(p=>Math.max(Math.abs(p.x),Math.abs(p.y))))*1.15,sc=v=>v/R0*(size/2-4);
+  doc.setFillColor('#e8f2eb');doc.roundedRect(14,y,size,size,3,3,'F');
+  doc.setDrawColor('#b9cfc0');doc.setLineWidth(0.2);doc.line(cx,y+2,cx,y+size-2);doc.line(16,cy,14+size-2,cy);
+  doc.setLineDashPattern([1,1],0);[0.05,0.1].forEach(f=>{doc.circle(cx,cy,sc(base*f),'S');doc.setFontSize(7);doc.setTextColor('#55665d');doc.text(f*100+'%',cx+sc(base*f)*0.71+1,cy-sc(base*f)*0.71-1)});
+  doc.setLineDashPattern([],0);
+  doc.setFontSize(7);doc.text('Long',cx,y+5,{align:'center'});doc.text('Short',cx,y+size-2,{align:'center'});doc.text('Left',16,cy-1.5);doc.text('Right',14+size-2,cy-1.5,{align:'right'});
+  doc.setFillColor(PR);doc.circle(cx,cy,1.4,'F');
+  pts.forEach(p=>{doc.setFillColor(PG);doc.setDrawColor('#ffffff');doc.setLineWidth(0.4);doc.circle(cx+sc(p.x),cy-sc(p.y),2.6,'FD');
+    doc.setTextColor('#ffffff');doc.setFont('helvetica','bold');doc.setFontSize(6.5);doc.text(String(p.i+1),cx+sc(p.x),cy-sc(p.y)+0.9,{align:'center'})});
+  const side=x=>x.s?`${num1(x.s)} ${x.d==='L'?'left':'right'}`:'on line';
+  doc.autoTable({startY:y,margin:{left:14+size+8,right:14},head:[['Shot','Carry','Off line','To target','PEI']],
+    body:[...t.b.map((x,i)=>[`B${i+1}`,`${num1(x.c)} ${u}`,side(x),`${num1(st.d[i])} ${u}`,pctf(st.p[i])]),...t.a.map((x,i)=>[`A${i+1}`,`${num1(x.c)} ${u}`,x.s?side(x):'','',''])],
+    styles:{font:'helvetica',fontSize:8.5,cellPadding:1.6},headStyles:{fillColor:PG},alternateRowStyles:{fillColor:'#eef6f0'}});
+  savePdf(doc,`PEI ${t.club} ${t.date}`,btn);
+}
+function renderPzRes(){
+  const st=peiStats(pz),u=esc(pz.unit),base=st.base;
+  const svg=peiSvg(pz,st);
+  $('pzRes').innerHTML=`<p class="step">${esc(fmtDate(pz.date))} · target carry ${esc(num1(base))} ${u} from part A</p>
+  <div class="res"><div class="y">Average PEI<b>${pctf(st.avgP)}</b></div><div>Median PEI<b>${pctf(st.medP)}</b></div><div>Average to target<b>${esc(num1(st.avgD))} <small style="font-size:16px">${u}</small></b></div><div>Median to target<b>${esc(num1(st.medD))} <small style="font-size:16px">${u}</small></b></div></div>
+  ${pz.b.length?svg:''}
+  <ul class="shots">${pz.b.map((x,i)=>`<li><button data-p="b" data-i="${i}"><span class="n">B${i+1}</span><span>${esc(num1(x.c))} ${u} <small>${x.s?esc(num1(x.s))+' '+(x.d==='L'?'left':'right'):'on line'} · ${esc(num1(st.d[i]))} ${u} from target</small></span><span class="p">${pctf(st.p[i])}</span></button></li>`).join('')}
+  ${pz.a.map((x,i)=>`<li><button data-p="a" data-i="${i}"><span class="n">A${i+1}</span><span>${esc(num1(x.c))} ${u} <small>part A</small></span><span class="p"></span></button></li>`).join('')}</ul>
+  <div class="vbar"><button type="button" class="btn" id="pzDone">Done</button>${canShare()?'<button type="button" class="btn ghost" id="pzPdf">Share as PDF</button>':''}<button type="button" class="btn danger" id="pzDel">Delete test</button></div>
+  <p class="sub">Tap a shot to correct it.</p>`;
+  $('pzRes').querySelectorAll('.shots button').forEach(b=>b.onclick=()=>{pz.status=pz.a.length<PEI_A?'a':'b';pzEd={part:b.dataset.p,i:+b.dataset.i};renderPz()});
+  $('pzDone').onclick=()=>$('peiDlg').close();
+  if($('pzPdf'))$('pzPdf').onclick=()=>peiPdf(pz,$('pzPdf'));
+  $('pzDel').onclick=()=>delPei(pz.id);
+}
+/* finishing an edit of a completed test puts it back to done */
+$('peiDlg').addEventListener('close',()=>{if(pz&&S.practice[pz.id]&&pz.status!=='done'&&pz.a.length>=PEI_A&&(pz.b.length>=PEI_B||pz.fin)){pz.status='done';savePz()}});
+$('peiStart').onclick=()=>openPz(null);
+
+/* ---------- practice: NTG golf test (Trackman wedge & full) ----------
+   18 shots at set distances (metres). Per shot: to target = sqrt((target - carry)^2 + side^2), PEI = to target / target.
+   Results as in the team's sheet: PEI = average PEI; Distance = average of carry / target; Direction = average side (+ right, - left).
+   Groups: wedge = shots 1,4,5,8,10,11,13,14,18; full = shots 2,3,6,7,9,12,15,16,17. */
+const NTG_N=18,NTG_W=[0,3,4,7,9,10,12,13,17],NTG_F=[1,2,5,6,8,11,14,15,16];
+const NTG_SETS={
+  boys:{name:'Boys',t:[109,201,149,66,90,170,143,50,194,129,83,210,117,102,181,157,205,61]},
+  girls:{name:'Girls',t:[86,140,118,52,71,135,114,40,153,102,66,170,94,81,143,125,162,50]}};
+const ntSet=t=>NTG_SETS[t.set]||NTG_SETS.boys;
+const ntRange=(t,ix)=>{const v=ix.map(i=>ntSet(t).t[i]);return `${Math.min(...v)}–${Math.max(...v)} m`};
+const ntSetLabel=t=>`${ntSet(t).name} · ${ntRange(t,[...Array(NTG_N).keys()])}`;
+const ntShotsDone=t=>t.shots.filter(Boolean).length;
+const ntNext=t=>{for(let i=0;i<NTG_N;i++)if(!t.shots[i])return i;return -1};
+function ntgStats(t){
+  const T=ntSet(t).t,rows=[];
+  t.shots.forEach((x,i)=>{if(!x)return;const b=T[i],sd=sideSigned(x),d=Math.sqrt((b-x.c)**2+x.s**2);rows[i]={i,b,c:x.c,sd,d,p:d/b,r:x.c/b}});
+  const grp=ix=>{const r=ix.map(i=>rows[i]).filter(Boolean);return r.length?{n:r.length,pei:avg(r.map(x=>x.p)),dist:avg(r.map(x=>x.r)),dir:avg(r.map(x=>x.sd)),avgD:avg(r.map(x=>x.d))}:{n:0}};
+  return{rows,tot:grp([...Array(NTG_N).keys()]),w:grp(NTG_W),f:grp(NTG_F)};
+}
+const ntOff=r=>(Math.abs(r-1)*100).toFixed(1)+'%';
+const ntDist=r=>r==null||isNaN(r)?'–':Math.abs(r-1)<0.0005?'spot on':`${ntOff(r)} ${r<1?'short':'long'}`;
+const ntDir=v=>v==null||isNaN(v)?'–':Math.abs(v)<0.05?'0 m':`${num1(Math.abs(v))} m ${v<0?'left':'right'}`;
+const ntShort=r=>r==null?'':Math.abs(r-1)<0.0005?'on average spot on':r<1?'short on average':'long on average';
+const ntgs=()=>Object.values(S.practice).filter(t=>t.test==='ntg');
+let nt=null,ntEd=null,ntDirV=null,ntFilter='',ntSetV='boys';
+const NT_WC='var(--green)',NT_FC='#2f5fa8';
+function ntSvg(t,st){
+  const pts=st.rows.filter(Boolean).map(r=>({x:r.sd/r.b,y:(r.c-r.b)/r.b,i:r.i,w:NTG_W.includes(r.i)}));
+  const R0=Math.max(0.1,...pts.map(p=>Math.max(Math.abs(p.x),Math.abs(p.y))))*1.15,sc=v=>v/R0*130;
+  const ring=f=>`<circle cx="150" cy="150" r="${sc(f)}" fill="none" stroke="var(--line)" stroke-dasharray="4 4"/><text x="${150+sc(f)*0.71+3}" y="${150-sc(f)*0.71-3}" font-size="11" fill="var(--mute)">${f*100}%</text>`;
+  return `<div><svg class="map" viewBox="0 0 300 300" role="img" aria-label="Where each shot landed around its target, as a % of the distance">
+    <rect x="0" y="0" width="300" height="300" rx="14" fill="var(--turf)"/>
+    <line x1="150" y1="14" x2="150" y2="286" stroke="var(--line)"/><line x1="14" y1="150" x2="286" y2="150" stroke="var(--line)"/>
+    ${ring(0.05)}${ring(0.1)}
+    <text x="150" y="12" text-anchor="middle" font-size="11" fill="var(--mute)" dy="10">Long</text><text x="150" y="294" text-anchor="middle" font-size="11" fill="var(--mute)">Short</text>
+    <text x="8" y="146" font-size="11" fill="var(--mute)">Left</text><text x="292" y="146" text-anchor="end" font-size="11" fill="var(--mute)">Right</text>
+    <circle cx="150" cy="150" r="5" fill="var(--flag)"/>
+    ${pts.map(p=>`<circle cx="${150+sc(p.x)}" cy="${150-sc(p.y)}" r="9" fill="${p.w?NT_WC:NT_FC}" stroke="#fff" stroke-width="1.5"/><text x="${150+sc(p.x)}" y="${150-sc(p.y)+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${p.i+1}</text>`).join('')}
+  </svg><div class="leg"><span><i style="background:${NT_WC}"></i>Wedge</span><span><i style="background:${NT_FC}"></i>Full</span><span>% of the distance</span></div></div>`;
+}
+function ntGrpTable(t,st){
+  const row=(lab,sub,g)=>`<tr><td>${lab}<small>${sub}</small></td><td><b>${pctf(g.pei)}</b></td><td>${ntDist(g.dist)}</td><td>${ntDir(g.dir)}</td></tr>`;
+  return `<table class="grp"><thead><tr><th></th><th>PEI</th><th>Distance</th><th>Direction</th></tr></thead><tbody>
+  ${row('Total',`${st.tot.n} shots`,st.tot)}${row('Wedge',ntRange(t,NTG_W),st.w)}${row('Full',ntRange(t,NTG_F),st.f)}</tbody></table>
+  <p class="sub" style="margin:-8px 0 14px">Distance is how far short or long you were on average, as a % of the target. Direction is the average off line.</p>`;
+}
+function ntTiles(st){const v=st.tot.dir,r=st.tot.dist;
+  const dw=r==null?'':Math.abs(r-1)<0.0005?'spot on':r<1?'short':'long',vw=v==null?'':Math.abs(v)<0.05?'on line':v<0?'left':'right';
+  return `<div class="res n3"><div class="y">PEI total<b>${pctf(st.tot.pei)}</b></div><div>Distance<b>${r==null?'–':ntOff(r)}</b><em>${dw}</em><small>${r==null?'':'on average'}</small></div><div>Direction<b>${v==null?'–':num1(Math.abs(v))+' m'}</b><em>${vw}</em><small>${v==null?'':'on average'}</small></div></div>`}
+function renderNtg(){
+  const dr=ntgs().filter(t=>t.status!=='done').sort((a,b)=>b.ts-a.ts);
+  $('ntResume').innerHTML=dr.map(t=>`<button class="btn" data-id="${esc(t.id)}">Continue: ${esc(ntSet(t).name)}, ${fmtDate(t.date)}, shot ${Math.max(1,ntNext(t)+1)}</button>`).join('');
+  $('ntResume').querySelectorAll('button').forEach(b=>b.onclick=()=>openNt(b.dataset.id));
+  $('ntStart').className=dr.length?'btn ghost':'btn';
+  const done=ntgs().filter(t=>t.status==='done').sort((a,b)=>String(b.date).localeCompare(a.date)||b.ts-a.ts);
+  if(!done.length){$('ntHist').innerHTML='';return}
+  const L=done[0],ls=ntgStats(L);
+  const sets=[...new Set(done.map(t=>t.set))];if(ntFilter&&!sets.includes(ntFilter))ntFilter='';
+  const arch=done.filter(t=>!ntFilter||t.set===ntFilter);
+  const mx=Math.max(...arch.map(t=>ntgStats(t).tot.pei||0),0.05);
+  $('ntHist').innerHTML=`<article class="latest"><p class="step">Latest NTG result · ${esc(fmtDate(L.date))}</p><h3>${esc(ntSet(L).name)} <span>${esc([L.place,ntShotsDone(L)+' shots'].filter(Boolean).join(' · '))}</span></h3>
+    <div class="lg"><div>${ntTiles(ls)}${ntGrpTable(L,ls)}</div>${ntSvg(L,ls)}</div>
+    <div class="vbar"><button class="btn ghost" id="ntOpenL">Open</button>${canShare()?'<button class="btn ghost" id="ntPdfL">Share as PDF</button>':''}</div></article>
+  <h3 style="margin:22px 0 4px">NTG archive <span style="color:var(--mute);font-weight:400">· ${done.length} test${done.length>1?'s':''}, newest first</span></h3>
+  ${sets.length>1?`<div class="scroll chips" id="ntF" style="margin:6px 0 4px"><button data-c="" aria-pressed="${!ntFilter}">All</button>${sets.map(c=>`<button data-c="${esc(c)}" aria-pressed="${ntFilter===c}">${esc((NTG_SETS[c]||NTG_SETS.boys).name)}</button>`).join('')}</div>`:''}
+  <p class="sub" style="margin:0 0 6px">Total PEI per test. Shorter bar is better. Tap a test to see it or share it.</p>
+  <ul class="ph">${arch.map(t=>{const st=ntgStats(t);
+    return `<li><button data-id="${esc(t.id)}"><span class="co">${esc(fmtDate(t.date))}<small>${esc([ntSetLabel(t),t.place].filter(Boolean).join(' · '))} · wedge ${pctf(st.w.pei)}, full ${pctf(st.f.pei)}</small></span><span class="pv">${pctf(st.tot.pei)}<small>total</small></span><span class="tr"><i style="width:${Math.min(100,(st.tot.pei||0)/mx*100)}%"></i></span></button></li>`}).join('')}</ul>`;
+  $('ntHist').querySelectorAll('.ph button[data-id]').forEach(b=>b.onclick=()=>openNt(b.dataset.id));
+  $('ntHist').querySelectorAll('#ntF button').forEach(b=>b.onclick=()=>{ntFilter=b.dataset.c;renderNtg()});
+  $('ntOpenL').onclick=()=>openNt(L.id);
+  if($('ntPdfL'))$('ntPdfL').onclick=()=>ntPdf(L,$('ntPdfL'));
+}
+const ntSetBtns=()=>$('ntSet').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ntSetV));
+$('ntSet').querySelectorAll('button').forEach(b=>b.onclick=()=>{ntSetV=b.dataset.v;ntSetBtns()});
+function openNt(id){
+  ntEd=null;ntDirV=null;$('ntFb').innerHTML='';
+  if(id){nt=JSON.parse(JSON.stringify(S.practice[id]))}
+  else{nt=null;const last=ntgs().sort((a,b)=>b.ts-a.ts)[0];ntSetV=last?last.set:'boys';ntSetBtns();
+    $('nt_date').value=today();$('nt_place').value=last?.place||'';$('nt_wind').value='';
+    $('pzClubs').innerHTML=ordered().map(c=>`<option value="${esc(c.name)}">`).join('')}
+  renderNt();$('ntDlg').showModal();
+}
+const saveNt=()=>{nt.ts=Date.now();S.practice[nt.id]=JSON.parse(JSON.stringify(nt));putP(S.practice[nt.id]);renderPractice()};
+$('ntGo').onclick=()=>{
+  nt={id:uid6(),test:'ntg',set:ntSetV,date:$('nt_date').value||today(),place:$('nt_place').value.trim(),wind:$('nt_wind').value.trim(),unit:'m',shots:[],status:'go',ts:Date.now()};
+  saveNt();renderNt();$('nt_c').focus();
+};
+function ntDirBtns(){$('ntDir').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===ntDirV))}
+$('ntDir').querySelectorAll('button').forEach(b=>b.onclick=()=>{ntDirV=b.dataset.d;ntDirBtns()});
+function renderNt(){
+  const setup=!nt,done=nt?.status==='done';
+  $('ntSetup').hidden=!setup;$('ntShot').hidden=setup||done;$('ntRes').hidden=!done;
+  $('ntT').textContent=nt?`NTG golf test · ${ntSet(nt).name}`:'New NTG golf test';
+  if(setup)return;if(done){renderNtRes();return}
+  const T=ntSet(nt).t,i=ntEd!=null?ntEd:ntNext(nt);
+  if(i<0){nt.status='done';saveNt();renderNt();return}
+  $('ntStep').textContent=`Shot ${i+1} of ${NTG_N}${ntEd!=null?' · editing':''}`;
+  $('ntDots').innerHTML=Array.from({length:NTG_N},(_,k)=>`<i class="${nt.shots[k]?'d':''}${k===i?' c':''}"></i>`).join('');
+  $('ntTgtL').textContent=`Shot ${i+1} · target carry`;
+  $('ntTgt').innerHTML=`${T[i]}<span style="display:inline;font-size:.4em;opacity:.9"> m</span>`;
+  const left=nt.shots.filter((x,k)=>x&&k!==i).length;
+  $('ntEarly').hidden=ntEd!=null||ntShotsDone(nt)<3;
+  $('ntCancelEd').hidden=ntEd==null;
+  $('ntSave').textContent=ntEd!=null?'Save change':left===NTG_N-1?'Save and see result':'Save shot';
+  const cur=nt.shots[i];
+  $('nt_club').value=cur?.club||'';$('nt_c').value=cur?cur.c:'';$('nt_s').value=cur?String(cur.s):'';ntDirV=cur&&cur.s?cur.d:null;ntDirBtns();
+  const st=ntgStats(nt);
+  $('ntShots').innerHTML=st.rows.filter(Boolean).reverse().map(r=>{const x=nt.shots[r.i];
+    return `<li${ntEd===r.i?' class="ed"':''}><button data-i="${r.i}"><span class="n">${r.i+1}</span><span>${esc(num1(x.c))} m <small>of ${r.b} m${x.club?' · '+esc(x.club):''} · ${x.s?esc(num1(x.s))+' '+(x.d==='L'?'left':'right'):'on line'} · ${esc(num1(r.d))} m from target</small></span><span class="p">${pctf(r.p)}</span></button></li>`}).join('');
+  $('ntShots').querySelectorAll('button').forEach(b=>b.onclick=()=>{ntEd=+b.dataset.i;$('ntFb').innerHTML='';renderNt();$('nt_c').focus()});
+}
+$('ntCancelEd').onclick=()=>{ntEd=null;renderNt()};
+$('ntSave').onclick=()=>{
+  const c=parseFloat($('nt_c').value.replace(',','.'));let sv=parseFloat($('nt_s').value.replace(',','.'));
+  if(!(c>0)){toast('Enter the carry distance');$('nt_c').focus();return}
+  if(isNaN(sv)){toast('Enter how far off line (0 if it was on the line)');$('nt_s').focus();return}
+  if(sv<0){sv=-sv;ntDirV='L'}
+  if(sv>0&&ntDirV!=='L'&&ntDirV!=='R'){toast('Tap Left or Right for the off-line distance');return}
+  const i=ntEd!=null?ntEd:ntNext(nt),club=$('nt_club').value.trim(),shot={c,s:sv,d:sv?ntDirV:'0'};if(club)shot.club=club;
+  nt.shots[i]=shot;
+  const b=ntSet(nt).t[i],d=Math.sqrt((b-c)**2+sv**2);
+  const fb=`<div class="fb">Shot ${i+1} to ${b} m: ${c<b?num1(b-c)+' m short':c>b?num1(c-b)+' m long':'right distance'}${sv?', '+num1(sv)+' m '+(ntDirV==='L'?'left':'right'):''} · <b>${esc(num1(d))} m</b> from target · PEI <b>${pctf(d/b)}</b></div>`;
+  ntEd=null;
+  if(ntNext(nt)<0)nt.status='done';
+  saveNt();$('ntFb').innerHTML=fb;renderNt();if(nt.status!=='done')$('nt_c').focus();
+};
+const delNt=id=>{const t=S.practice[id];if(!t)return;delete S.practice[id];put('p_'+id,null);nt=null;$('ntDlg').close();renderPractice();
+  toast(`NTG test from ${fmtDate(t.date)} deleted`,()=>{S.practice[t.id]=t;putP(t);renderPractice()})};
+$('ntDelD').onclick=()=>{if(nt)delNt(nt.id)};
+$('ntEarly').onclick=()=>{nt.status='done';nt.fin=true;saveNt();renderNt()};
+$('ntClose').onclick=()=>$('ntDlg').close();
+function renderNtRes(){
+  const st=ntgStats(nt);
+  $('ntRes').innerHTML=`<p class="step">${esc([fmtDate(nt.date),ntSetLabel(nt),nt.place,nt.wind&&'wind '+nt.wind].filter(Boolean).join(' · '))}</p>
+  ${ntTiles(st)}${ntGrpTable(nt,st)}${st.rows.some(Boolean)?ntSvg(nt,st):''}
+  <ul class="shots">${ntSet(nt).t.map((b,i)=>{const r=st.rows[i],x=nt.shots[i];
+    return `<li><button data-i="${i}"><span class="n">${i+1}</span><span>${x?`${esc(num1(x.c))} m <small>of ${b} m${x.club?' · '+esc(x.club):''} · ${x.s?esc(num1(x.s))+' '+(x.d==='L'?'left':'right'):'on line'} · ${esc(num1(r.d))} m from target</small>`:`<small>${b} m · not hit</small>`}</span><span class="p">${r?pctf(r.p):''}</span></button></li>`}).join('')}</ul>
+  <div class="vbar"><button type="button" class="btn" id="ntDone">Done</button>${canShare()?'<button type="button" class="btn ghost" id="ntPdf">Share as PDF</button>':''}<button type="button" class="btn danger" id="ntDel">Delete test</button></div>
+  <p class="sub" style="margin:10px 0 0">Tap a shot to correct it.</p>`;
+  $('ntRes').querySelectorAll('.shots button').forEach(b=>b.onclick=()=>{nt.status='go';ntEd=+b.dataset.i;$('ntFb').innerHTML='';renderNt();$('nt_c').focus()});
+  $('ntDone').onclick=()=>$('ntDlg').close();
+  if($('ntPdf'))$('ntPdf').onclick=()=>ntPdf(nt,$('ntPdf'));
+  $('ntDel').onclick=()=>delNt(nt.id);
+}
+/* finishing an edit of a completed test puts it back to done */
+$('ntDlg').addEventListener('close',()=>{if(nt&&S.practice[nt.id]&&nt.status!=='done'&&(ntNext(nt)<0||nt.fin)){nt.status='done';saveNt()}});
+$('ntStart').onclick=()=>openNt(null);
+function ntPdf(t,btn){
+  const doc=needPdf();if(!doc)return;const st=ntgStats(t),W=doc.internal.pageSize.getWidth();
+  let y=pdfHead(doc,'NTG golf test');
+  doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(`${ntSetLabel(t).replace('–','-')}  ·  ${fmtDate(t.date)}`,14,y);y+=6;
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor('#55665d');
+  doc.text([t.place,t.wind&&'Wind '+t.wind,`${ntShotsDone(t)} of ${NTG_N} shots`,'lower PEI is better'].filter(Boolean).join('  ·  '),14,y);y+=7;
+  const tiles=[['PEI total',pctf(st.tot.pei)],['Distance',ntDist(st.tot.dist)],['Direction',ntDir(st.tot.dir)]];
+  const cw=(W-28-8)/3;
+  tiles.forEach((tl,i)=>{const x=14+i*(cw+4);doc.setFillColor(i===0?'#ffc000':'#e8f2eb');doc.roundedRect(x,y,cw,22,2,2,'F');
+    doc.setTextColor(i===0?'#1a1400':'#0d1f17');doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(tl[0],x+3,y+6);
+    doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text(tl[1],x+3,y+16)});
+  y+=28;
+  doc.autoTable({startY:y,margin:{left:14,right:14},head:[['','PEI','Distance','Direction','Shots']],
+    body:[['Total',st.tot],[`Wedge ${ntRange(t,NTG_W)}`,st.w],[`Full ${ntRange(t,NTG_F)}`,st.f]].map(([l,g])=>[l.replace('–','-'),pctf(g.pei),ntDist(g.dist),ntDir(g.dir),String(g.n)]),
+    styles:{font:'helvetica',fontSize:10,cellPadding:2},headStyles:{fillColor:PG},columnStyles:{1:{fontStyle:'bold'}},alternateRowStyles:{fillColor:'#eef6f0'}});
+  y=doc.lastAutoTable.finalY+6;
+  const size=70,cx=14+size/2,cy=y+size/2,pts=st.rows.filter(Boolean).map(r=>({x:r.sd/r.b,y:(r.c-r.b)/r.b,i:r.i,w:NTG_W.includes(r.i)}));
+  const R0=Math.max(0.1,...pts.map(p=>Math.max(Math.abs(p.x),Math.abs(p.y))))*1.15,sc=v=>v/R0*(size/2-4);
+  doc.setFillColor('#e8f2eb');doc.roundedRect(14,y,size,size,3,3,'F');
+  doc.setDrawColor('#b9cfc0');doc.setLineWidth(0.2);doc.line(cx,y+2,cx,y+size-2);doc.line(16,cy,14+size-2,cy);
+  doc.setLineDashPattern([1,1],0);[0.05,0.1].forEach(f=>{doc.circle(cx,cy,sc(f),'S');doc.setFontSize(7);doc.setTextColor('#55665d');doc.text(f*100+'%',cx+sc(f)*0.71+1,cy-sc(f)*0.71-1)});
+  doc.setLineDashPattern([],0);
+  doc.setFontSize(7);doc.text('Long',cx,y+5,{align:'center'});doc.text('Short',cx,y+size-2,{align:'center'});doc.text('Left',16,cy-1.5);doc.text('Right',14+size-2,cy-1.5,{align:'right'});
+  doc.setFillColor(PR);doc.circle(cx,cy,1.4,'F');
+  pts.forEach(p=>{doc.setFillColor(p.w?PG:'#2f5fa8');doc.setDrawColor('#ffffff');doc.setLineWidth(0.4);doc.circle(cx+sc(p.x),cy-sc(p.y),2.6,'FD');
+    doc.setTextColor('#ffffff');doc.setFont('helvetica','bold');doc.setFontSize(6.5);doc.text(String(p.i+1),cx+sc(p.x),cy-sc(p.y)+0.9,{align:'center'})});
+  doc.setFont('helvetica','normal');doc.setFontSize(8);
+  doc.setFillColor(PG);doc.circle(18,y+size+5,1.5,'F');doc.setTextColor('#55665d');doc.text('Wedge',21,y+size+6);
+  doc.setFillColor('#2f5fa8');doc.circle(38,y+size+5,1.5,'F');doc.text('Full',41,y+size+6);doc.text('% of the distance',52,y+size+6);
+  const side=x=>x.s?`${num1(x.s)} ${x.d==='L'?'left':'right'}`:'on line';
+  doc.autoTable({startY:y,margin:{left:14+size+6,right:14},head:[['Shot','Target','Club','Carry','Off line','To target','PEI']],
+    body:ntSet(t).t.map((b,i)=>{const x=t.shots[i],r=st.rows[i];return x?[String(i+1),`${b} m`,x.club||'',`${num1(x.c)} m`,side(x),`${num1(r.d)} m`,pctf(r.p)]:[String(i+1),`${b} m`,'','','','','']}),
+    styles:{font:'helvetica',fontSize:8,cellPadding:1.4},headStyles:{fillColor:PG},alternateRowStyles:{fillColor:'#eef6f0'}});
+  doc.setFontSize(8);doc.setTextColor('#55665d');
+  doc.text('Distance = average short or long, as a % of the target. Direction = average off line.',14,Math.max(doc.lastAutoTable.finalY,y+size+8)+6);
+  savePdf(doc,`NTG ${ntSet(t).name} ${t.date}`,btn);
+}
+
+/* ---------- header, toast, routing ---------- */
+function renderHeader(){
+  const p=S.profile,home=mems().find(m=>m.home);
+  $('hName').textContent=p.name||'Your golf';
+  $('hWho').textContent='Golf Stats';$('hHand').textContent=p.hand||'';
+  $('hHcp').textContent=p.hcp||'–';
+  $('hClub').textContent=home?home.club:'–';$('hClubBox').hidden=!home;
+}
+let tT=null,undoFn=null;
+function toast(msg,undo){$('tMsg').textContent=msg;undoFn=undo||null;$('tUndo').hidden=!undo;$('toast').hidden=false;clearTimeout(tT);tT=setTimeout(()=>$('toast').hidden=true,5000)}
+$('tUndo').onclick=()=>{undoFn&&undoFn();undoFn=null;$('toast').hidden=true};
+const VIEWS=['player','practice','swing','rounds','schedule'];
+const PLAYER_PARTS=['distances','club','backup'];
+function route(){const h=location.hash.slice(1);const v=PLAYER_PARTS.includes(h)?'player':VIEWS.includes(h)?h:'player';
+  VIEWS.forEach(n=>{$(n).classList.toggle('on',n===v);n===v?$('n_'+n).setAttribute('aria-current','page'):$('n_'+n).removeAttribute('aria-current')});
+  PLAYER_PARTS.forEach(n=>$(n).classList.toggle('on',v==='player'));
+  if(PLAYER_PARTS.includes(h))$(h).scrollIntoView();
+  if(v==='swing')openVids();if(v==='player')bkInfo()}
+addEventListener('hashchange',route);
+function renderAll(){renderHeader();renderChart();fillProfile();renderMems();renderRounds();renderEvents();renderPractice()}
+route();renderAll();
+if(!Object.values(S.profile).some(Boolean))setPEdit(true);
+
+/* ---------- share as PDF ---------- */
+let dl=null;
+const PG='#0f4d32',PL='#a9d6bb',PR='#e63b2e';
+function pdfHead(doc,title){
+  const p=S.profile,W=doc.internal.pageSize.getWidth();
+  doc.setFillColor(PG);doc.rect(0,0,W,30,'F');
+  doc.setTextColor('#ffffff');doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text(title,14,14);
+  doc.setFont('helvetica','normal');doc.setFontSize(10);
+  doc.text([p.name,p.hcp?'Handicap index '+p.hcp:'',new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})].filter(Boolean).join('  ·  '),14,23);
+  doc.setTextColor('#0d1f17');return 42;
+}
+const fname=t=>((S.profile.name?S.profile.name+' ':'')+t).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,' ')+'.pdf';
+/* hand a file to the viewer: Claude's downloads inside claude.ai, the iPhone share sheet (Mail, Messages, AirDrop) on its own site */
+async function shareFile(blob,filename,type){
+  if(dl){await dl.save({filename,data:blob});return}
+  const file=new File([blob],filename,{type});
+  if(navigator.canShare?.({files:[file]})){
+    try{await navigator.share({files:[file],title:filename})}catch(e){if(e?.name!=='AbortError')throw e}
+    return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+}
+async function savePdf(doc,name,btn){
+  btn.disabled=true;
+  try{await shareFile(doc.output('blob'),fname(name),'application/pdf')}
+  catch(e){if(e?.code==='host_unavailable')toast('Open this page in Safari to share the PDF');else if(e?.code!=='declined')toast('Could not share the PDF here')}
+  finally{btn.disabled=false}
+}
+/* backups: data only as .json, or data plus swing videos as a .zip (videos stored uncompressed) */
+let zipP=null;
+const loadZip=()=>window.JSZip?Promise.resolve(window.JSZip):(zipP||(zipP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';sc.onload=()=>res(window.JSZip);sc.onerror=()=>{zipP=null;rej(new Error('zip'))};document.head.appendChild(sc)})));
+const mb=n=>n>=1e9?(n/1e9).toFixed(1)+' GB':Math.max(1,Math.round(n/1e6))+' MB';
+const blobBuf=b=>b.arrayBuffer?b.arrayBuffer():new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsArrayBuffer(b)});
+const vidExt=v=>(/\.(\w{2,4})$/.exec(v.name||'')||[])[1]||(/mp4/.test(v.type||'')?'mp4':'mov');
+async function bkInfo(){if(!STANDALONE)return;try{await openVids()}catch(e){}
+  const n=vids.length,sz=vids.reduce((a,v)=>a+(v.blob?.size||0),0);
+  $('bkVidInfo').textContent=n?`(${n} video${n>1?'s':''}, ${mb(sz)})`:'(no videos yet)';$('bkVid').disabled=!n}
+$('bkSave').onclick=async()=>{
+  const json=JSON.stringify({app:'golf-stats',v:1,saved:new Date().toISOString(),data:S},null,1);
+  const withV=$('bkVid').checked&&!$('bkVid').disabled&&vids.length;
+  $('bkSave').disabled=true;
+  try{
+    if(!withV){await shareFile(new Blob([json],{type:'application/json'}),`golf-stats-backup-${today()}.json`,'application/json');return}
+    $('bkMsg').textContent='Packing videos…';
+    const Z=await loadZip(),z=new Z();
+    const meta=[];
+    for(const [i,v] of vids.entries()){const file=`videos/${v.club}-${ymd(v.date)}-${v.id}.${vidExt(v)}`;
+      $('bkMsg').textContent=`Reading video ${i+1} of ${vids.length}…`;
+      z.file(file,await blobBuf(v.blob),{binary:true});meta.push({id:v.id,club:v.club,date:v.date,added:v.added,type:v.type,name:v.name,file})}
+    z.file('golf-stats-data.json',json);z.file('golf-stats-videos.json',JSON.stringify(meta,null,1));
+    const blob=await z.generateAsync({type:'blob',compression:'STORE'},m=>{$('bkMsg').textContent=`Packing videos… ${Math.round(m.percent)}%`});
+    $('bkMsg').textContent=`Backup ready: ${mb(blob.size)}. Save it to Files or send it to yourself.`;
+    await shareFile(blob,`golf-stats-backup-${today()}.zip`,'application/zip');
+  }catch(e){if(e?.code!=='declined'){$('bkMsg').textContent='';toast(e?.message==='zip'?'Could not load the backup tool. Check your internet connection.':'Could not make the backup here')}}
+  finally{$('bkSave').disabled=false}
+};
+function restoreData(d){
+  const old=S,N={profile:{},settings:{units:'yd'},clubs:{},mems:{},rounds:{},events:{},practice:{},courses:{},...d};
+  const write=T=>{S=T;keepLocal();if(dbRef){put('profile',S.profile);put('settings',S.settings);
+    Object.values(old.clubs).forEach(c=>S.clubs[c.id]||put('c_'+c.id,null));Object.values(old.mems).forEach(m=>S.mems[m.id]||put('m_'+m.id,null));
+    Object.values(old.rounds).forEach(r=>S.rounds[r.id]||put('r_'+r.id,null));Object.values(old.events).forEach(v=>S.events[v.id]||put('e_'+v.id,null));Object.values(old.practice||{}).forEach(v=>S.practice[v.id]||put('p_'+v.id,null));Object.values(old.courses||{}).forEach(v=>S.courses[v.id]||put('k_'+v.id,null));
+    Object.values(S.clubs).forEach(putClub);Object.values(S.mems).forEach(putMem);Object.values(S.rounds).forEach(putRound);Object.values(S.events).forEach(putEv);Object.values(S.practice).forEach(putP);Object.values(S.courses).forEach(putK)}
+    renderAll()};
+  write(N);return()=>write(old);
+}
+$('bkLoad').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const isZip=/\.zip$/i.test(f.name)||/zip/.test(f.type);
+  try{
+    if(!isZip){const j=JSON.parse(await f.text());const d=j?.data;
+      if(j?.app!=='golf-stats'||!d||typeof d!=='object')throw 0;
+      toast('Backup restored',restoreData(d));return}
+    $('bkMsg').textContent='Opening backup…';
+    const Z=await loadZip(),z=await Z.loadAsync(f);
+    const j=JSON.parse(await z.file('golf-stats-data.json').async('string'));
+    if(j?.app!=='golf-stats'||!j.data)throw 0;
+    restoreData(j.data);
+    const metaF=z.file('golf-stats-videos.json');let added=0;
+    if(metaF&&STANDALONE){
+      await openVids();if(!vdb)throw new Error('novid');
+      const meta=JSON.parse(await metaF.async('string'));
+      for(const [i,m] of meta.entries()){
+        if(vids.find(v=>v.id===m.id))continue;
+        const zf=z.file(m.file);if(!zf)continue;
+        $('bkMsg').textContent=`Restoring videos… ${i+1} of ${meta.length}`;
+        const blob=new Blob([await zf.async('arraybuffer')],{type:m.type||'video/quicktime'});
+        const rec={id:m.id,club:m.club,date:m.date,added:m.added,type:m.type,name:m.name,blob};
+        await vPut(rec);vids.push(rec);added++;
+      }
+      for(const [k] of VCLUBS){for(const x of vList(k).slice(VKEEP)){try{await vDelete(x.id)}catch(err){}vids=vids.filter(v=>v.id!==x.id)}}
+      renderVids();
+    }
+    $('bkMsg').textContent=`Backup restored${added?`, with ${added} video${added>1?'s':''}`:''}.`;bkInfo();
+  }catch(err){$('bkMsg').textContent='';toast(err?.message==='zip'?'Could not load the backup tool. Check your internet connection.':err?.name==='QuotaExceededError'?'Not enough space on this phone for the videos':'That file is not a Golf Stats backup')}
+};
+function needPdf(){if(!window.jspdf){toast('PDF tools still loading, try again in a moment');return null}return new window.jspdf.jsPDF({unit:'mm',format:'a4'})}
+$('shareDist').onclick=()=>{
+  const doc=needPdf();if(!doc)return;const u=U(),cs=ordered();
+  let y=pdfHead(doc,'Distance chart');const W=doc.internal.pageSize.getWidth(),x0=50,bw=W-x0-40;
+  doc.setFontSize(9);doc.setTextColor('#55665d');doc.text(`Distances in ${u==='m'?'metres':'yards'}. Dark bar = carry, light bar = total with roll.`,14,y);y+=8;
+  const max=Math.max(1,...cs.map(c=>Math.max(c.total||0,c.carry||0)));
+  cs.forEach(c=>{
+    const h=c.wedge&&(c.half||c.tq)?15:11;
+    if(y+h>285){doc.addPage();y=20}
+    doc.setTextColor('#0d1f17');doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(String(c.name),14,y+5);
+    if(c.loft){doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor('#55665d');doc.text(c.loft+'°',14,y+9)}
+    if(c.total){doc.setFillColor(PL);doc.rect(x0,y,bw*c.total/max,7,'F')}
+    if(c.carry){doc.setFillColor(PG);doc.rect(x0,y,bw*c.carry/max,7,'F')}
+    doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor('#0d1f17');
+    const end=x0+bw*Math.max(c.total||0,c.carry||0)/max+3;
+    doc.text(c.carry?`${show(c.carry)}${c.total&&c.total!==c.carry?' / '+show(c.total):''} ${u}`:'–',end,y+5.3);
+    if(h>11){doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor('#55665d');
+      doc.text([c.half?`Half swing ${show(c.half)}`:'',c.tq?`3/4 swing ${show(c.tq)}`:'',c.carry?`Full ${show(c.carry)}`:''].filter(Boolean).join('   ·   ')+' '+u,x0,y+12)}
+    y+=h;doc.setDrawColor('#d6e4da');doc.line(14,y-2,W-14,y-2);
+  });
+  if(!cs.length){doc.text('No clubs added yet.',14,y)}
+  savePdf(doc,'distance chart',$('shareDist'));
+};
+$('shareRounds').onclick=()=>{
+  const doc=needPdf();if(!doc)return;const rs=rounds();
+  let y=pdfHead(doc,'Round log');
+  const st=[['Rounds played',$('sN').textContent,$('sN2').textContent],['Average to par',$('sAvg').textContent,$('sAvg2').textContent],['Best round',$('sBest').textContent,$('sBest2').textContent]];
+  const W=doc.internal.pageSize.getWidth(),cw=(W-28-8)/3;
+  st.forEach((t,i)=>{const x=14+i*(cw+4);doc.setFillColor(i===2?PR:PG);doc.roundedRect(x,y,cw,24,2,2,'F');doc.setTextColor('#ffffff');
+    doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(t[0],x+4,y+6);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(String(t[1]),x+4,y+15);
+    doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text(doc.splitTextToSize(String(t[2]).replace(/ /g,''),cw-8)[0]||'',x+4,y+21)});
+  y+=35;doc.setTextColor('#0d1f17');doc.setFontSize(10);
+  const line=[['Greens in regulation','sGir'],['Eagles','sEag'],['Birdies','sBird'],['Pars','sPars'],['Bogeys','sBog'],['Double bogey or worse','sDbl']].map(([l,id])=>`${l}: ${$(id).textContent}`).join('   ·   ');
+  doc.text(doc.splitTextToSize(line,W-28),14,y);y+=10;
+  const v=n=>n==null?'':String(n);
+  doc.autoTable({startY:y,head:[['Date','Course','Holes','CR','Score','To par','GIR','Eagles','Birdies','Pars','Bogeys','Dbl+']],
+    body:rs.map(r=>[fmtDate(r.date),r.course,HL[H(r)],v(r.cr),v(r.score),sgn(toPar(r)),r.gir!=null?`${r.gir}/${is9(r)?9:18}`:'',v(r.eag),v(r.bird),v(r.pars),v(r.bog),v(r.dbl)]),
+    styles:{font:'helvetica',fontSize:9,cellPadding:2},headStyles:{fillColor:PG},alternateRowStyles:{fillColor:'#eef6f0'},margin:{left:14,right:14}});
+  savePdf(doc,'round log',$('shareRounds'));
+};
+
+/* ---------- connect to account storage ---------- */
+let synced=false;
+const noAccount=()=>{if(STANDALONE||synced)return;$('warn').hidden=false;$('sync').textContent='Not saved to an account: kept on this device only while the browser allows it'};
+const wT=STANDALONE?null:setTimeout(noAccount,8000);
+if(STANDALONE){
+  /* if the IndexedDB copy is newer than localStorage (or localStorage was lost), use it */
+  idbOpen().then(d=>new Promise(res=>{const q=d.transaction('state').objectStore('state').get('S');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})).then(r=>{
+    let lt=0;try{lt=+localStorage.getItem(LS+'.t')||0}catch(e){}
+    if(r&&r.data&&r.saved>lt+1000){S=Object.assign({profile:{},settings:{units:'yd'},clubs:{},mems:{},rounds:{},events:{},practice:{},courses:{}},r.data);keepLocal();renderAll()}
+    else if(!r)keepLocal();
+  }).catch(()=>{});
+  $('sync').textContent='Saved on this phone. Back up from the Player tab.';
+  $('bk').hidden=false;
+  document.querySelectorAll('.share').forEach(b=>b.hidden=false);
+  navigator.storage?.persist?.().catch(()=>{});
+  /* preview copy: no service worker, so it cannot touch the live app's offline cache */
+  /* a home screen app never reloads by itself: when it comes back to the front, look for a newer version */
+  const myV=document.querySelector('meta[name=app-version]')?.content;let lastCheck=0;
+  const checkUpdate=async()=>{
+    if(Date.now()-lastCheck<60000||!navigator.onLine)return;lastCheck=Date.now();
+    try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();
+      const v=(t.match(/name="app-version" content="([^"]+)"/)||[])[1];
+      if(v&&myV&&v!==myV){$('upd').hidden=false}}catch(e){}
+  };
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+  setTimeout(checkUpdate,3000);
+  $('upd').onclick=()=>location.reload();
+}
+if(!STANDALONE)(async()=>{
+  window.claude?.use?.('downloads').then(d=>{dl=d;if(d)document.querySelectorAll('.share').forEach(b=>b.hidden=false)}).catch(()=>{});
+  try{
+    const db=await window.claude?.use?.('db'),user=await window.claude?.use?.('user');
+    if(!db||!user){noAccount();return}
+    const id=await user.id();if(!id){noAccount();return}
+    col='data/users/'+id;
+    let first=true;
+    const timer=setTimeout(()=>{$('sync').textContent='Saved on this device; account sync is slow to answer'},10000);
+    db.collection(col).onSnapshot(snap=>{
+      clearTimeout(timer);
+      if(first&&snap.metadata?.fromCache)return;
+      if(first){
+        first=false;dbRef=db;
+        if(!snap.docs.length){
+          /* account empty: upload what this device already has */
+          if(Object.keys(S.profile).length)put('profile',S.profile);
+          put('settings',S.settings);
+          Object.values(S.clubs).forEach(putClub);Object.values(S.mems).forEach(putMem);Object.values(S.rounds).forEach(putRound);Object.values(S.events).forEach(putEv);Object.values(S.practice).forEach(putP);Object.values(S.courses).forEach(putK);
+          synced=true;clearTimeout(wT);$('warn').hidden=true;$('sync').textContent='Saved to your Claude account, so it is on all your devices';return;
+        }
+      }
+      if(snap.metadata?.fromCache)return;
+      const N={profile:{},settings:{units:'yd'},clubs:{},mems:{},rounds:{},events:{},practice:{},courses:{}};
+      snap.docs.forEach(d=>{const k=d.id,v=d.data();
+        if(k==='profile')N.profile={...v};else if(k==='settings')N.settings={...v};
+        else if(k.startsWith('c_'))N.clubs[v.id]={...v};else if(k.startsWith('m_'))N.mems[v.id]={...v};else if(k.startsWith('r_'))N.rounds[v.id]={...v};else if(k.startsWith('e_'))N.events[v.id]={...v};else if(k.startsWith('p_'))N.practice[v.id]={...v};else if(k.startsWith('k_'))N.courses[v.id]={...v}});
+      if(document.activeElement?.closest?.('#pForm'))N.profile=S.profile;
+      /* changes made before the account answered are kept, not overwritten */
+      const BOX={c_:'clubs',m_:'mems',r_:'rounds',e_:'events',p_:'practice',k_:'courses'};
+      const local=id=>id==='profile'?S.profile:id==='settings'?S.settings:(S[BOX[id.slice(0,2)]]||{})[id.slice(2)]||null;
+      const flush=[...pend].map(id=>[id,local(id)]);pend.clear();
+      flush.forEach(([id,v])=>{if(id==='profile'||id==='settings'){N[id]=v;return}const b=N[BOX[id.slice(0,2)]];if(!b)return;if(v)b[id.slice(2)]=v;else delete b[id.slice(2)]});
+      S=N;keepLocal();renderAll();
+      flush.forEach(([id,v])=>put(id,v));
+      synced=true;clearTimeout(wT);$('warn').hidden=true;$('sync').textContent='Saved to your Claude account, so it is on all your devices';
+    },()=>{clearTimeout(timer);noAccount()});
+  }catch(e){noAccount()}
+})();
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js" defer></script>
+</body>
+</html>
