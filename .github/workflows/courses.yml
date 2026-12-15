@@ -1,0 +1,28 @@
+# Rebuilds courses.json whenever the course spreadsheet in data/ changes,
+# so the app picks up new courses and tees without any code change.
+name: Build course list
+on:
+  push:
+    branches: [main]
+    paths: ['data/*.xlsx', 'tools/build_courses.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install openpyxl
+      - run: python tools/build_courses.py data/norway-golf-courses.xlsx courses.json
+      - name: Commit courses.json if it changed
+        run: |
+          git add courses.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Rebuild course list from spreadsheet"
+          git push
