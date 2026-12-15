@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Golf Stats">
-<meta name="app-version" content="2026-12-15.1">
+<meta name="app-version" content="2026-12-15.2">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -341,14 +341,14 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 <button type="button" class="btn ghost" id="pEdit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>Edit</button></div>
 <form id="pForm" autocomplete="on"><fieldset class="grid" id="pFs" disabled>
 <label>Full name<input id="p_name" name="name" autocomplete="name"></label>
-<label>Handicap index<input id="p_hcp" name="hcp" inputmode="decimal" placeholder="e.g. 14.2 or +1.3"></label>
-<label>Handicap ID<input id="p_hcpId" name="hcpId" placeholder="e.g. CDH or GHIN number" inputmode="numeric"></label>
+<label>Handicap index<input id="p_hcp" name="hcp" inputmode="decimal" placeholder="For example 14.2 or +1.3"></label>
+<label>Handicap ID<input id="p_hcpId" name="hcpId" placeholder="For example CDH or GHIN number" inputmode="numeric"></label>
 <label>Plays<select id="p_hand" name="hand"><option value="">–</option><option>Right-handed</option><option>Left-handed</option></select></label>
 <label>Date of birth<input id="p_dob" name="dob" type="date"></label>
 <label>Mobile<input id="p_phone" name="phone" type="tel" autocomplete="tel"></label>
 <label>Email<input id="p_email" name="email" type="email" autocomplete="email"></label>
-<label>Ball<input id="p_ball" name="ball" placeholder="e.g. Pro V1, No. 3"></label>
-<label>Glove size<input id="p_glove" name="glove" placeholder="e.g. Men's ML"></label>
+<label>Ball<input id="p_ball" name="ball" placeholder="For example Pro V1, No. 3"></label>
+<label>Glove size<input id="p_glove" name="glove" placeholder="For example Men's ML"></label>
 </fieldset>
 <div class="vbar" id="pBar" hidden><button type="button" class="btn" id="pSave">Save</button><button type="button" class="btn ghost" id="pCancel">Cancel</button></div>
 </form>
@@ -364,7 +364,7 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 <div class="row" style="margin-top:16px"><button class="btn" id="addClub">Add club</button><button class="btn ghost share" id="shareDist" hidden>Share as PDF</button></div>
 <div class="conv">
 <h3>Metres and yards converter</h3>
-<div class="cv"><label>Metres<input id="cvM" inputmode="decimal" placeholder="e.g. 150"></label><span aria-hidden="true">=</span><label>Yards<input id="cvY" inputmode="decimal" placeholder="e.g. 164"></label></div>
+<div class="cv"><label>Metres<input id="cvM" inputmode="decimal" placeholder="Example 150"></label><span aria-hidden="true">=</span><label>Yards<input id="cvY" inputmode="decimal" placeholder="Example 164"></label></div>
 <p class="sub" id="cvNear"></p>
 </div>
 </section>
@@ -408,7 +408,7 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 <dialog id="clubDlg">
 <form method="dialog" id="clubForm">
 <h2 id="cTitle">Edit club</h2>
-<div class="two"><label>Club<input id="c_name" required placeholder="For example 7 iron" list="clubNames"></label><label>Loft (°)<input id="c_loft" inputmode="decimal"></label></div>
+<div class="two"><label>Club<input id="c_name" required placeholder="Example 7 iron" list="clubNames"></label><label>Loft (°)<input id="c_loft" inputmode="decimal"></label></div>
 <div class="two"><label>Carry (<span class="u">yd</span>)<input id="c_carry" inputmode="numeric"></label><label>Total (<span class="u">yd</span>)<input id="c_total" inputmode="numeric"></label></div>
 <div class="one"><label style="color:var(--ink)"><input type="checkbox" id="c_wedge">Wedge: add part-swing distances</label></div>
 <div class="two wp" id="wp"><label>Half swing (<span class="u">yd</span>)<input id="c_half" inputmode="numeric"></label><label>¾ swing (<span class="u">yd</span>)<input id="c_tq" inputmode="numeric"></label></div>
@@ -426,12 +426,12 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 <div class="one"><label>Date<input id="r_date" class="narrow" type="date" required></label></div>
 <div class="hl" role="radiogroup" aria-label="Holes"><input type="radio" name="holes" id="h18" value="18" checked><label for="h18">18 holes</label><input type="radio" name="holes" id="hF" value="front"><label for="hF">Front 9</label><input type="radio" name="holes" id="hB" value="back"><label for="hB">Back 9</label></div>
 <div class="one" id="r_teeBox" hidden><label>Tee<select id="r_tee"></select></label><p class="sub" id="r_teeNote" style="font-size:13px;margin:4px 0 0"></p></div>
-<div class="two"><label>Score<input id="r_score" inputmode="numeric" required placeholder="e.g. 86"></label><label>Course par<input id="r_par" inputmode="numeric" placeholder="e.g. 72"></label></div>
-<div class="two"><label>Course rating (optional)<input id="r_cr" inputmode="decimal" placeholder="e.g. 71.4"></label><label>Slope (optional)<input id="r_slope" inputmode="numeric" placeholder="e.g. 131"></label></div>
-<div class="one"><label>Greens in regulation (optional)<input id="r_gir" inputmode="numeric" placeholder="e.g. 7"></label></div>
-<div class="two"><label>Eagles or better (optional)<input id="r_eag" inputmode="numeric" placeholder="e.g. 0"></label><label>Birdies (optional)<input id="r_bird" inputmode="numeric" placeholder="e.g. 1"></label></div>
-<div class="two"><label>Pars (optional)<input id="r_par4" inputmode="numeric" placeholder="e.g. 8"></label><label>Bogeys (optional)<input id="r_bog" inputmode="numeric" placeholder="e.g. 6"></label></div>
-<div class="two"><label>Double bogey or worse (optional)<input id="r_dbl" inputmode="numeric" placeholder="e.g. 2"></label></div>
+<div class="two"><label>Score<input id="r_score" inputmode="numeric" required placeholder="Example 86"></label><label>Course par<input id="r_par" inputmode="numeric" placeholder="Example 72"></label></div>
+<div class="two"><label>Course rating (optional)<input id="r_cr" inputmode="decimal" placeholder="Example 71.4"></label><label>Slope (optional)<input id="r_slope" inputmode="numeric" placeholder="Example 131"></label></div>
+<div class="one"><label>Greens in regulation (optional)<input id="r_gir" inputmode="numeric" placeholder="For example 7"></label></div>
+<div class="two"><label>Eagles or better (optional)<input id="r_eag" inputmode="numeric" placeholder="For example 0"></label><label>Birdies (optional)<input id="r_bird" inputmode="numeric" placeholder="For example 1"></label></div>
+<div class="two"><label>Pars (optional)<input id="r_par4" inputmode="numeric" placeholder="For example 8"></label><label>Bogeys (optional)<input id="r_bog" inputmode="numeric" placeholder="For example 6"></label></div>
+<div class="two"><label>Double bogey or worse (optional)<input id="r_dbl" inputmode="numeric" placeholder="For example 2"></label></div>
 <p class="sub" id="r_to" style="margin:0 0 4px">&nbsp;</p>
 <div class="bar"><button type="button" class="btn danger" id="rDel">Delete</button><div><button type="button" class="btn ghost" id="rCancel">Cancel</button><button class="btn" id="rSave">Save</button></div></div>
 </form>
@@ -458,10 +458,10 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 <dialog id="evDlg">
 <form method="dialog" id="evForm">
 <h2 id="eTitle">Add event</h2>
-<div class="one"><label>Description<input id="e_desc" class="big" required placeholder="e.g. Club championship"></label></div>
+<div class="one"><label>Description<input id="e_desc" class="big" required placeholder="Example Club championship"></label></div>
 <div class="one"><label>Date<input id="e_date" class="narrow" type="date" required></label></div>
-<div class="one"><label>Course (optional)<input id="e_course" list="courseNames" placeholder="e.g. Royal Oak"></label></div>
-<div class="one"><label>Note (optional)<textarea id="e_note" placeholder="e.g. Tee time 8:40, entry fee paid"></textarea></label></div>
+<div class="one"><label>Course (optional)<input id="e_course" list="courseNames" placeholder="For example Royal Oak"></label></div>
+<div class="one"><label>Note (optional)<textarea id="e_note" placeholder="For example Tee time 8:40, entry fee paid"></textarea></label></div>
 <div class="bar"><button type="button" class="btn danger" id="eDel">Delete</button><div><button type="button" class="btn ghost" id="eCancel">Cancel</button><button class="btn" id="eSave">Save</button></div></div>
 </form>
 </dialog>
@@ -519,7 +519,7 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 <label style="display:block;margin-bottom:6px">Test</label>
 <div class="seg3" role="group" aria-label="Test" id="ntSet"><button type="button" data-v="boys">Boys · 50–210 m</button><button type="button" data-v="girls">Girls · 40–170 m</button></div>
 <div class="one" style="margin-top:14px"><label>Date<input id="nt_date" type="date"></label></div>
-<div class="two"><label>Place (optional)<input id="nt_place" autocomplete="off" placeholder="For example home club"></label><label>Wind (optional)<input id="nt_wind" autocomplete="off" placeholder="For example 3 m/s"></label></div>
+<div class="two"><label>Place (optional)<input id="nt_place" autocomplete="off" placeholder="Example home club"></label><label>Wind (optional)<input id="nt_wind" autocomplete="off" placeholder="Example 3 m/s"></label></div>
 <button type="button" class="btn wide" id="ntGo">Start shot 1</button>
 </div>
 <div id="ntShot" hidden>
@@ -542,9 +542,9 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 <dialog id="memDlg">
 <form method="dialog" id="memForm">
 <h2 id="mTitle">Membership</h2>
-<div class="one"><label>Golf club<input id="m_club" required placeholder="e.g. Royal Oak Golf Club"></label></div>
-<div class="two"><label>Member number (optional)<input id="m_no"></label><label>Membership type<input id="m_type" list="memTypes" placeholder="e.g. Full 7-day"></label></div>
-<div class="two"><label>Member since<input id="m_since" inputmode="numeric" placeholder="e.g. 2019"></label></div>
+<div class="one"><label>Golf club<input id="m_club" required placeholder="For example Royal Oak Golf Club"></label></div>
+<div class="two"><label>Member number (optional)<input id="m_no"></label><label>Membership type<input id="m_type" list="memTypes" placeholder="Example Full 7-day"></label></div>
+<div class="two"><label>Member since<input id="m_since" inputmode="numeric" placeholder="Example 2019"></label></div>
 <div class="one"><label>Renews<input id="m_renew" type="date"></label></div>
 <div class="one"><label style="color:var(--ink)"><input type="checkbox" id="m_home">This is my home club</label></div>
 <div class="bar"><button type="button" class="btn danger" id="mDel">Delete</button><div><button type="button" class="btn ghost" id="mCancel">Cancel</button><button class="btn" id="mSave">Save</button></div></div>
