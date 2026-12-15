@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Golf Stats">
-<meta name="app-version" content="2026-12-14.17">
+<meta name="app-version" content="2026-12-15.2">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -255,6 +255,34 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 .hl input:checked+label{background:var(--green);color:#fff}
 .hl input:focus-visible+label{outline:3px solid var(--flag)}
 .log .tp.u{background:var(--flag);color:#fff}
+.myc{display:flex;gap:10px;overflow-x:auto;padding:2px 0 8px;margin:0 0 18px;scrollbar-width:none}
+.myc button{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:168px;min-height:96px;border-radius:16px;padding:12px 14px;background:var(--turf);display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.3;color:var(--mute)}
+.myc button b{color:var(--ink);font-size:16px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.myc button .km{margin-top:auto;font-weight:600;color:var(--green)}
+.myc button.add{background:none;border:2px dashed var(--line);align-items:center;justify-content:center;color:var(--ink);font-weight:600;font-size:15px;width:120px}
+.myc button:focus-visible{outline:3px solid var(--flag)}
+.near{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin:-4px 0 12px;scrollbar-width:none}
+.near button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;min-height:44px;padding:5px 12px;text-align:left;font-size:13px;line-height:1.2;max-width:200px}
+.near button b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.near button span{color:var(--mute)}
+.near button.mine{background:var(--turf);border-color:var(--turf)}
+.near:empty{display:none}
+.near button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.near button[aria-pressed=true] span{color:#fff;opacity:.8}
+.near button.loc{color:var(--green);font-weight:600;font-size:14px}
+.clist{list-style:none;margin:0;padding:0}
+.clist li{border-bottom:1px solid var(--line)}
+.clist button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;padding:10px 0;min-height:56px}
+.clist button:focus-visible{outline:3px solid var(--flag)}
+.clist b{font-weight:600;line-height:1.25}
+.clist small{display:block;color:var(--mute);font-size:13px}
+.clist .r{text-align:right;font-size:13px;color:var(--mute);white-space:nowrap}
+.clist .on{color:var(--green);font-weight:700}
+.tees{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 8px}
+.tees th,.tees td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+.tees th{color:var(--mute);font-weight:600;font-size:12.5px}
+.tees td.n,.tees th.n{text-align:right}
+.lay{margin:14px 0 2px;font-size:15px}
 .banner{background:var(--flag);color:#fff;padding-top:12px;padding-bottom:12px;font-size:15px;font-weight:500}
 .banner[hidden]{display:none}
 .sync{font-size:13px;color:var(--mute);text-align:center;margin-top:28px}
@@ -313,14 +341,14 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 <button type="button" class="btn ghost" id="pEdit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>Edit</button></div>
 <form id="pForm" autocomplete="on"><fieldset class="grid" id="pFs" disabled>
 <label>Full name<input id="p_name" name="name" autocomplete="name"></label>
-<label>Handicap index<input id="p_hcp" name="hcp" inputmode="decimal" placeholder="e.g. 14.2 or +1.3"></label>
-<label>Handicap ID<input id="p_hcpId" name="hcpId" placeholder="e.g. CDH or GHIN number" inputmode="numeric"></label>
+<label>Handicap index<input id="p_hcp" name="hcp" inputmode="decimal" placeholder="For example 14.2 or +1.3"></label>
+<label>Handicap ID<input id="p_hcpId" name="hcpId" placeholder="For example CDH or GHIN number" inputmode="numeric"></label>
 <label>Plays<select id="p_hand" name="hand"><option value="">–</option><option>Right-handed</option><option>Left-handed</option></select></label>
 <label>Date of birth<input id="p_dob" name="dob" type="date"></label>
 <label>Mobile<input id="p_phone" name="phone" type="tel" autocomplete="tel"></label>
 <label>Email<input id="p_email" name="email" type="email" autocomplete="email"></label>
-<label>Ball<input id="p_ball" name="ball" placeholder="e.g. Pro V1, No. 3"></label>
-<label>Glove size<input id="p_glove" name="glove" placeholder="e.g. Men's ML"></label>
+<label>Ball<input id="p_ball" name="ball" placeholder="For example Pro V1, No. 3"></label>
+<label>Glove size<input id="p_glove" name="glove" placeholder="For example Men's ML"></label>
 </fieldset>
 <div class="vbar" id="pBar" hidden><button type="button" class="btn" id="pSave">Save</button><button type="button" class="btn ghost" id="pCancel">Cancel</button></div>
 </form>
@@ -336,7 +364,7 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 <div class="row" style="margin-top:16px"><button class="btn" id="addClub">Add club</button><button class="btn ghost share" id="shareDist" hidden>Share as PDF</button></div>
 <div class="conv">
 <h3>Metres and yards converter</h3>
-<div class="cv"><label>Metres<input id="cvM" inputmode="decimal" placeholder="e.g. 150"></label><span aria-hidden="true">=</span><label>Yards<input id="cvY" inputmode="decimal" placeholder="e.g. 164"></label></div>
+<div class="cv"><label>Metres<input id="cvM" inputmode="decimal" placeholder="Example 150"></label><span aria-hidden="true">=</span><label>Yards<input id="cvY" inputmode="decimal" placeholder="Example 164"></label></div>
 <p class="sub" id="cvNear"></p>
 </div>
 </section>
@@ -360,6 +388,8 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 
 <section id="rounds" class="pad">
 <div class="row"><div><h2>Rounds</h2><p class="sub">Tap a round to edit it</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost share" id="shareRounds" hidden>Share as PDF</button><button class="btn" id="addRound">Log a round</button></div></div>
+<div class="row" style="margin:6px 0 8px"><h3 style="margin:0;font-size:20px">My courses</h3><span class="sub" id="mycNote" style="margin:0"></span></div>
+<div class="myc" id="myCourses"></div>
 <div class="stats"><div>Rounds played<b id="sN">0</b><small id="sN2">&nbsp;</small></div><div>Average to par<b id="sAvg">–</b><small id="sAvg2">&nbsp;</small></div><div class="best">Best round<b id="sBest">–</b><small id="sBest2">&nbsp;</small></div><div>Greens in regulation<b id="sGir">–</b><small id="sGir2">&nbsp;</small></div><div>Eagles<b id="sEag">–</b><small id="sEag2">&nbsp;</small></div><div>Birdies<b id="sBird">–</b><small id="sBird2">&nbsp;</small></div><div>Pars<b id="sPars">–</b><small id="sPars2">&nbsp;</small></div><div>Bogeys<b id="sBog">–</b><small id="sBog2">&nbsp;</small></div><div>Double bogey or worse<b id="sDbl">–</b><small id="sDbl2">&nbsp;</small></div></div>
 <ul class="log" id="roundList"></ul>
 </section>
@@ -378,7 +408,7 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 <dialog id="clubDlg">
 <form method="dialog" id="clubForm">
 <h2 id="cTitle">Edit club</h2>
-<div class="two"><label>Club<input id="c_name" required placeholder="For example 7 iron" list="clubNames"></label><label>Loft (°)<input id="c_loft" inputmode="decimal"></label></div>
+<div class="two"><label>Club<input id="c_name" required placeholder="Example 7 iron" list="clubNames"></label><label>Loft (°)<input id="c_loft" inputmode="decimal"></label></div>
 <div class="two"><label>Carry (<span class="u">yd</span>)<input id="c_carry" inputmode="numeric"></label><label>Total (<span class="u">yd</span>)<input id="c_total" inputmode="numeric"></label></div>
 <div class="one"><label style="color:var(--ink)"><input type="checkbox" id="c_wedge">Wedge: add part-swing distances</label></div>
 <div class="two wp" id="wp"><label>Half swing (<span class="u">yd</span>)<input id="c_half" inputmode="numeric"></label><label>¾ swing (<span class="u">yd</span>)<input id="c_tq" inputmode="numeric"></label></div>
@@ -391,28 +421,47 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 <dialog id="roundDlg">
 <form method="dialog" id="roundForm">
 <h2 id="rTitle">Log a round</h2>
-<div class="one"><label>Course<input id="r_course" class="big" required list="courseNames" placeholder="e.g. Royal Oak"></label></div>
+<div class="one"><label>Course<input id="r_course" class="big" required list="courseNames" placeholder="Type a name or pick below" autocomplete="off"></label></div>
+<div class="near" id="r_near" aria-label="Your courses and courses near you"></div>
 <div class="one"><label>Date<input id="r_date" class="narrow" type="date" required></label></div>
 <div class="hl" role="radiogroup" aria-label="Holes"><input type="radio" name="holes" id="h18" value="18" checked><label for="h18">18 holes</label><input type="radio" name="holes" id="hF" value="front"><label for="hF">Front 9</label><input type="radio" name="holes" id="hB" value="back"><label for="hB">Back 9</label></div>
-<div class="two"><label>Score<input id="r_score" inputmode="numeric" required placeholder="e.g. 86"></label><label>Course par<input id="r_par" inputmode="numeric" placeholder="e.g. 72"></label></div>
-<div class="two"><label>Course rating (optional)<input id="r_cr" inputmode="decimal" placeholder="e.g. 71.4"></label></div>
-<div class="one"><label>Greens in regulation (optional)<input id="r_gir" inputmode="numeric" placeholder="e.g. 7"></label></div>
-<div class="two"><label>Eagles or better (optional)<input id="r_eag" inputmode="numeric" placeholder="e.g. 0"></label><label>Birdies (optional)<input id="r_bird" inputmode="numeric" placeholder="e.g. 1"></label></div>
-<div class="two"><label>Pars (optional)<input id="r_par4" inputmode="numeric" placeholder="e.g. 8"></label><label>Bogeys (optional)<input id="r_bog" inputmode="numeric" placeholder="e.g. 6"></label></div>
-<div class="two"><label>Double bogey or worse (optional)<input id="r_dbl" inputmode="numeric" placeholder="e.g. 2"></label></div>
+<div class="one" id="r_teeBox" hidden><label>Tee<select id="r_tee"></select></label><p class="sub" id="r_teeNote" style="font-size:13px;margin:4px 0 0"></p></div>
+<div class="two"><label>Score<input id="r_score" inputmode="numeric" required placeholder="Example 86"></label><label>Course par<input id="r_par" inputmode="numeric" placeholder="Example 72"></label></div>
+<div class="two"><label>Course rating (optional)<input id="r_cr" inputmode="decimal" placeholder="Example 71.4"></label><label>Slope (optional)<input id="r_slope" inputmode="numeric" placeholder="Example 131"></label></div>
+<div class="one"><label>Greens in regulation (optional)<input id="r_gir" inputmode="numeric" placeholder="For example 7"></label></div>
+<div class="two"><label>Eagles or better (optional)<input id="r_eag" inputmode="numeric" placeholder="For example 0"></label><label>Birdies (optional)<input id="r_bird" inputmode="numeric" placeholder="For example 1"></label></div>
+<div class="two"><label>Pars (optional)<input id="r_par4" inputmode="numeric" placeholder="For example 8"></label><label>Bogeys (optional)<input id="r_bog" inputmode="numeric" placeholder="For example 6"></label></div>
+<div class="two"><label>Double bogey or worse (optional)<input id="r_dbl" inputmode="numeric" placeholder="For example 2"></label></div>
 <p class="sub" id="r_to" style="margin:0 0 4px">&nbsp;</p>
 <div class="bar"><button type="button" class="btn danger" id="rDel">Delete</button><div><button type="button" class="btn ghost" id="rCancel">Cancel</button><button class="btn" id="rSave">Save</button></div></div>
 </form>
 </dialog>
 <datalist id="courseNames"></datalist>
 
+<dialog id="cAddDlg" class="vd">
+<div class="vh"><h2>Add a course</h2><button type="button" class="btn ghost" id="caClose">Done</button></div>
+<div class="one"><label>Search<input id="ca_q" type="search" placeholder="Course, club or town" autocomplete="off"></label></div>
+<div class="near" id="ca_loc"></div>
+<p class="sub" id="ca_info" style="margin:0 0 6px;font-size:13px"></p>
+<ul class="clist" id="ca_list"></ul>
+<div id="ca_own" style="margin-top:14px"></div>
+</dialog>
+
+<dialog id="cDlg">
+<h2 id="cd_name">Course</h2>
+<p class="sub" id="cd_addr" style="margin:-8px 0 10px"></p>
+<p id="cd_last" style="margin:0 0 10px;font-size:15px"></p>
+<div id="cd_tees"></div>
+<div class="bar"><button type="button" class="btn danger" id="cdDel">Remove</button><div><button type="button" class="btn ghost" id="cdClose">Close</button><button type="button" class="btn" id="cdLog">Log a round here</button></div></div>
+</dialog>
+
 <dialog id="evDlg">
 <form method="dialog" id="evForm">
 <h2 id="eTitle">Add event</h2>
-<div class="one"><label>Description<input id="e_desc" class="big" required placeholder="e.g. Club championship"></label></div>
+<div class="one"><label>Description<input id="e_desc" class="big" required placeholder="Example Club championship"></label></div>
 <div class="one"><label>Date<input id="e_date" class="narrow" type="date" required></label></div>
-<div class="one"><label>Course (optional)<input id="e_course" list="courseNames" placeholder="e.g. Royal Oak"></label></div>
-<div class="one"><label>Note (optional)<textarea id="e_note" placeholder="e.g. Tee time 8:40, entry fee paid"></textarea></label></div>
+<div class="one"><label>Course (optional)<input id="e_course" list="courseNames" placeholder="For example Royal Oak"></label></div>
+<div class="one"><label>Note (optional)<textarea id="e_note" placeholder="For example Tee time 8:40, entry fee paid"></textarea></label></div>
 <div class="bar"><button type="button" class="btn danger" id="eDel">Delete</button><div><button type="button" class="btn ghost" id="eCancel">Cancel</button><button class="btn" id="eSave">Save</button></div></div>
 </form>
 </dialog>
@@ -470,7 +519,7 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 <label style="display:block;margin-bottom:6px">Test</label>
 <div class="seg3" role="group" aria-label="Test" id="ntSet"><button type="button" data-v="boys">Boys · 50–210 m</button><button type="button" data-v="girls">Girls · 40–170 m</button></div>
 <div class="one" style="margin-top:14px"><label>Date<input id="nt_date" type="date"></label></div>
-<div class="two"><label>Place (optional)<input id="nt_place" autocomplete="off" placeholder="For example home club"></label><label>Wind (optional)<input id="nt_wind" autocomplete="off" placeholder="For example 3 m/s"></label></div>
+<div class="two"><label>Place (optional)<input id="nt_place" autocomplete="off" placeholder="Example home club"></label><label>Wind (optional)<input id="nt_wind" autocomplete="off" placeholder="Example 3 m/s"></label></div>
 <button type="button" class="btn wide" id="ntGo">Start shot 1</button>
 </div>
 <div id="ntShot" hidden>
@@ -493,9 +542,9 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 <dialog id="memDlg">
 <form method="dialog" id="memForm">
 <h2 id="mTitle">Membership</h2>
-<div class="one"><label>Golf club<input id="m_club" required placeholder="e.g. Royal Oak Golf Club"></label></div>
-<div class="two"><label>Member number (optional)<input id="m_no"></label><label>Membership type<input id="m_type" list="memTypes" placeholder="e.g. Full 7-day"></label></div>
-<div class="two"><label>Member since<input id="m_since" inputmode="numeric" placeholder="e.g. 2019"></label></div>
+<div class="one"><label>Golf club<input id="m_club" required placeholder="For example Royal Oak Golf Club"></label></div>
+<div class="two"><label>Member number (optional)<input id="m_no"></label><label>Membership type<input id="m_type" list="memTypes" placeholder="Example Full 7-day"></label></div>
+<div class="two"><label>Member since<input id="m_since" inputmode="numeric" placeholder="Example 2019"></label></div>
 <div class="one"><label>Renews<input id="m_renew" type="date"></label></div>
 <div class="one"><label style="color:var(--ink)"><input type="checkbox" id="m_home">This is my home club</label></div>
 <div class="bar"><button type="button" class="btn danger" id="mDel">Delete</button><div><button type="button" class="btn ghost" id="mCancel">Cancel</button><button class="btn" id="mSave">Save</button></div></div>
@@ -512,9 +561,9 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const LS='golfstats.v1';
 const uid6=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-let S={profile:{},settings:{units:'yd'},clubs:{},mems:{},rounds:{},events:{},practice:{}};
+let S={profile:{},settings:{units:'yd'},clubs:{},mems:{},rounds:{},events:{},practice:{},courses:{}};
 try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j)S=Object.assign(S,j)}catch(e){}
-S.rounds=S.rounds||{};S.events=S.events||{};S.practice=S.practice||{};
+S.rounds=S.rounds||{};S.events=S.events||{};S.practice=S.practice||{};S.courses=S.courses||{};
 const STANDALONE=!window.claude&&!/claude/i.test(location.hostname);
 /* every save goes to localStorage and, on the app's own site, to a second copy in IndexedDB */
 let mirT=null;
@@ -537,7 +586,7 @@ function put(id,obj){
     if(id in queued){const q=queued[id];delete queued[id];put(id,q)}
   });
 }
-const putClub=c=>put('c_'+c.id,c), putMem=m=>put('m_'+m.id,m), putRound=r=>put('r_'+r.id,r), putEv=e=>put('e_'+e.id,e), putP=x=>put('p_'+x.id,x);
+const putClub=c=>put('c_'+c.id,c), putMem=m=>put('m_'+m.id,m), putRound=r=>put('r_'+r.id,r), putEv=e=>put('e_'+e.id,e), putP=x=>put('p_'+x.id,x), putK=x=>put('k_'+x.id,x);
 
 /* ---------- units ---------- */
 const U=()=>S.settings.units||'yd';
@@ -728,44 +777,179 @@ function renderRounds(){
   $('sEag').textContent=eg.length?egt:'–';
   $('sEag2').textContent=eg.length?`${(egt/eg.length).toFixed(1)} per round`:'Add eagles when you log';
   $('roundList').innerHTML=all.length?all.map(r=>{const t=toPar(r);
-    return `<li><button data-id="${esc(r.id)}"><span class="co">${esc(r.course)}<small>${esc(fmtDate(r.date))}${is9(r)?` · ${HL[H(r)]}`:''}${r.par?` · par ${esc(r.par)}`:''}${r.cr?` · CR ${esc(r.cr)}`:''}${r.gir!=null?` · GIR ${esc(r.gir)}/${is9(r)?9:18}`:''}${r.eag?` · ${esc(r.eag)} eagle${r.eag>1?'s':''}`:''}${r.bird?` · ${esc(r.bird)} birdie${r.bird>1?'s':''}`:''}${r.pars?` · ${esc(r.pars)} par${r.pars>1?'s':''}`:''}${r.bog?` · ${esc(r.bog)} bogey${r.bog>1?'s':''}`:''}${r.dbl?` · ${esc(r.dbl)} double+`:''}</small></span><span class="sc">${esc(r.score)}</span><span class="tp${t!=null&&t<=0?' u':''}">${esc(sgn(t))}</span></button></li>`}).join('')
+    return `<li><button data-id="${esc(r.id)}"><span class="co">${esc(r.course)}<small>${esc(fmtDate(r.date))}${is9(r)?` · ${HL[H(r)]}`:''}${r.par?` · par ${esc(r.par)}`:''}${r.tee?` · tee ${esc(String(r.tee).split(' · ')[0])}`:''}${r.cr?` · CR ${esc(r.cr)}`:''}${r.slope?` · slope ${esc(r.slope)}`:''}${r.gir!=null?` · GIR ${esc(r.gir)}/${is9(r)?9:18}`:''}${r.eag?` · ${esc(r.eag)} eagle${r.eag>1?'s':''}`:''}${r.bird?` · ${esc(r.bird)} birdie${r.bird>1?'s':''}`:''}${r.pars?` · ${esc(r.pars)} par${r.pars>1?'s':''}`:''}${r.bog?` · ${esc(r.bog)} bogey${r.bog>1?'s':''}`:''}${r.dbl?` · ${esc(r.dbl)} double+`:''}</small></span><span class="sc">${esc(r.score)}</span><span class="tp${t!=null&&t<=0?' u':''}">${esc(sgn(t))}</span></button></li>`}).join('')
     :`<li class="empty" style="border:0"><p>Log your first round: date, course, score and par.</p></li>`;
   $('roundList').querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>openRound(b.dataset.id));
-  const names=[...new Set([...all.map(r=>r.course),...mems().map(m=>m.club)])].filter(Boolean);
+  updNames();renderMyCourses();
+}
+/* ---------- course list: courses.json is built from the spreadsheet in data/ ---------- */
+let CL=[],CLbyId={},CLbyName={},CLbuilt='';
+const lc=s=>String(s??'').trim().toLowerCase();
+function loadCourses(){
+  fetch('courses.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
+    if(!j||!Array.isArray(j.courses))return;
+    CL=j.courses.filter(c=>c&&c.id&&c.name);CLbyId={};CLbyName={};CLbuilt=j.built||'';
+    CL.forEach(c=>{CLbyId[c.id]=c;CLbyName[lc(c.name)]=c});
+    renderMyCourses();updNames();
+    if($('roundDlg').open){roundNear();const v=$('r_tee').value;buildTees(dataFor($('r_course').value));setTee(v)}
+    if($('cAddDlg').open)caList();
+  }).catch(()=>{})}
+const myCourses=()=>Object.values(S.courses||{});
+const myFor=name=>{const n=lc(name);return n?myCourses().find(m=>lc(m.name)===n||(m.cid&&lc(CLbyId[m.cid]?.name)===n)):null};
+const dataFor=name=>{const n=lc(name);if(!n)return null;const m=myFor(name);return (m?.cid&&CLbyId[m.cid])||CLbyName[n]||null};
+const cName=m=>CLbyId[m.cid]?.name||m.name;
+function updNames(){
+  const names=[...new Set([...rounds().map(r=>r.course),...myCourses().map(cName),...mems().map(m=>m.club),...CL.map(c=>c.name)])].filter(Boolean);
   $('courseNames').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
 }
-let rEditing=null;
+/* where you are: asked once, then refreshed quietly; kept on this phone only (not in backups) */
+let here=null;try{here=JSON.parse(localStorage.getItem('golfstats.loc')||'null')}catch(e){}
+const locOk=()=>{try{return localStorage.getItem('golfstats.locOk')==='1'}catch(e){return false}};
+function locate(cb){
+  if(!navigator.geolocation){cb&&cb(false);return}
+  navigator.geolocation.getCurrentPosition(p=>{here={lat:p.coords.latitude,lng:p.coords.longitude,t:Date.now()};
+    try{localStorage.setItem('golfstats.loc',JSON.stringify(here));localStorage.setItem('golfstats.locOk','1')}catch(e){}
+    renderMyCourses();cb&&cb(true)},
+    e=>{if(e&&e.code===1){try{localStorage.removeItem('golfstats.locOk')}catch(x){}}cb&&cb(false)},
+    {maximumAge:600000,timeout:15000,enableHighAccuracy:false})}
+function dist(c){if(!here||!c||c.lat==null||c.lng==null)return null;
+  const R=6371,r=Math.PI/180,dLa=(c.lat-here.lat)*r,dLo=(c.lng-here.lng)*r;
+  const a=Math.sin(dLa/2)**2+Math.cos(here.lat*r)*Math.cos(c.lat*r)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(a))}
+const kmTxt=d=>d==null?'':d<10?d.toFixed(1).replace(/\.0$/,'')+' km':Math.round(d)+' km';
+const place=c=>c?[c.city||c.kommune,c.holes?c.holes+' holes':''].filter(Boolean).join(' · '):'';
+const lastAt=name=>{const n=lc(name);return rounds().find(r=>lc(r.course)===n)};
+const gTxt=g=>g==='M'?'Men':g==='W'?'Women':'';
+const teeKey=t=>[t.layout||'',t.tee,t.g||''].join('|');
+const teeShort=t=>`${t.tee}${t.g?' '+gTxt(t.g):''}${t.layout?' · '+t.layout:''}`;
+
+function renderMyCourses(){
+  const ms=myCourses().map(m=>{const d=CLbyId[m.cid];const l=lastAt(cName(m));return {m,d,k:dist(d),l}});
+  ms.sort((a,b)=>here&&(a.k!=null||b.k!=null)?(a.k??1e9)-(b.k??1e9):String(b.l?.date||'').localeCompare(String(a.l?.date||''))||cName(a.m).localeCompare(cName(b.m)));
+  $('mycNote').textContent=ms.length?(here?'Nearest first':'Last played first'):'';
+  $('myCourses').innerHTML=ms.map(({m,d,k,l})=>`<button data-k="${esc(m.id)}"><b>${esc(cName(m))}</b><span>${esc(place(d)||'Your own course')}</span>${l?`<span>Last: ${esc(fmtDate(l.date))}${l.tee?' · tee '+esc(l.tee):''}</span>`:''}${k!=null?`<span class="km">${esc(kmTxt(k))}</span>`:''}</button>`).join('')
+    +`<button class="add" id="mycAdd">+ Add course</button>`;
+  $('myCourses').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>openCourse(b.dataset.k));
+  $('mycAdd').onclick=openAddCourse;
+}
+
+/* add a course: search the list, nearest first when location is known */
+function openAddCourse(){$('ca_q').value='';caList();$('cAddDlg').showModal();if(locOk())locate(()=>caList())}
+function caList(){
+  const q=lc($('ca_q').value),mine=new Set(myCourses().map(m=>m.cid).filter(Boolean));
+  let xs=CL.filter(c=>!q||[c.name,c.club,c.city,c.kommune,c.address].some(v=>lc(v).includes(q)));
+  if(here)xs=xs.map(c=>({c,k:dist(c)})).sort((a,b)=>(a.k??1e9)-(b.k??1e9)).map(x=>x.c);
+  $('ca_loc').innerHTML=!here&&navigator.geolocation?`<button class="loc" id="caLoc">Show courses near me</button>`:'';
+  if($('caLoc'))$('caLoc').onclick=()=>{$('caLoc').textContent='Finding you…';locate(ok=>{if(!ok)$('ca_info').textContent='Location is off for this app. You can still search by name.';caList()})};
+  if(!CL.length)$('ca_info').textContent=navigator.onLine?'Loading the course list…':'The course list needs internet the first time.';
+  else if(!$('ca_info').textContent.startsWith('Location'))$('ca_info').textContent=`${xs.length} of ${CL.length} courses${here?', nearest first':''}. Tap to add or remove.`;
+  $('ca_list').innerHTML=xs.slice(0,q?200:here?40:200).map(c=>{const on=mine.has(c.id),k=dist(c);
+    return `<li><button data-c="${esc(c.id)}"><span><b>${esc(c.name)}</b><small>${esc([c.club,c.city||c.kommune].filter(Boolean).join(' · '))}${c.tees?' · has tee ratings':''}</small></span><span class="r">${on?'<span class="on">✓ Added</span><br>':''}${esc(kmTxt(k))}</span></button></li>`}).join('');
+  $('ca_list').querySelectorAll('button[data-c]').forEach(b=>b.onclick=()=>{const c=CLbyId[b.dataset.c];const m=myCourses().find(x=>x.cid===c.id);
+    if(m){delete S.courses[m.id];put('k_'+m.id,null);toast(`${c.name} removed from My courses`,()=>{S.courses[m.id]=m;putK(m);renderMyCourses();caList()})}
+    else{const n={id:c.id,cid:c.id,name:c.name,added:Date.now()};S.courses[n.id]=n;putK(n)}
+    renderMyCourses();caList()});
+  const exact=CL.some(c=>lc(c.name)===q)||myCourses().some(m=>lc(cName(m))===q);
+  $('ca_own').innerHTML=q&&!exact?`<p class="sub" style="font-size:13px;margin:0 0 6px">Not on the list? Add it as your own course. Par, rating and slope you enter are remembered for it.</p><button class="btn ghost" id="caOwn">Add “${esc($('ca_q').value.trim())}”</button>`:'';
+  if($('caOwn'))$('caOwn').onclick=()=>{const n={id:'x'+uid6(),cid:null,name:$('ca_q').value.trim(),added:Date.now()};S.courses[n.id]=n;putK(n);renderMyCourses();$('cAddDlg').close();toast(`${n.name} added to My courses`)};
+}
+$('ca_q').oninput=caList;
+$('caClose').onclick=()=>$('cAddDlg').close();
+
+/* one of my courses: address, last round, tee ratings */
+let cOpen=null;
+function openCourse(id){
+  const m=S.courses[id];if(!m)return;cOpen=id;const d=CLbyId[m.cid],k=dist(d),l=lastAt(cName(m));
+  $('cd_name').textContent=cName(m);
+  $('cd_addr').textContent=d?[[d.address,[d.postal,d.city].filter(Boolean).join(' ')].filter(Boolean).join(', '),d.club,kmTxt(k)?kmTxt(k)+' away':''].filter(Boolean).join(' · '):'Your own course';
+  $('cd_last').innerHTML=l?`Last played ${esc(fmtDate(l.date))}${l.tee?' · tee '+esc(l.tee):''}${l.par?' · par '+esc(l.par):''}${l.cr?' · CR '+esc(l.cr):''}${l.slope?' · slope '+esc(l.slope):''}`:'<span class="sub">No rounds here yet.</span>';
+  const ts=d?.tees||[];
+  if(ts.length){const lays=[...new Set(ts.map(t=>t.layout||''))];
+    $('cd_tees').innerHTML=lays.map(L=>`${lays.length>1||L?`<h3 class="lay">${esc(L||'Course')}</h3>`:''}<table class="tees"><tr><th>Tee</th><th></th><th class="n">Par</th><th class="n">CR</th><th class="n">Slope</th></tr>${ts.filter(t=>(t.layout||'')===L).map(t=>`<tr><td>${esc(t.tee)}</td><td>${esc(gTxt(t.g))}</td><td class="n">${esc(t.par??'')}</td><td class="n">${esc(t.cr??'')}</td><td class="n">${esc(t.slope??'')}</td></tr>`).join('')}</table>`).join('')
+      +(ts.some(t=>t.status==='expired')?'<p class="sub" style="font-size:13px">Some of these tables are past their end date on the club site.</p>':'');
+  }else $('cd_tees').innerHTML=`<p class="sub" style="font-size:14px">No tee ratings in the course list yet. What you enter when you log a round here is remembered for next time.</p>`;
+  $('cDlg').showModal();
+}
+$('cdClose').onclick=()=>$('cDlg').close();
+$('cdLog').onclick=()=>{const m=S.courses[cOpen];$('cDlg').close();openRound(null,m?cName(m):'')};
+$('cdDel').onclick=()=>{const m=S.courses[cOpen];if(!m)return;delete S.courses[m.id];put('k_'+m.id,null);$('cDlg').close();renderMyCourses();
+  toast(`${cName(m)} removed from My courses`,()=>{S.courses[m.id]=m;putK(m);renderMyCourses()})};
+
+/* ---------- log a round ---------- */
+let rEditing=null,rTouched=false;
 function showTo(){const sc=parseInt($('r_score').value),p=parseInt($('r_par').value);
-  $('r_to').textContent=!isNaN(sc)&&!isNaN(p)?`Score to par: ${sgn(sc-p)}`:' '}
-function openRound(id){
-  const r=id?S.rounds[id]:null;rEditing=id||null;
+  $('r_to').textContent=!isNaN(sc)&&!isNaN(p)?`Score to par: ${sgn(sc-p)}`:' '}
+let rTees=[];
+function buildTees(d){
+  rTees=d?.tees||[];
+  $('r_teeBox').hidden=!rTees.length;
+  if(!rTees.length){$('r_tee').innerHTML='';$('r_teeNote').textContent='';return}
+  const lays=[...new Set(rTees.map(t=>t.layout||''))];
+  const opt=t=>`<option value="${esc(teeKey(t))}">${esc(t.tee)}${t.g?' · '+gTxt(t.g):''} · ${[t.par!=null?'par '+t.par:'',t.cr!=null?'CR '+t.cr:'',t.slope!=null?'slope '+t.slope:''].filter(Boolean).join(' · ')}${t.status==='expired'?' (old table)':''}</option>`;
+  $('r_tee').innerHTML='<option value="">Choose tee</option>'+(lays.length>1?lays.map(L=>`<optgroup label="${esc(L||'Course')}">${rTees.filter(t=>(t.layout||'')===L).map(opt).join('')}</optgroup>`).join(''):rTees.map(opt).join(''));
+}
+const findTee=k=>rTees.find(t=>teeKey(t)===k)||null;
+function setTee(k){$('r_tee').value=findTee(k)?k:'';teeNote()}
+function teeNote(){const t=findTee($('r_tee').value);
+  $('r_teeNote').textContent=t&&getH()!=='18'?'The ratings in the list are for 18 holes, so only slope was filled in. Add the 9-hole par and rating if you have them.':''}
+function applyTee(){const t=findTee($('r_tee').value);if(!t){teeNote();return}
+  if(getH()==='18'){$('r_par').value=t.par??'';$('r_cr').value=t.cr??''}
+  $('r_slope').value=t.slope??'';teeNote();showTo()}
+$('r_tee').onchange=applyTee;
+/* chips under the course field: my courses, then the nearest courses in the list */
+function roundNear(){
+  const cur=lc($('r_course').value);
+  const mine=myCourses().map(m=>({n:cName(m),d:CLbyId[m.cid],mine:true}));
+  mine.forEach(x=>x.k=dist(x.d));if(here)mine.sort((a,b)=>(a.k??1e9)-(b.k??1e9));
+  const ids=new Set(myCourses().map(m=>m.cid));
+  const near=here?CL.filter(c=>!ids.has(c.id)&&c.lat!=null).map(c=>({n:c.name,d:c,k:dist(c)})).sort((a,b)=>a.k-b.k).slice(0,6):[];
+  const xs=[...mine,...near];
+  $('r_near').innerHTML=(!here&&navigator.geolocation&&CL.length?`<button type="button" class="loc" id="rLoc">Courses near me</button>`:'')
+    +xs.map(x=>`<button type="button" class="${x.mine?'mine':''}" data-n="${esc(x.n)}" aria-pressed="${lc(x.n)===cur}"><b>${x.mine?'★ ':''}${esc(x.n)}</b><span>${esc(x.k!=null?kmTxt(x.k):x.d?.city||'My course')}</span></button>`).join('');
+  $('r_near').querySelectorAll('button[data-n]').forEach(b=>b.onclick=()=>{$('r_course').value=b.dataset.n;rTouched=true;fillPar();roundNear()});
+  const sel=$('r_near').querySelector('[aria-pressed=true]');if(sel)$('r_near').scrollLeft=Math.max(0,sel.offsetLeft-$('r_near').offsetLeft-16);
+  if($('rLoc'))$('rLoc').onclick=()=>{$('rLoc').textContent='Finding you…';locate(ok=>{roundNear();if(!ok)toast('Location is off for this app, so nearby courses cannot be shown')})};
+}
+function openRound(id,course){
+  const r=id?S.rounds[id]:null;rEditing=id||null;rTouched=!!(r||course);
   $('rTitle').textContent=r?'Edit round':'Log a round';
   const last=rounds()[0];
-  $('r_date').value=r?.date||today();$('r_course').value=r?.course||last?.course||mems().find(m=>m.home)?.club||'';
-  setH(r?H(r):'18');$('r_score').value=r?.score??'';$('r_par').value=r?.par??'';$('r_cr').value=r?.cr??'';$('r_gir').value=r?.gir??'';$('r_bird').value=r?.bird??'';$('r_eag').value=r?.eag??'';$('r_bog').value=r?.bog??'';$('r_par4').value=r?.pars??'';$('r_dbl').value=r?.dbl??'';if(!r)fillPar();
-  $('rDel').hidden=!r;showTo();$('roundDlg').showModal();
+  $('r_date').value=r?.date||today();$('r_course').value=r?.course||course||last?.course||mems().find(m=>m.home)?.club||'';
+  setH(r?H(r):'18');$('r_score').value=r?.score??'';$('r_par').value=r?.par??'';$('r_cr').value=r?.cr??'';$('r_slope').value=r?.slope??'';$('r_gir').value=r?.gir??'';$('r_bird').value=r?.bird??'';$('r_eag').value=r?.eag??'';$('r_bog').value=r?.bog??'';$('r_par4').value=r?.pars??'';$('r_dbl').value=r?.dbl??'';
+  if(r){buildTees(dataFor(r.course));setTee(r.teeKey||'')}else fillPar();
+  $('rDel').hidden=!r;showTo();roundNear();$('roundDlg').showModal();
+  if(locOk())locate(()=>{if(!$('roundDlg').open)return;
+    /* standing at a course: pick it, unless the course was already chosen */
+    if(!rTouched&&!rEditing){const all=[...myCourses().map(m=>CLbyId[m.cid]).filter(Boolean),...CL].map(c=>({c,k:dist(c)})).filter(x=>x.k!=null).sort((a,b)=>a.k-b.k);
+      if(all[0]&&all[0].k<2&&lc(all[0].c.name)!==lc($('r_course').value)){$('r_course').value=all[0].c.name;fillPar()}}
+    roundNear()});
 }
-function fillPar(){const c=$('r_course').value.trim().toLowerCase(),h=getH();
-  const m=rounds().find(r=>String(r.course).toLowerCase()===c&&r.par&&H(r)===h);
-  if(m){$('r_par').value=m.par}else{const f=rounds().find(r=>String(r.course).toLowerCase()===c&&r.par&&!is9(r));$('r_par').value=f?(h==='18'?f.par:''):''}
-  const k=rounds().find(r=>String(r.course).toLowerCase()===c&&r.cr&&H(r)===h);$('r_cr').value=k?k.cr:'';
+/* fill par, rating, slope and tee from the last round at this course with the same holes */
+function fillPar(){const name=$('r_course').value,c=lc(name),h=getH();
+  buildTees(dataFor(name));
+  const m=rounds().find(r=>lc(r.course)===c&&H(r)===h&&(r.par||r.cr||r.slope||r.teeKey));
+  if(m){$('r_par').value=m.par??'';$('r_cr').value=m.cr??'';$('r_slope').value=m.slope??'';setTee(m.teeKey||'')}
+  else{const f=rounds().find(r=>lc(r.course)===c&&r.par&&!is9(r));$('r_par').value=f?(h==='18'?f.par:''):'';$('r_cr').value='';
+    const s=rounds().find(r=>lc(r.course)===c&&r.slope);$('r_slope').value=s&&h!=='18'?s.slope:'';
+    setTee(f?.teeKey||'');if($('r_tee').value)applyTee()}
   showTo()}
-$('r_course').oninput=fillPar;
+$('r_course').oninput=()=>{rTouched=true;fillPar();roundNear()};
 document.querySelectorAll('input[name=holes]').forEach(i=>i.onchange=fillPar);
 $('r_score').oninput=showTo;$('r_par').oninput=showTo;
 $('rCancel').onclick=()=>$('roundDlg').close();
 $('roundForm').onsubmit=e=>{
   e.preventDefault();
-  const crv=parseFloat(String($('r_cr').value).replace(',','.')),score=parseInt($('r_score').value),par=parseInt($('r_par').value),course=$('r_course').value.trim(),date=$('r_date').value;
+  const crv=parseFloat(String($('r_cr').value).replace(',','.')),slv=parseInt($('r_slope').value),score=parseInt($('r_score').value),par=parseInt($('r_par').value),course=$('r_course').value.trim(),date=$('r_date').value;
   if(!course||!date||isNaN(score))return;
   const r=rEditing?{...S.rounds[rEditing]}:{id:uid6(),ts:Date.now()};
   const hn=getH()==='18'?18:9,gi=parseInt($('r_gir').value),bi=parseInt($('r_bird').value),bo=parseInt($('r_bog').value),dd=parseInt($('r_dbl').value),pa=parseInt($('r_par4').value),ea=parseInt($('r_eag').value);
-  Object.assign(r,{date,course,score,par:isNaN(par)?null:par,holes:getH(),cr:isNaN(crv)?null:Math.round(crv*10)/10,gir:isNaN(gi)?null:Math.min(Math.max(gi,0),hn),bird:isNaN(bi)?null:Math.min(Math.max(bi,0),hn),bog:isNaN(bo)?null:Math.min(Math.max(bo,0),hn),dbl:isNaN(dd)?null:Math.min(Math.max(dd,0),hn),pars:isNaN(pa)?null:Math.min(Math.max(pa,0),hn),eag:isNaN(ea)?null:Math.min(Math.max(ea,0),hn)});
+  const t=findTee($('r_tee').value),d=dataFor(course);
+  Object.assign(r,{date,course,score,par:isNaN(par)?null:par,holes:getH(),cr:isNaN(crv)?null:Math.round(crv*10)/10,slope:isNaN(slv)?null:slv,tee:t?teeShort(t):null,teeKey:t?teeKey(t):null,cid:d?.id||null,gir:isNaN(gi)?null:Math.min(Math.max(gi,0),hn),bird:isNaN(bi)?null:Math.min(Math.max(bi,0),hn),bog:isNaN(bo)?null:Math.min(Math.max(bo,0),hn),dbl:isNaN(dd)?null:Math.min(Math.max(dd,0),hn),pars:isNaN(pa)?null:Math.min(Math.max(pa,0),hn),eag:isNaN(ea)?null:Math.min(Math.max(ea,0),hn)});
   S.rounds[r.id]=r;putRound(r);$('roundDlg').close();renderRounds();
 };
 $('rDel').onclick=()=>{const r=S.rounds[rEditing];delete S.rounds[rEditing];put('r_'+r.id,null);$('roundDlg').close();renderRounds();
   toast(`Round at ${r.course} deleted`,()=>{S.rounds[r.id]=r;putRound(r);renderRounds()})};
 $('addRound').onclick=()=>openRound(null);
+loadCourses();
 
 /* ---------- schedule ---------- */
 const evDate=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
@@ -1384,11 +1568,11 @@ $('bkSave').onclick=async()=>{
   finally{$('bkSave').disabled=false}
 };
 function restoreData(d){
-  const old=S,N={profile:{},settings:{units:'yd'},clubs:{},mems:{},rounds:{},events:{},practice:{},...d};
+  const old=S,N={profile:{},settings:{units:'yd'},clubs:{},mems:{},rounds:{},events:{},practice:{},courses:{},...d};
   const write=T=>{S=T;keepLocal();if(dbRef){put('profile',S.profile);put('settings',S.settings);
     Object.values(old.clubs).forEach(c=>S.clubs[c.id]||put('c_'+c.id,null));Object.values(old.mems).forEach(m=>S.mems[m.id]||put('m_'+m.id,null));
-    Object.values(old.rounds).forEach(r=>S.rounds[r.id]||put('r_'+r.id,null));Object.values(old.events).forEach(v=>S.events[v.id]||put('e_'+v.id,null));Object.values(old.practice||{}).forEach(v=>S.practice[v.id]||put('p_'+v.id,null));
-    Object.values(S.clubs).forEach(putClub);Object.values(S.mems).forEach(putMem);Object.values(S.rounds).forEach(putRound);Object.values(S.events).forEach(putEv);Object.values(S.practice).forEach(putP)}
+    Object.values(old.rounds).forEach(r=>S.rounds[r.id]||put('r_'+r.id,null));Object.values(old.events).forEach(v=>S.events[v.id]||put('e_'+v.id,null));Object.values(old.practice||{}).forEach(v=>S.practice[v.id]||put('p_'+v.id,null));Object.values(old.courses||{}).forEach(v=>S.courses[v.id]||put('k_'+v.id,null));
+    Object.values(S.clubs).forEach(putClub);Object.values(S.mems).forEach(putMem);Object.values(S.rounds).forEach(putRound);Object.values(S.events).forEach(putEv);Object.values(S.practice).forEach(putP);Object.values(S.courses).forEach(putK)}
     renderAll()};
   write(N);return()=>write(old);
 }
@@ -1471,7 +1655,7 @@ if(STANDALONE){
   /* if the IndexedDB copy is newer than localStorage (or localStorage was lost), use it */
   idbOpen().then(d=>new Promise(res=>{const q=d.transaction('state').objectStore('state').get('S');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})).then(r=>{
     let lt=0;try{lt=+localStorage.getItem(LS+'.t')||0}catch(e){}
-    if(r&&r.data&&r.saved>lt+1000){S=Object.assign({profile:{},settings:{units:'yd'},clubs:{},mems:{},rounds:{},events:{},practice:{}},r.data);keepLocal();renderAll()}
+    if(r&&r.data&&r.saved>lt+1000){S=Object.assign({profile:{},settings:{units:'yd'},clubs:{},mems:{},rounds:{},events:{},practice:{},courses:{}},r.data);keepLocal();renderAll()}
     else if(!r)keepLocal();
   }).catch(()=>{});
   $('sync').textContent='Saved on this phone. Back up from the Player tab.';
@@ -1509,18 +1693,18 @@ if(!STANDALONE)(async()=>{
           /* account empty: upload what this device already has */
           if(Object.keys(S.profile).length)put('profile',S.profile);
           put('settings',S.settings);
-          Object.values(S.clubs).forEach(putClub);Object.values(S.mems).forEach(putMem);Object.values(S.rounds).forEach(putRound);Object.values(S.events).forEach(putEv);Object.values(S.practice).forEach(putP);
+          Object.values(S.clubs).forEach(putClub);Object.values(S.mems).forEach(putMem);Object.values(S.rounds).forEach(putRound);Object.values(S.events).forEach(putEv);Object.values(S.practice).forEach(putP);Object.values(S.courses).forEach(putK);
           synced=true;clearTimeout(wT);$('warn').hidden=true;$('sync').textContent='Saved to your Claude account, so it is on all your devices';return;
         }
       }
       if(snap.metadata?.fromCache)return;
-      const N={profile:{},settings:{units:'yd'},clubs:{},mems:{},rounds:{},events:{},practice:{}};
+      const N={profile:{},settings:{units:'yd'},clubs:{},mems:{},rounds:{},events:{},practice:{},courses:{}};
       snap.docs.forEach(d=>{const k=d.id,v=d.data();
         if(k==='profile')N.profile={...v};else if(k==='settings')N.settings={...v};
-        else if(k.startsWith('c_'))N.clubs[v.id]={...v};else if(k.startsWith('m_'))N.mems[v.id]={...v};else if(k.startsWith('r_'))N.rounds[v.id]={...v};else if(k.startsWith('e_'))N.events[v.id]={...v};else if(k.startsWith('p_'))N.practice[v.id]={...v}});
+        else if(k.startsWith('c_'))N.clubs[v.id]={...v};else if(k.startsWith('m_'))N.mems[v.id]={...v};else if(k.startsWith('r_'))N.rounds[v.id]={...v};else if(k.startsWith('e_'))N.events[v.id]={...v};else if(k.startsWith('p_'))N.practice[v.id]={...v};else if(k.startsWith('k_'))N.courses[v.id]={...v}});
       if(document.activeElement?.closest?.('#pForm'))N.profile=S.profile;
       /* changes made before the account answered are kept, not overwritten */
-      const BOX={c_:'clubs',m_:'mems',r_:'rounds',e_:'events',p_:'practice'};
+      const BOX={c_:'clubs',m_:'mems',r_:'rounds',e_:'events',p_:'practice',k_:'courses'};
       const local=id=>id==='profile'?S.profile:id==='settings'?S.settings:(S[BOX[id.slice(0,2)]]||{})[id.slice(2)]||null;
       const flush=[...pend].map(id=>[id,local(id)]);pend.clear();
       flush.forEach(([id,v])=>{if(id==='profile'||id==='settings'){N[id]=v;return}const b=N[BOX[id.slice(0,2)]];if(!b)return;if(v)b[id.slice(2)]=v;else delete b[id.slice(2)]});
