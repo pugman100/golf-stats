@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f4d32">
 <title>Golf Stats</title>
-<meta name="claude:search" content="A phone-first golf app with three tabs: a club distance chart (yardage or wedge chart) showing carry and total for every club in the bag with gaps between clubs, a metres-to-yards converter, a round log with date, course, 9 or 18 holes, course rating, score, score to par, greens in regulation, eagles, birdies, pars, bogeys and double bogeys or worse plus a summary of rounds played, average to par and best round, a player profile with handicap index, and golf club membership cards with member numbers. Deep fairway green with a red flag accent, bottom tab bar like an iPhone app. A practice tab runs a step-by-step PEI test: five shots set a target carry, then ten shots try to land on it, scored as average and median percent from the target with a shot map. It also runs the NTG golf test (Trackman wedge and full test): 18 shots to set distances for boys or girls, scored as PEI, distance and direction for wedge and full shots. A swing tab keeps portrait videos of driver, mid-iron, wedge and putter swings with a history of earlier versions to compare side by side. A schedule tab lists upcoming tournaments and training camps with date, course and notes. Both the distance chart and round log can be shared as a PDF. Also known as a yardage book, gapping chart or golf bag card.">
+<meta name="claude:search" content="A phone-first golf app with three tabs: a club distance chart (yardage or wedge chart) showing carry and total for every club in the bag with gaps between clubs, a metres-to-yards converter, a round log with date, course, 9 or 18 holes, course rating, score, score to par, greens in regulation, eagles, birdies, pars, bogeys and double bogeys or worse plus a summary of rounds played, average to par and best round, a player profile with handicap index, and golf club membership cards with member numbers. Deep fairway green with a red flag accent, bottom tab bar like an iPhone app. A practice tab runs a step-by-step PEI test: five shots set a target carry, then ten shots try to land on it, scored as average and median percent from the target with a shot map. It also runs a Distance Control Test (Trackman wedge and full test): 18 shots to set distances for boys or girls, scored as PEI, distance and direction for wedge and full shots. A swing tab keeps portrait videos of driver, mid-iron, wedge and putter swings with a history of earlier versions to compare side by side. A schedule tab lists upcoming tournaments and training camps with date, course and notes. Both the distance chart and round log can be shared as a PDF. Also known as a yardage book, gapping chart or golf bag card.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Golf Stats">
-<meta name="app-version" content="2026-12-15.2">
+<meta name="app-version" content="2026-12-15.3">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -164,6 +164,7 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 .chips button.cmp{outline:2px dashed var(--flag);outline-offset:-2px}
 .test{background:var(--turf);border-radius:16px;padding:18px;margin-bottom:22px}
 .test h3{margin:0 0 6px;font:700 26px/1.1 "Barlow Condensed",sans-serif}
+.test p.st{margin:-4px 0 8px;color:var(--ink);font-weight:600;font-size:15px}
 .test p{margin:0 0 14px;color:var(--mute);font-size:15px;max-width:60ch}
 .test .btn+.btn,.test #peiResume .btn{margin-right:8px;margin-bottom:8px}
 .pz{max-width:640px;margin:0 auto}
@@ -310,16 +311,17 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 <div class="row"><div><h2>Practice</h2><p class="sub">Tests and exercises. Enter each shot as you hit it.</p></div></div>
 <article class="test">
 <h3>PEI test</h3>
+<p class="st">Percentage Error Index</p>
 <p>Hit 5 shots to set your carry with one club, then try to land 10 more shots on that same spot. Each shot's PEI is how far it lands from that spot, as a % of the distance. Lower is better.</p>
 <div id="peiResume"></div>
 <button class="btn" id="peiStart">Start a PEI test</button>
 </article>
 <div id="peiHist"></div>
 <article class="test" style="margin-top:28px">
-<h3>NTG golf test</h3>
+<h3>Distance Control Test</h3>
 <p>18 shots, each to a set distance. Choose the club and swing for each target and land it as close as you can. Scored as PEI (how far from the target, as a % of the distance), plus distance and direction, overall and for wedge and full shots. Lower PEI is better.</p>
 <div id="ntResume"></div>
-<button class="btn" id="ntStart">Start an NTG golf test</button>
+<button class="btn" id="ntStart">Start a Distance Control Test</button>
 </article>
 <div id="ntHist"></div>
 </section>
@@ -512,7 +514,7 @@ dialog.vd{max-width:720px;height:100%;max-height:100%;border-radius:0;margin:0 a
 </dialog>
 <datalist id="pzClubs"></datalist>
 <dialog id="ntDlg" class="vd">
-<div class="vh"><h2 id="ntT">NTG golf test</h2><button type="button" class="btn ghost" id="ntClose">Close</button></div>
+<div class="vh"><h2 id="ntT">Distance Control Test</h2><button type="button" class="btn ghost" id="ntClose">Close</button></div>
 <div class="pz">
 <div id="ntSetup">
 <p class="sub" style="margin:0 0 14px">18 shots at set distances, in metres. Your answers are saved after every shot, so you can close this and carry on later.</p>
@@ -1362,10 +1364,10 @@ function renderNtg(){
   const sets=[...new Set(done.map(t=>t.set))];if(ntFilter&&!sets.includes(ntFilter))ntFilter='';
   const arch=done.filter(t=>!ntFilter||t.set===ntFilter);
   const mx=Math.max(...arch.map(t=>ntgStats(t).tot.pei||0),0.05);
-  $('ntHist').innerHTML=`<article class="latest"><p class="step">Latest NTG result · ${esc(fmtDate(L.date))}</p><h3>${esc(ntSet(L).name)} <span>${esc([L.place,ntShotsDone(L)+' shots'].filter(Boolean).join(' · '))}</span></h3>
+  $('ntHist').innerHTML=`<article class="latest"><p class="step">Latest Distance Control result · ${esc(fmtDate(L.date))}</p><h3>${esc(ntSet(L).name)} <span>${esc([L.place,ntShotsDone(L)+' shots'].filter(Boolean).join(' · '))}</span></h3>
     <div class="lg"><div>${ntTiles(ls)}${ntGrpTable(L,ls)}</div>${ntSvg(L,ls)}</div>
     <div class="vbar"><button class="btn ghost" id="ntOpenL">Open</button>${canShare()?'<button class="btn ghost" id="ntPdfL">Share as PDF</button>':''}</div></article>
-  <h3 style="margin:22px 0 4px">NTG archive <span style="color:var(--mute);font-weight:400">· ${done.length} test${done.length>1?'s':''}, newest first</span></h3>
+  <h3 style="margin:22px 0 4px">Distance Control archive <span style="color:var(--mute);font-weight:400">· ${done.length} test${done.length>1?'s':''}, newest first</span></h3>
   ${sets.length>1?`<div class="scroll chips" id="ntF" style="margin:6px 0 4px"><button data-c="" aria-pressed="${!ntFilter}">All</button>${sets.map(c=>`<button data-c="${esc(c)}" aria-pressed="${ntFilter===c}">${esc((NTG_SETS[c]||NTG_SETS.boys).name)}</button>`).join('')}</div>`:''}
   <p class="sub" style="margin:0 0 6px">Total PEI per test. Shorter bar is better. Tap a test to see it or share it.</p>
   <ul class="ph">${arch.map(t=>{const st=ntgStats(t);
@@ -1395,7 +1397,7 @@ $('ntDir').querySelectorAll('button').forEach(b=>b.onclick=()=>{ntDirV=b.dataset
 function renderNt(){
   const setup=!nt,done=nt?.status==='done';
   $('ntSetup').hidden=!setup;$('ntShot').hidden=setup||done;$('ntRes').hidden=!done;
-  $('ntT').textContent=nt?`NTG golf test · ${ntSet(nt).name}`:'New NTG golf test';
+  $('ntT').textContent=nt?`Distance Control Test · ${ntSet(nt).name}`:'New Distance Control Test';
   if(setup)return;if(done){renderNtRes();return}
   const T=ntSet(nt).t,i=ntEd!=null?ntEd:ntNext(nt);
   if(i<0){nt.status='done';saveNt();renderNt();return}
@@ -1430,7 +1432,7 @@ $('ntSave').onclick=()=>{
   saveNt();$('ntFb').innerHTML=fb;renderNt();if(nt.status!=='done')$('nt_c').focus();
 };
 const delNt=id=>{const t=S.practice[id];if(!t)return;delete S.practice[id];put('p_'+id,null);nt=null;$('ntDlg').close();renderPractice();
-  toast(`NTG test from ${fmtDate(t.date)} deleted`,()=>{S.practice[t.id]=t;putP(t);renderPractice()})};
+  toast(`Distance Control Test from ${fmtDate(t.date)} deleted`,()=>{S.practice[t.id]=t;putP(t);renderPractice()})};
 $('ntDelD').onclick=()=>{if(nt)delNt(nt.id)};
 $('ntEarly').onclick=()=>{nt.status='done';nt.fin=true;saveNt();renderNt()};
 $('ntClose').onclick=()=>$('ntDlg').close();
@@ -1452,7 +1454,7 @@ $('ntDlg').addEventListener('close',()=>{if(nt&&S.practice[nt.id]&&nt.status!=='
 $('ntStart').onclick=()=>openNt(null);
 function ntPdf(t,btn){
   const doc=needPdf();if(!doc)return;const st=ntgStats(t),W=doc.internal.pageSize.getWidth();
-  let y=pdfHead(doc,'NTG golf test');
+  let y=pdfHead(doc,'Distance Control Test');
   doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(`${ntSetLabel(t).replace('–','-')}  ·  ${fmtDate(t.date)}`,14,y);y+=6;
   doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor('#55665d');
   doc.text([t.place,t.wind&&'Wind '+t.wind,`${ntShotsDone(t)} of ${NTG_N} shots`,'lower PEI is better'].filter(Boolean).join('  ·  '),14,y);y+=7;
@@ -1485,7 +1487,7 @@ function ntPdf(t,btn){
     styles:{font:'helvetica',fontSize:8,cellPadding:1.4},headStyles:{fillColor:PG},alternateRowStyles:{fillColor:'#eef6f0'}});
   doc.setFontSize(8);doc.setTextColor('#55665d');
   doc.text('Distance = average short or long, as a % of the target. Direction = average off line.',14,Math.max(doc.lastAutoTable.finalY,y+size+8)+6);
-  savePdf(doc,`NTG ${ntSet(t).name} ${t.date}`,btn);
+  savePdf(doc,`Distance Control ${ntSet(t).name} ${t.date}`,btn);
 }
 
 /* ---------- header, toast, routing ---------- */
